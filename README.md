@@ -1,9 +1,9 @@
-# ASTRA Reaction Lab (16-Game FPS Reflex & 3D Aim Telemetry Suite)
+# ASTRA Reaction Lab (18-Game FPS Reflex, 3D Aim & Replay Telemetry Suite)
 
-High-precision browser training & benchmark suite powered by `requestAnimationFrame`, `pointerrawupdate`, Pointer Lock 3D projection, Web Audio API, and `crypto.getRandomValues` CSPRNG.
+High-precision browser training & benchmark suite powered by `requestAnimationFrame`, `pointerrawupdate`, Pointer Lock 3D projection, Web Audio API, IndexedDB, and `crypto.getRandomValues` CSPRNG.
 
-## 16 Competitive Modes (with `EZ / MEDIUM / HARD` & `Chaos MAX`)
-### Aim & 3D Range (8 Modes)
+## 18 Competitive Modes (with `EZ / MEDIUM / HARD` & `Chaos MAX`)
+### Aim & 3D Range (10 Modes)
 - **3D FPS Flick (20 Targets):** Perspective 3D firing range with `Pointer Lock`, Valorant/CS2 sensitivity converter (`cm/360°`), and center-crosshair hitscan checks.
 - **Aim Tracker (Micro):** Continuous 20s cursor tracking on `24px (EZ)`, `15px (MEDIUM)`, or `9px (HARD)` orbs with CSPRNG strafing & burst sprints.
 - **Gridshot Frenzy (30s):** 3 concurrent targets (`54px / 34px / 19px`) with instant CSPRNG respawn.
@@ -12,6 +12,8 @@ High-precision browser training & benchmark suite powered by `requestAnimationFr
 - **Aim Flick (20 Targets):** Distant jump (`>180px`) & drift targets (`42px / 24px / 11px`).
 - **Spidershot Reset:** Center anchor ⇄ random peripheral micro-target (`38px / 22px / 12px`).
 - **Moving Peeker:** Headshot targets peeking out from cover pillars (`34px / 22px / 12px`) for brief windows.
+- **Spray Control (3×15):** Inverted AK/Vandal recoil pattern compensation drill (`34px / 24px / 15px` precision rings).
+- **Counter-Strafe (15 Kills):** Horizontal `A / D` parallax movement with live `DEADZONE` stop-and-shoot accuracy enforcement.
 
 ### Reflex, Keyboard & Cognitive (8 Modes)
 - **Visual Reflex (5x):** Sub-millisecond reaction test with extreme `0.65s–8.4s` CSPRNG delays and anti-count decoys.
@@ -29,7 +31,10 @@ High-precision browser training & benchmark suite powered by `requestAnimationFr
 - **Daily 4-Stage Pro Warmup:** Guided sequential routine (`Gridshot -> Tracker -> Target Switch -> Visual`).
 - **Custom FPS Crosshair Studio:** Unified zero-latency SVG/Canvas crosshair with 5 pro presets, custom hex color, length/thickness/gap/dot/opacity sliders, outline, T-shape mode, lock flash, and shareable import/export codes.
 - **Live Online Callsign & 1v1 Duel Room:** Zero-PII real-time player counter, custom callsign, and room-code synchronized 1v1 score duels over MQTT-over-WSS.
-- **Auto Gameplay Video Recorder (`WebM`) & Replay Player:** Automatically captures every session (`30 FPS` HUD + crosshair + hitmarkers) without screen-share permission prompts, immediately displays an inline video replay after each finished run, supports `0.5x` slow-motion analysis, per-history `Video` playback, and `.webm` download.
+- **Auto Gameplay Video Recorder (`WebM` + SFX Audio + IndexedDB Persistence):** Automatically captures every session (`30 FPS` HUD + crosshair + hitmarkers + real WebAudio hit/beep SFX via `MediaStreamAudioDestinationNode`) without screen-share permission prompts, persists up to 12 clips in `IndexedDB` (`astra_replay_db`) across browser refreshes, supports `0.5x` slow-motion analysis, per-history `Video` playback, and `.webm` download.
+- **Global Top-10 Leaderboard (`MQTT Retained`):** Real-time per-mode Top-10 rankings synchronized over MQTT-over-WSS retained messages with sanity bounds and local cache fallback.
+- **Shot Heatmap & Aim Bias Analytics:** Records radial shot offsets `(dx, dy)` across Aim modes (`localStorage`) and renders a diagnostic target scatter plot showing horizontal/vertical bias and spread advice.
+- **Installable PWA (`Service Worker` + Manifest):** Offline-capable static asset caching (`sw.js`) and desktop/mobile `Install App` support (`manifest.webmanifest`).
 - **Full Responsive UI & PNG Scorecard:** Mobile/tablet breakpoints + one-click PNG Scorecard & JSON telemetry export.
 - **ASTRA Music Deck:** Built-in Web Audio Phonk/Synth Beats (126–150 BPM), direct HTML5 `<audio>` Pop & Phonk streaming with live Audius/Apple song search, and local `.mp3`/`.wav` drop-in playback.
 - **Live Online Player Counter:** Zero-PII real-time online count & mode/rank presence powered by MQTT-over-WebSockets (`EMQX` + `HiveMQ` automatic failover) with tab synchronization.

@@ -10,7 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2308090b'/%3E%3Cpath d='M16 4v6M16 22v6M4 16h6M22 16h6' stroke='%23ff4655' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23eef0f3'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#08090b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #08090b;
@@ -608,7 +610,7 @@
         </div>
         <div>
           <h1>ASTRA // RX-LAB</h1>
-          <small>AIM &amp; REFLEX TELEMETRY · 16 MODES + 3D FPS</small>
+          <small>AIM &amp; REFLEX TELEMETRY · 18 MODES + 3D FPS</small>
         </div>
       </div>
       <div class="hw-bar">
@@ -666,9 +668,12 @@
         </div>
         <button type="button" class="btn sec" id="btnWarmup" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Jalankan 4-Step Pro Warmup Otomatis">Daily Warmup</button>
         <button type="button" class="btn sec" id="btnHzModal" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Tes Polling Rate Mouse (Hz) &amp; Double-Click">Hz Test</button>
+        <button type="button" class="btn sec" id="btnHeatmapModal" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Analitik Akurasi &amp; Bias Tembakan">Aim Bias</button>
+        <button type="button" class="btn sec" id="btnLeaderboardModal" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Global Top-10 Leaderboard Real-Time">Global Top 10</button>
         <button type="button" class="btn sec active" id="btnAutoRec" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Rekam otomatis video gameplay setiap sesi main">Auto-Rec: ON</button>
         <button type="button" class="btn sec" id="btnReplaysModal" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Lihat galeri rekaman video gameplay">Replays (0)</button>
-        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (16 Mode)">Overall: Unranked (0/16 Mode)</button>
+        <button type="button" class="btn sec" id="btnInstallApp" style="display:none; padding:4px 9px; font-size:10.5px; font-family:var(--mono); border-color:rgba(16,185,129,0.5); color:var(--green);" title="Install ASTRA // RX-LAB sebagai aplikasi desktop">Install App</button>
+        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (18 Mode)">Overall: Unranked (0/18 Mode)</button>
         <button type="button" class="btn sec" id="btnFullscreen" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Masuk / Keluar Fullscreen">Fullscreen</button>
       </div>
     </div>
@@ -682,6 +687,8 @@
       <button class="tab" data-mode="aim">Aim Flick</button>
       <button class="tab" data-mode="spidershot">Spidershot</button>
       <button class="tab" data-mode="peeker">Moving Peeker</button>
+      <button class="tab" data-mode="spray">Spray Control</button>
+      <button class="tab" data-mode="strafe">Counter-Strafe</button>
       <span class="tab-group-lbl">Reflex</span>
       <button class="tab active" data-mode="visual">Visual Reflex</button>
       <button class="tab" data-mode="gonogo">Go / Bait</button>
@@ -691,7 +698,7 @@
       <button class="tab" data-mode="stroop">Stroop Trap</button>
       <button class="tab" data-mode="chimp">Chimp Memory</button>
       <button class="tab" data-mode="sequence">Sequence</button>
-      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (16)</button>
+      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (18)</button>
     </div>
   </div>
 
@@ -767,7 +774,7 @@
       <div class="card">
         <h2>
           <span>Rank <span id="modeLabel" style="color:var(--cyan)">Visual Reflex</span></span>
-          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 16 Mode →</button>
+          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 18 Mode →</button>
         </h2>
 
         <div class="rank-hero-box">
@@ -1033,6 +1040,68 @@
     </div>
   </div>
 
+  <!-- GLOBAL TOP-10 LEADERBOARD MODAL -->
+  <div class="xh-modal-backdrop" id="lbModal">
+    <div class="xh-modal" style="width:min(780px, 100%);">
+      <div class="xh-head" style="flex-wrap:wrap; gap:8px;">
+        <b style="white-space:nowrap;">Global Top-10 Leaderboard</b>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="badge-tag ok" id="lbSyncStatus" style="white-space:nowrap;">Local Cache</span>
+          <select id="lbModeSelect" style="padding:5px 10px; font-size:11px; font-family:var(--mono); background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:4px; cursor:pointer;"></select>
+          <button type="button" class="btn" id="btnCloseLb">Tutup</button>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:8px; font-family:var(--mono);" id="lbMetaNote">Skor terbaik tiap pemain otomatis disiarkan ke papan peringkat global saat ronde selesai.</div>
+      <div style="max-height:360px; overflow-y:auto; border:1px solid var(--border); border-radius:4px; background:var(--panel2);">
+        <table style="width:100%; border-collapse:collapse; font-size:11.5px; font-family:var(--mono);">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border); color:var(--muted); text-align:left; background:rgba(255,255,255,0.02);">
+              <th style="padding:7px 10px;">#</th>
+              <th style="padding:7px 10px;">Callsign</th>
+              <th style="padding:7px 10px;">Rank</th>
+              <th style="padding:7px 10px; text-align:right;">Best Score</th>
+              <th style="padding:7px 10px; text-align:right;">Updated</th>
+            </tr>
+          </thead>
+          <tbody id="lbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOT HEATMAP & AIM BIAS ANALYTICS MODAL -->
+  <div class="xh-modal-backdrop" id="hmModal">
+    <div class="xh-modal" style="width:min(700px, 100%);">
+      <div class="xh-head">
+        <b>Shot Heatmap &amp; Aim Bias Diagnostics</b>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn sec" id="btnClearHeatmap">Reset Telemetry</button>
+          <button type="button" class="btn" id="btnCloseHeatmap">Tutup</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:280px 1fr; gap:14px; align-items:start;">
+        <canvas id="hmCanvas" width="280" height="280" style="width:280px; height:280px; background:var(--panel2); border:1px solid var(--border); border-radius:4px;"></canvas>
+        <div style="display:flex; flex-direction:column; gap:8px; font-family:var(--mono); font-size:11.5px;">
+          <div style="padding:8px 10px; background:var(--panel2); border:1px solid var(--border); border-radius:4px;">
+            <div style="color:var(--muted); font-size:10px; text-transform:uppercase;">Tracked Shots</div>
+            <div style="font-size:18px; font-weight:800;" id="hmTotalShots">0 shots</div>
+          </div>
+          <div style="padding:8px 10px; background:var(--panel2); border:1px solid var(--border); border-radius:4px;">
+            <div style="color:var(--muted); font-size:10px; text-transform:uppercase;">Mean Offset Bias</div>
+            <div style="font-size:14px; font-weight:700;" id="hmMeanBias">dx: 0px · dy: 0px</div>
+          </div>
+          <div style="padding:8px 10px; background:var(--panel2); border:1px solid var(--border); border-radius:4px;">
+            <div style="color:var(--muted); font-size:10px; text-transform:uppercase;">Mean Radial Error / Hit %</div>
+            <div style="font-size:14px; font-weight:700;" id="hmRadialErr">0.0 px · 0% Hit</div>
+          </div>
+          <div style="padding:9px 10px; background:rgba(255,70,85,0.08); border:1px solid rgba(255,70,85,0.28); border-radius:4px; color:var(--text); line-height:1.45; font-family:var(--sans); font-size:12px;" id="hmDiagnosis">
+            Belum ada data tembakan. Mainkan Aim Tracker, Gridshot, Aim Flick, Spray Control, atau Counter-Strafe untuk mengumpulkan telemetri akurasi.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- GAMEPLAY REPLAY VIDEO THEATER MODAL -->
   <div class="xh-modal-backdrop" id="replayModal">
     <div class="xh-modal" style="width:min(860px, 100%);">
@@ -1062,21 +1131,21 @@
     // ========================
     const TIERS = [
       { id: 'radiant',   name: 'RADIANT',   color: '#ffe066', glow: '#00f2fe', top: 'Top 0.5%', desc: 'Level pro VCT / kecepatan di luar nalar!',
-        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, fps3d: 310, spidershot: 270, peeker: 330, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, chimp: 92, sequence: 92 },
+        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, fps3d: 310, spidershot: 270, peeker: 330, strafe: 340, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, spray: 94, chimp: 92, sequence: 92 },
       { id: 'immortal',  name: 'IMMORTAL',  color: '#ff385c', glow: '#ff1744', top: 'Top 2%',   desc: 'Sangat tajam — mekanik aim & refleks elit',
-        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, fps3d: 370, spidershot: 325, peeker: 390, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, chimp: 78, sequence: 78 },
+        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, fps3d: 370, spidershot: 325, peeker: 390, strafe: 410, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, spray: 87, chimp: 78, sequence: 78 },
       { id: 'ascendant', name: 'ASCENDANT', color: '#10b981', glow: '#00ff88', top: 'Top 10%',  desc: 'Reaksi cepat di atas rata-rata rank tinggi',
-        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, fps3d: 440, spidershot: 390, peeker: 460, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, chimp: 64, sequence: 64 },
+        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, fps3d: 440, spidershot: 390, peeker: 460, strafe: 490, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, spray: 78, chimp: 64, sequence: 64 },
       { id: 'platinum',  name: 'PLATINUM',  color: '#38bdf8', glow: '#00f2fe', top: 'Top 28%',  desc: 'Konsisten dan di atas rata-rata gamer FPS',
-        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, fps3d: 525, spidershot: 470, peeker: 540, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, chimp: 50, sequence: 50 },
+        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, fps3d: 525, spidershot: 470, peeker: 540, strafe: 580, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, spray: 68, chimp: 50, sequence: 50 },
       { id: 'gold',      name: 'GOLD',      color: '#fbbf24', glow: '#f59e0b', top: 'Top 52%',  desc: 'Standar bagus — naikkan kecepatan & akurasi',
-        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, fps3d: 620, spidershot: 560, peeker: 630, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, chimp: 36, sequence: 36 },
+        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, fps3d: 620, spidershot: 560, peeker: 630, strafe: 690, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, spray: 56, chimp: 36, sequence: 36 },
       { id: 'silver',    name: 'SILVER',    color: '#cbd5e1', glow: '#94a3b8', top: 'Top 74%',  desc: 'Cukup baik — kurangi ragu sebelum eksekusi',
-        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, fps3d: 730, spidershot: 660, peeker: 740, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, chimp: 24, sequence: 24 },
+        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, fps3d: 730, spidershot: 660, peeker: 740, strafe: 820, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, spray: 42, chimp: 24, sequence: 24 },
       { id: 'bronze',    name: 'BRONZE',    color: '#d97706', glow: '#b45309', top: 'Top 90%',  desc: 'Tahap pemanasan atau terlalu berhati-hati',
-        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, fps3d: 860, spidershot: 780, peeker: 880, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, chimp: 14, sequence: 14 },
+        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, fps3d: 860, spidershot: 780, peeker: 880, strafe: 980, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, spray: 26, chimp: 14, sequence: 14 },
       { id: 'iron',      name: 'IRON',      color: '#8c96a6', glow: '#52525b', top: 'Starter',  desc: 'Perlu pemanasan — fokus & ulangi!',
-        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, fps3d: 9999, spidershot: 9999, peeker: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, chimp: 0, sequence: 0 }
+        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, fps3d: 9999, spidershot: 9999, peeker: 9999, strafe: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, spray: 0, chimp: 0, sequence: 0 }
     ];
 
     const GAME_MODES = [
@@ -1089,6 +1158,8 @@
       { id: 'aim',          label: 'Aim Flick 20x',      higher: false, unit: 'ms',  diff: true },
       { id: 'spidershot',   label: 'Spidershot Reset',   higher: false, unit: 'ms',  diff: true },
       { id: 'peeker',       label: 'Moving Peeker',      higher: false, unit: 'ms',  diff: true },
+      { id: 'spray',        label: 'Spray Control',      higher: true,  unit: 'pts', diff: true },
+      { id: 'strafe',       label: 'Counter-Strafe',     higher: false, unit: 'ms',  diff: true },
       { id: 'gonogo',       label: 'Trigger Discipline', higher: false, unit: 'ms',  diff: false },
       { id: 'audio',        label: 'Audio Reflex',       higher: false, unit: 'ms',  diff: false },
       { id: 'peripheral',   label: 'Peripheral Ping',    higher: false, unit: 'ms',  diff: true },
@@ -1110,9 +1181,11 @@
         periphSize: 18,
         seqCols: 3, seqStages: 4, seqStartLen: 3,
         spiderSize: 38, peekerSize: 34, peekerDurMin: 850, peekerDurMax: 1350, peekerSpeed: 120,
+        sprayRadius: 34, sprayPullScale: 0.72,
+        strafeSize: 36, strafeDeadzone: 65,
         keyPool: ['W','A','S','D','SPACE'],
         chimpDigits: 5, chimpMult: 0.75,
-        tag3D: 'Big', tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagKey: '5 Keys', tagChimp: '5 Angka'
+        tag3D: 'Big', tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagSpray: '34px', tagStrafe: '36px', tagKey: '5 Keys', tagChimp: '5 Angka'
       },
       medium: {
         label: 'MEDIUM', mult: 1.0,
@@ -1125,9 +1198,11 @@
         periphSize: 12,
         seqCols: 4, seqStages: 5, seqStartLen: 3,
         spiderSize: 22, peekerSize: 22, peekerDurMin: 600, peekerDurMax: 980, peekerSpeed: 210,
+        sprayRadius: 24, sprayPullScale: 1.0,
+        strafeSize: 25, strafeDeadzone: 42,
         keyPool: ['W','A','S','D','Q','E','R','SPACE'],
         chimpDigits: 7, chimpMult: 1.0,
-        tag3D: 'Med', tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagKey: '8 Keys', tagChimp: '7 Angka'
+        tag3D: 'Med', tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagSpray: '24px', tagStrafe: '25px', tagKey: '8 Keys', tagChimp: '7 Angka'
       },
       hard: {
         label: 'HARD', mult: 1.4,
@@ -1140,9 +1215,11 @@
         periphSize: 8,
         seqCols: 4, seqStages: 6, seqStartLen: 4,
         spiderSize: 12, peekerSize: 12, peekerDurMin: 410, peekerDurMax: 720, peekerSpeed: 330,
+        sprayRadius: 15, sprayPullScale: 1.32,
+        strafeSize: 16, strafeDeadzone: 24,
         keyPool: ['W','A','S','D','Q','E','R','F','SPACE','1','2','3','4'],
         chimpDigits: 10, chimpMult: 1.32,
-        tag3D: 'Head', tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagKey: '13 Keys', tagChimp: '10 Angka'
+        tag3D: 'Head', tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagSpray: '15px', tagStrafe: '16px', tagKey: '13 Keys', tagChimp: '10 Angka'
       }
     };
 
@@ -1271,6 +1348,22 @@
     const FPS3D_TOTAL = 20;
     let fps3dState = null;
 
+    // Spray Control (3 mags x 15 bullets)
+    const SPRAY_MAGS = 3, SPRAY_BULLETS = 15, SPRAY_INTERVAL_MS = 105;
+    const SPRAY_PATTERN = [
+      { rx: 0, ry: 0 },     { rx: 0, ry: -20 },   { rx: 2, ry: -44 },
+      { rx: 5, ry: -70 },   { rx: 9, ry: -96 },   { rx: 14, ry: -116 },
+      { rx: 26, ry: -124 }, { rx: 42, ry: -127 }, { rx: 56, ry: -126 },
+      { rx: 44, ry: -128 }, { rx: 18, ry: -129 }, { rx: -18, ry: -128 },
+      { rx: -48, ry: -126 },{ rx: -36, ry: -127 },{ rx: -8, ry: -125 }
+    ];
+    let sprayState = null;
+
+    // Counter-Strafe (15 elims with A/D velocity deadzone)
+    const STRAFE_TOTAL = 15;
+    let strafeState = null;
+    const strafeKeys = { a: false, d: false };
+
     // Hit Sound Presets & Telemetry FX
     const HIT_SOUND_TYPES = [
       { id: 'crisp', label: 'Hit: Crisp' },
@@ -1344,10 +1437,24 @@
       return randRange(4300, 8400);
     }
 
+    let sfxGain = null;
+    let recAudioDest = null;
     function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!sfxGain) {
+        sfxGain = audioCtx.createGain();
+        sfxGain.gain.value = 1.0;
+        sfxGain.connect(audioCtx.destination);
+        try {
+          if (typeof audioCtx.createMediaStreamDestination === 'function') {
+            recAudioDest = audioCtx.createMediaStreamDestination();
+            sfxGain.connect(recAudioDest);
+          }
+        } catch {}
+      }
     }
+    window._getRecAudioStream = () => (recAudioDest && recAudioDest.stream) ? recAudioDest.stream : null;
     function playBeep(freq = 880, durMs = 55, type = 'sine', gainVal = 0.14) {
       if (!sfxEnabled) return;
       ensureAudio();
@@ -1357,8 +1464,40 @@
       osc.frequency.value = freq;
       gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durMs / 1000);
-      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.connect(gain); gain.connect(sfxGain || audioCtx.destination);
       osc.start(); osc.stop(audioCtx.currentTime + durMs / 1000);
+    }
+
+    // Shot Heatmap & Aim Bias Telemetry
+    const TELEM_KEY = 'astra_shot_telemetry_v1';
+    let shotTelemetry = [];
+    try { shotTelemetry = JSON.parse(localStorage.getItem(TELEM_KEY) || '[]'); } catch { shotTelemetry = []; }
+    if (!Array.isArray(shotTelemetry)) shotTelemetry = [];
+    function recordShotTelemetry(mId, dx, dy, isHit) {
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+      shotTelemetry.push({
+        m: mId,
+        dx: Math.round(Math.max(-120, Math.min(120, dx)) * 10) / 10,
+        dy: Math.round(Math.max(-120, Math.min(120, dy)) * 10) / 10,
+        hit: isHit ? 1 : 0
+      });
+      if (shotTelemetry.length > 400) shotTelemetry = shotTelemetry.slice(-400);
+      try { localStorage.setItem(TELEM_KEY, JSON.stringify(shotTelemetry)); } catch {}
+    }
+    function recordNearestDomShot(mId, px, py, isHit) {
+      if (typeof px !== 'number' || typeof py !== 'number') return;
+      const rArena = arena.getBoundingClientRect();
+      const targets = Array.from(arena.querySelectorAll('.target'));
+      if (!targets.length) return;
+      let bestDx = 0, bestDy = 0, bestDist = Infinity;
+      for (const el of targets) {
+        const er = el.getBoundingClientRect();
+        const cx = (er.left - rArena.left) + er.width / 2;
+        const cy = (er.top - rArena.top) + er.height / 2;
+        const d = Math.hypot(px - cx, py - cy);
+        if (d < bestDist) { bestDist = d; bestDx = px - cx; bestDy = py - cy; }
+      }
+      recordShotTelemetry(mId, bestDx, bestDy, isHit);
     }
 
     function saveRun(modeName, rawVal, effVal, bestVal, note) {
@@ -1383,6 +1522,9 @@
       updateCareerUI();
       if (window._finalizeRunRecording) {
         window._finalizeRunRecording(runEntry, `${Math.round(effVal)} ${modeUnit(modeName)}`);
+      }
+      if (window._submitGlobalLeaderboard) {
+        window._submitGlobalLeaderboard(modeName, Math.round(effVal), evalRes.fullLabel || 'IRON I');
       }
       if (duelHook && typeof duelHook.reportFinish === 'function') {
         duelHook.reportFinish(modeName, Math.round(effVal));
@@ -1539,6 +1681,17 @@
       if (mode === 'sequence') return addPill(`${cfg.label} (${cfg.seqCols}x${cfg.seqCols}) · Stage: ${seqStage}/${cfg.seqStages} · Errors: ${seqErrors}`);
       if (mode === 'spidershot') return addPill(`${cfg.label} (${cfg.spiderSize}px) · ${spiderHits}/${SPIDER_TOTAL} · Miss: ${spiderMisses}`);
       if (mode === 'peeker') return addPill(`${cfg.label} (${cfg.peekerSize}px) · Kill: ${peekKills}/${PEEKER_TOTAL} · Escaped: ${peekEscapes}`);
+      if (mode === 'spray') {
+        const mag = sprayState ? sprayState.mag + 1 : 1;
+        const shot = sprayState ? sprayState.bullet : 0;
+        const inCnt = sprayState ? sprayState.inZone : 0;
+        return addPill(`${cfg.label} (${cfg.sprayRadius}px) · Mag ${Math.min(SPRAY_MAGS, mag)}/${SPRAY_MAGS} · Peluru ${shot}/${SPRAY_BULLETS} · Hit: ${inCnt}`);
+      }
+      if (mode === 'strafe') {
+        const kills = strafeState ? strafeState.kills : 0;
+        const mov = strafeState ? strafeState.movingShots : 0;
+        return addPill(`${cfg.label} (${cfg.strafeSize}px) · Kill ${kills}/${STRAFE_TOTAL} · MoveErr: ${mov}`);
+      }
       if (mode === 'aim') return addPill(`${cfg.label} (${cfg.aimSize}px) · Target: ${aimHits}/${AIM_TOTAL} · Miss: ${aimMisses}`);
       if (mode === 'gonogo') return addPill(`Round: ${goNoGoTrials}/${GONOGO_TOTAL} · Bait Avoided: ${goNoGoBaitsAvoided}`);
       if (mode === 'keydash') return addPill(`${cfg.label} · Keys: ${kdDone}/${KEYDASH_TOTAL} · Wrong: ${kdErrors}`);
@@ -1628,7 +1781,7 @@
       const showDiff = Boolean(meta && meta.diff);
       document.getElementById('diffBar').classList.toggle('show', showDiff);
       document.getElementById('fps3dBar').classList.toggle('show', mode === 'fps3d');
-      const tagKey = { fps3d:'tag3D', tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', keydash:'tagKey', chimp:'tagChimp' }[mode];
+      const tagKey = { fps3d:'tag3D', tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', spray:'tagSpray', strafe:'tagStrafe', keydash:'tagKey', chimp:'tagChimp' }[mode];
       document.querySelectorAll('.diff-btn').forEach(b => {
         const d = b.dataset.diff;
         const dc = DIFFS[d];
@@ -1641,10 +1794,11 @@
         gridshot:     ['Speed (ms/hit)', 'Score (pts)', 'Best Score (pts)', 'Accuracy (%)'],
         tilefrenzy:   ['Speed (ms/tile)', 'Score (pts)', 'Best Score (pts)', 'Accuracy (%)'],
         targetswitch: ['Time Left (s)', 'Score (pts)', 'Best Score (pts)', 'Total Elims'],
+        spray:        ['Last Shot (px)', 'Control Score (pts)', 'Best Score (pts)', 'Pattern Sync (%)'],
         chimp:        ['Stage Score (pts)', 'Session Avg (pts)', 'Best Score (pts)', 'Mistakes'],
         sequence:     ['Stage Score (pts)', 'Session Avg (pts)', 'Best Score (pts)', 'Mistakes'],
         default:      ['Last (ms)', 'Session Avg (ms)', 'Personal Best (ms)', 'Spread (±ms)']
-      }[['tracker','gridshot','tilefrenzy','targetswitch','chimp','sequence'].includes(mode) ? mode : 'default'];
+      }[['tracker','gridshot','tilefrenzy','targetswitch','spray','chimp','sequence'].includes(mode) ? mode : 'default'];
       ['lblLast', 'lblAvg', 'lblBest', 'lblSpread'].forEach((id, i) => {
         document.getElementById(id).textContent = kpiText[i];
       });
@@ -1666,6 +1820,10 @@
       trackState = null;
       switchState = null;
       fps3dState = null;
+      sprayState = null;
+      strafeState = null;
+      strafeKeys.a = false;
+      strafeKeys.d = false;
       if (mode === 'ranks') {
         document.getElementById('playView').style.display = 'none';
         document.getElementById('ranksView').classList.add('active');
@@ -1700,6 +1858,8 @@
         aim:          [`AIM FLICK · ${cfg.label} (${cfg.aimSize}px)`, `FLICK ${cfg.aimSize}px`, `Tembak 20 target berukuran <b>${cfg.aimSize}px</b> yang melompat &gt;180px dan terus bergerak drift!`, 'KLIK AREA UNTUK MULAI AIM FLICK'],
         spidershot:   [`SPIDERSHOT RESET · ${cfg.label}`, `SPIDERSHOT ${cfg.spiderSize}px`, `Klik bergantian <b>Anchor Emas Tengah</b> ⇄ <b>Target Mikro (${cfg.spiderSize}px)</b> di pinggir arena (20 kali)!`, 'KLIK AREA UNTUK MULAI SPIDERSHOT'],
         peeker:       [`MOVING PEEKER · ${cfg.label}`, `PEEKER ${cfg.peekerSize}px`, `Target mikro <b>${cfg.peekerSize}px</b> akan mengintip dari balik tembok cover lalu bersembunyi cepat! Tembak 15 musuh sebelum kabur!`, 'KLIK AREA UNTUK MULAI PEEKER'],
+        spray:        [`SPRAY CONTROL · ${cfg.label}`, `SPRAY ${cfg.sprayRadius}px`, `Tahan <b>Klik Kiri Mouse</b> &amp; tarik kursor mengikuti pola recoil AK/Vandal terbalik selama <b>3×15 peluru</b>! Radius presisi: <b>${cfg.sprayRadius}px</b>.`, 'KLIK AREA UNTUK MULAI SPRAY CONTROL'],
+        strafe:       [`COUNTER-STRAFE · ${cfg.label}`, `STRAFE ${cfg.strafeSize}px`, `Tekan <b>A / D</b> untuk strafe melewati garis merah, lalu tekan arah berlawanan (<b>DEADZONE</b>) dan tembak <b>15 target</b>!`, 'KLIK AREA UNTUK MULAI COUNTER-STRAFE'],
         gonogo:       ['TRIGGER DISCIPLINE (GO / BAIT)', 'HOLD FIRE', 'Klik HANYA saat <b>HIJAU GO!</b> Jika muncul layar <b>BAIT</b> (Oranye/Magenta/Kuning), tahan jari!', 'KLIK / SPACE UNTUK MULAI'],
         audio:        ['AUDIO REFLEX (BEEP)', 'AUDIO CUE', 'Fokus ke bunyi <b>BEEP</b> berfrekuensi acak (520–1520Hz). Tekan seketika saat terdengar!', 'KLIK / SPACE UNTUK MULAI'],
         peripheral:   [`PERIPHERAL PING · ${cfg.label}`, `PERIPHERAL ${cfg.periphSize}px`, `Tahan pandangan ke tanda <b>+ tengah</b>, lalu segera klik titik ping <b>(${cfg.periphSize}px)</b> yang muncul di tepi radar (10 ronde)!`, 'KLIK AREA UNTUK MULAI'],
@@ -1974,6 +2134,7 @@
           const now = performance.now();
           const dt = now - gridLastHitAt; gridLastHitAt = now;
           gridHits++; gridTimes.push(dt);
+          recordNearestDomShot('gridshot', e.clientX - rArena.left, e.clientY - rArena.top, true);
           spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
           t.remove();
           spawnOneGridTarget();
@@ -2046,6 +2207,7 @@
           const rArena = arena.getBoundingClientRect();
           const dt = performance.now() - spiderSpawnAt;
           spiderHits++; spiderTimes.push(dt);
+          recordNearestDomShot('spidershot', e.clientX - rArena.left, e.clientY - rArena.top, true);
           spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
           updateKPIs(dt, spiderTimes, spiderMisses * 30);
           renderPills();
@@ -2128,6 +2290,7 @@
             const rArena = arena.getBoundingClientRect();
             const dt = performance.now() - peekSpawnAt;
             peekKills++; peekTimes.push(dt);
+            recordNearestDomShot('peeker', e.clientX - rArena.left, e.clientY - rArena.top, true);
             spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
             t.remove();
             updateKPIs(dt, peekTimes, peekMisses * 25 + peekEscapes * 40);
@@ -2208,6 +2371,7 @@
         const rArena = arena.getBoundingClientRect();
         const dt = performance.now() - aimTargetSpawnedAt;
         aimHits++; aimTimes.push(dt);
+        recordNearestDomShot('aim', e.clientX - rArena.left, e.clientY - rArena.top, true);
         spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
         updateKPIs(dt, aimTimes, aimMisses * 30); renderPills();
         if (aimHits >= AIM_TOTAL) {
@@ -2883,11 +3047,13 @@
       const angDist = Math.hypot(dYaw, dPitch);
       const rect = arena.getBoundingClientRect();
       const cx = rect.width / 2, cy = rect.height / 2;
+      const focal = Math.max(400, Math.floor(rect.width)) * 0.68;
 
       if (angDist <= fps3dState.tradius * 1.15) {
         const dt = performance.now() - fps3dState.spawnedAt;
         fps3dState.hits++;
         fps3dState.times.push(dt);
+        recordShotTelemetry('fps3d', -dYaw * focal, -dPitch * focal, true);
         spawnHitFX(cx, cy, `${Math.round(dt)}ms`, true);
         updateKPIs(dt, fps3dState.times, fps3dState.misses * 30);
         renderPills();
@@ -2911,6 +3077,7 @@
         }
       } else {
         fps3dState.misses++;
+        recordShotTelemetry('fps3d', -dYaw * focal, -dPitch * focal, false);
         spawnHitFX(cx, cy, 'MISS', false);
         renderPills();
       }
@@ -3010,6 +3177,308 @@
     }
 
     // ========================
+    // MODE 17: SPRAY CONTROL (3x15 RECOIL COMPENSATION)
+    // ========================
+    function getSprayIdeal(idx, originX, originY, scale) {
+      const p = SPRAY_PATTERN[Math.min(SPRAY_PATTERN.length - 1, Math.max(0, idx))];
+      return { ix: originX - p.rx * scale, iy: originY - p.ry * scale };
+    }
+
+    function finishSpraySession() {
+      if (!sprayState) return;
+      const cfg = DIFFS[diffLevel];
+      const total = sprayState.scores.length || 1;
+      const rawScore = (sprayState.scores.reduce((a, b) => a + b, 0) / total) * 100;
+      const accPct = Math.round((sprayState.inZone / Math.max(1, sprayState.totalShots)) * 100);
+      const effScore = Math.max(0, Math.min(100, Math.round(rawScore)));
+      clearTimers(); trackCanvas.classList.remove('active');
+      state = 'done'; arena.className = ''; resetArenaStyles();
+      sprayState = null;
+      const evalRes = evaluateRank('spray', effScore);
+      heroBig.textContent = `${effScore} PTS (${accPct}% In-Zone)`;
+      heroSub.innerHTML = `3 Mag × ${SPRAY_BULLETS} Peluru (${cfg.label} · ${cfg.sprayRadius}px) · Pattern Sync: <b>${accPct}%</b>`;
+      showInlineRankBadge(evalRes, effScore);
+      heroCta.textContent = 'KLIK AREA UNTUK MAIN SPRAY CONTROL LAGI';
+      saveRun('spray', rawScore, effScore, effScore, `${cfg.label} · ${accPct}% Sync`);
+      updateRankSidebar(effScore, 'spray'); renderHistory();
+    }
+
+    function fireSprayBullet() {
+      if (state !== 'spray' || !sprayState || sprayState.cooldown) return;
+      const cfg = DIFFS[diffLevel];
+      const st = sprayState;
+      const idx = st.bullet;
+      if (idx >= SPRAY_BULLETS) return;
+      const { ix, iy } = getSprayIdeal(idx, st.originX, st.originY, cfg.sprayPullScale);
+      const dx = st.mx - ix, dy = st.my - iy;
+      const dist = Math.hypot(dx, dy);
+      const isHit = dist <= cfg.sprayRadius;
+      const closeness = Math.max(0, Math.min(1, 1 - dist / (cfg.sprayRadius * 2.5)));
+      st.scores.push(isHit ? (0.62 + 0.38 * closeness) : closeness * 0.52);
+      st.totalShots++;
+      if (isHit) st.inZone++;
+      st.impacts.push({ x: st.originX + dx, y: st.originY + dy, hit: isHit, at: performance.now() });
+      if (st.impacts.length > 24) st.impacts.shift();
+      recordShotTelemetry('spray', dx, dy, isHit);
+      playBeep(isHit ? (220 + idx * 14) : 135, 36, isHit ? 'triangle' : 'sawtooth', isHit ? 0.14 : 0.11);
+      if (window._pushRecHitFX) window._pushRecHitFX(st.originX + dx, st.originY + dy, isHit ? 'IN' : `${Math.round(dist)}px`, isHit);
+      st.bullet++;
+      st.lastShotAt = performance.now();
+
+      const liveScore = Math.round((st.scores.reduce((a, b) => a + b, 0) / Math.max(1, st.scores.length)) * 100);
+      const liveSync = Math.round((st.inZone / Math.max(1, st.totalShots)) * 100);
+      document.getElementById('kLast').textContent = Math.round(dist);
+      document.getElementById('kAvg').textContent = liveScore;
+      document.getElementById('kSpread').textContent = `${liveSync}%`;
+      updateRankSidebar(liveScore, 'spray');
+      renderPills();
+
+      if (st.bullet >= SPRAY_BULLETS) {
+        if (st.mag + 1 >= SPRAY_MAGS) {
+          st.cooldown = true;
+          timerId = setTimeout(finishSpraySession, 380);
+        } else {
+          st.cooldown = true;
+          st.mag++;
+          timerId = setTimeout(() => {
+            if (state !== 'spray' || !sprayState) return;
+            sprayState.bullet = 0;
+            sprayState.impacts = [];
+            sprayState.cooldown = false;
+            sprayState.firing = false;
+            renderPills();
+          }, 680);
+        }
+      }
+    }
+
+    function startSpraySession(initX, initY) {
+      if (window._startRunRecording) window._startRunRecording('spray');
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim'; state = 'spray';
+      customCrosshairSvg.style.display = 'none';
+      const ox = trackCanvas.width / 2;
+      const oy = Math.max(130, trackCanvas.height * 0.42);
+      sprayState = {
+        originX: ox, originY: oy,
+        mx: typeof initX === 'number' ? initX : ox,
+        my: typeof initY === 'number' ? initY : oy,
+        mag: 0, bullet: 0, totalShots: 0, inZone: 0, scores: [],
+        impacts: [], firing: false, cooldown: false, lastShotAt: 0
+      };
+      renderPills();
+
+      function step(now) {
+        if (state !== 'spray' || !sprayState) return;
+        const W = trackCanvas.width, H = trackCanvas.height;
+        const cfg = DIFFS[diffLevel];
+        const st = sprayState;
+        if (st.firing && !st.cooldown && (now - st.lastShotAt) >= SPRAY_INTERVAL_MS) {
+          fireSprayBullet();
+        }
+        tctx.fillStyle = '#090b0e'; tctx.fillRect(0, 0, W, H);
+        tctx.strokeStyle = 'rgba(255,255,255,0.035)'; tctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 48) { tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx, H); tctx.stroke(); }
+        for (let gy = 0; gy < H; gy += 48) { tctx.beginPath(); tctx.moveTo(0, gy); tctx.lineTo(W, gy); tctx.stroke(); }
+
+        // Target center silhouette + precision ring
+        tctx.strokeStyle = 'rgba(255,255,255,0.16)'; tctx.lineWidth = 1.5;
+        tctx.beginPath(); tctx.arc(st.originX, st.originY, cfg.sprayRadius, 0, Math.PI * 2); tctx.stroke();
+        tctx.fillStyle = 'rgba(255,70,85,0.14)';
+        tctx.beginPath(); tctx.arc(st.originX, st.originY, cfg.sprayRadius, 0, Math.PI * 2); tctx.fill();
+        tctx.fillStyle = '#ff4655';
+        tctx.beginPath(); tctx.arc(st.originX, st.originY, 4, 0, Math.PI * 2); tctx.fill();
+
+        // Ideal inverted pull-down path guide
+        tctx.save();
+        tctx.setLineDash([4, 4]);
+        tctx.strokeStyle = 'rgba(56,189,248,0.45)'; tctx.lineWidth = 1.6;
+        tctx.beginPath();
+        for (let i = 0; i < SPRAY_BULLETS; i++) {
+          const pt = getSprayIdeal(i, st.originX, st.originY, cfg.sprayPullScale);
+          if (i === 0) tctx.moveTo(pt.ix, pt.iy); else tctx.lineTo(pt.ix, pt.iy);
+        }
+        tctx.stroke();
+        tctx.restore();
+
+        // Active pull target dot
+        const curPt = getSprayIdeal(Math.min(SPRAY_BULLETS - 1, st.bullet), st.originX, st.originY, cfg.sprayPullScale);
+        const inside = Math.hypot(st.mx - curPt.ix, st.my - curPt.iy) <= cfg.sprayRadius;
+        tctx.strokeStyle = inside ? '#10b981' : '#38bdf8';
+        tctx.lineWidth = 2.2;
+        tctx.beginPath(); tctx.arc(curPt.ix, curPt.iy, cfg.sprayRadius, 0, Math.PI * 2); tctx.stroke();
+        tctx.fillStyle = inside ? '#10b981' : '#38bdf8';
+        tctx.beginPath(); tctx.arc(curPt.ix, curPt.iy, 5, 0, Math.PI * 2); tctx.fill();
+
+        // Bullet impacts on upper target zone
+        for (const imp of st.impacts) {
+          tctx.fillStyle = imp.hit ? '#10b981' : '#ff4655';
+          tctx.beginPath(); tctx.arc(imp.x, imp.y, 4, 0, Math.PI * 2); tctx.fill();
+        }
+
+        drawCustomCrosshairCanvas(tctx, st.mx, st.my, inside);
+        tctx.fillStyle = '#eef0f3'; tctx.font = '700 12px "JetBrains Mono", monospace';
+        const hint = st.cooldown ? 'RELOAD MAG...' : (st.firing ? 'TAHAN & IKUTI LINGKARAN BIRU!' : 'TAHAN KLIK KIRI DI TITIK MERAH');
+        tctx.fillText(`SPRAY · MAG ${Math.min(SPRAY_MAGS, st.mag + 1)}/${SPRAY_MAGS} · ${st.bullet}/${SPRAY_BULLETS} · ${hint}`, 16, 24);
+        trackRafId = requestAnimationFrame(step);
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    // ========================
+    // MODE 18: COUNTER-STRAFE (A/D VELOCITY + DEADZONE SHOOT)
+    // ========================
+    function spawnStrafeTarget() {
+      if (!strafeState) return;
+      const W = trackCanvas.width, H = trackCanvas.height;
+      const cfg = DIFFS[diffLevel];
+      const pad = Math.max(80, cfg.strafeSize + 50);
+      let wx = randRange(-W * 0.28, W * 0.28);
+      if (Math.abs(wx - strafeState.targetWx) < 90) wx = -wx;
+      strafeState.targetWx = wx;
+      strafeState.targetY = randRange(95, Math.max(145, H - 125));
+      strafeState.spawnedAt = performance.now();
+    }
+
+    function shootCounterStrafe() {
+      if (state !== 'strafe' || !strafeState) return;
+      const cfg = DIFFS[diffLevel];
+      const st = strafeState;
+      const W = trackCanvas.width;
+      const tx = W / 2 + st.targetWx - st.camX;
+      const ty = st.targetY;
+      const dx = st.mx - tx, dy = st.my - ty;
+      const dist = Math.hypot(dx, dy);
+      const isHit = dist <= cfg.strafeSize * 1.15;
+      const isCleanStop = Math.abs(st.vx) <= cfg.strafeDeadzone;
+
+      recordShotTelemetry('strafe', dx, dy, isHit);
+      if (!isHit) {
+        st.misses++;
+        spawnHitFX(st.mx, st.my, 'MISS', false);
+        renderPills();
+        return;
+      }
+      const rawDt = performance.now() - st.spawnedAt;
+      const penalty = isCleanStop ? 0 : 140;
+      const dt = rawDt + penalty;
+      if (!isCleanStop) st.movingShots++;
+      st.kills++;
+      st.times.push(dt);
+      spawnHitFX(st.mx, st.my, isCleanStop ? `STOP ${Math.round(rawDt)}ms` : `MOVING +140`, isCleanStop);
+      updateKPIs(dt, st.times, st.misses * 35);
+      renderPills();
+      if (st.kills >= STRAFE_TOTAL) {
+        const avg = st.times.reduce((a, b) => a + b, 0) / st.times.length;
+        const best = Math.min(...st.times);
+        const effAvg = avg + st.misses * 35;
+        const moveErr = st.movingShots;
+        const missCnt = st.misses;
+        clearTimers(); trackCanvas.classList.remove('active');
+        state = 'done'; arena.className = ''; resetArenaStyles();
+        strafeState = null; strafeKeys.a = false; strafeKeys.d = false;
+        const evalRes = evaluateRank('strafe', effAvg);
+        heroBig.textContent = `${Math.round(avg)} ms / strafe`;
+        heroSub.innerHTML = `${STRAFE_TOTAL} Kills (${cfg.label}) · Moving Err: <b>${moveErr}</b> · Miss: <b>${missCnt}</b>${effAvg !== avg ? ` · Eff: <b>${Math.round(effAvg)} ms</b>` : ''}`;
+        showInlineRankBadge(evalRes, effAvg);
+        heroCta.textContent = 'KLIK AREA UNTUK MAIN COUNTER-STRAFE LAGI';
+        saveRun('strafe', avg, effAvg, best, `${cfg.label} · Mov:${moveErr}`);
+        updateRankSidebar(effAvg, 'strafe'); renderHistory();
+      } else {
+        spawnStrafeTarget();
+      }
+    }
+
+    function startCounterStrafeSession(initX, initY) {
+      if (window._startRunRecording) window._startRunRecording('strafe');
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim'; state = 'strafe';
+      customCrosshairSvg.style.display = 'none';
+      strafeKeys.a = false; strafeKeys.d = false;
+      strafeState = {
+        camX: 0, vx: 0,
+        mx: typeof initX === 'number' ? initX : trackCanvas.width / 2,
+        my: typeof initY === 'number' ? initY : trackCanvas.height / 2,
+        targetWx: 0, targetY: trackCanvas.height / 2,
+        kills: 0, misses: 0, movingShots: 0, times: [],
+        spawnedAt: performance.now(), lastTs: performance.now()
+      };
+      spawnStrafeTarget();
+      renderPills();
+
+      function step(now) {
+        if (state !== 'strafe' || !strafeState) return;
+        const st = strafeState;
+        const dtS = Math.min(0.05, Math.max(0.001, (now - st.lastTs) / 1000));
+        st.lastTs = now;
+        const cfg = DIFFS[diffLevel];
+        const MAX_V = 320, ACCEL = 2200, COUNTER_BOOST = 3600, FRICTION = 1550;
+        const input = (strafeKeys.d ? 1 : 0) - (strafeKeys.a ? 1 : 0);
+        if (input !== 0) {
+          const reversing = (input > 0 && st.vx < -10) || (input < 0 && st.vx > 10);
+          st.vx += input * (reversing ? COUNTER_BOOST : ACCEL) * dtS;
+          st.vx = Math.max(-MAX_V, Math.min(MAX_V, st.vx));
+        } else {
+          const drop = FRICTION * dtS;
+          if (Math.abs(st.vx) <= drop) st.vx = 0; else st.vx -= Math.sign(st.vx) * drop;
+        }
+        st.camX = Math.max(-180, Math.min(180, st.camX + st.vx * dtS));
+
+        const W = trackCanvas.width, H = trackCanvas.height;
+        tctx.fillStyle = '#090b0e'; tctx.fillRect(0, 0, W, H);
+        // Parallax range grid
+        const gridOff = ((-st.camX) % 52 + 52) % 52;
+        tctx.strokeStyle = 'rgba(255,255,255,0.04)'; tctx.lineWidth = 1;
+        for (let gx = gridOff; gx < W; gx += 52) { tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx, H); tctx.stroke(); }
+        for (let gy = 0; gy < H; gy += 52) { tctx.beginPath(); tctx.moveTo(0, gy); tctx.lineTo(W, gy); tctx.stroke(); }
+
+        const tx = W / 2 + st.targetWx - st.camX;
+        const ty = st.targetY;
+        const clean = Math.abs(st.vx) <= cfg.strafeDeadzone;
+        const locked = clean && Math.hypot(st.mx - tx, st.my - ty) <= cfg.strafeSize * 1.15;
+
+        const g = tctx.createRadialGradient(tx - 4, ty - 4, 2, tx, ty, cfg.strafeSize);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.45, clean ? '#10b981' : '#f59e0b');
+        g.addColorStop(1, clean ? '#047857' : '#b45309');
+        tctx.beginPath(); tctx.arc(tx, ty, cfg.strafeSize, 0, Math.PI * 2); tctx.fillStyle = g; tctx.fill();
+        tctx.strokeStyle = clean ? '#10b981' : '#f59e0b'; tctx.lineWidth = 2; tctx.stroke();
+
+        // Bottom velocity deadzone speedometer bar
+        const bw = 260, bh = 14, bx = (W - bw) / 2, by = H - 36;
+        tctx.fillStyle = '#14171c'; tctx.fillRect(bx, by, bw, bh);
+        tctx.strokeStyle = '#252a33'; tctx.strokeRect(bx, by, bw, bh);
+        const dzW = (cfg.strafeDeadzone / MAX_V) * (bw / 2);
+        tctx.fillStyle = 'rgba(16,185,129,0.28)';
+        tctx.fillRect(W / 2 - dzW, by + 1, dzW * 2, bh - 2);
+        const vxPx = (st.vx / MAX_V) * (bw / 2);
+        tctx.fillStyle = clean ? '#10b981' : '#ff4655';
+        tctx.fillRect(W / 2 + vxPx - 4, by - 3, 8, bh + 6);
+        tctx.fillStyle = clean ? '#10b981' : '#ff4655';
+        tctx.font = '700 10.5px "JetBrains Mono", monospace';
+        tctx.textAlign = 'center';
+        tctx.fillText(clean ? 'DEADZONE · ACCURATE' : `MOVING (${Math.round(Math.abs(st.vx))}) · TAP OPPOSITE KEY!`, W / 2, by - 8);
+        tctx.textAlign = 'left';
+
+        drawCustomCrosshairCanvas(tctx, st.mx, st.my, locked);
+        tctx.fillStyle = '#eef0f3'; tctx.font = '700 12px "JetBrains Mono", monospace';
+        tctx.fillText(`COUNTER-STRAFE [A/D] · ${st.kills}/${STRAFE_TOTAL} · MOVE ERR: ${st.movingShots}`, 16, 24);
+        trackRafId = requestAnimationFrame(step);
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    // ========================
     // INPUT DISPATCHER
     // ========================
     function handleTrigger(source, coords) {
@@ -3036,7 +3505,7 @@
       if (mode === 'gridshot') {
         if (source !== 'mouse') return;
         if (state === 'idle' || state === 'done') startGridshotSession();
-        else if (state === 'gridshot') { gridMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills(); }
+        else if (state === 'gridshot') { gridMisses++; recordNearestDomShot('gridshot', coords?.x, coords?.y, false); spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills(); }
         return;
       }
       if (mode === 'tilefrenzy') {
@@ -3072,14 +3541,29 @@
           heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
           clearDynamicArenaNodes(); renderPills(); spawnSpiderStep();
         } else if (state === 'spidershot') {
-          spiderMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
+          spiderMisses++; recordNearestDomShot('spidershot', coords?.x, coords?.y, false); spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
         }
         return;
       }
       if (mode === 'peeker') {
         if (source !== 'mouse') return;
         if (state === 'idle' || state === 'done') startPeekerSession();
-        else if (state === 'peeker') { peekMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills(); }
+        else if (state === 'peeker') { peekMisses++; recordNearestDomShot('peeker', coords?.x, coords?.y, false); spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills(); }
+        return;
+      }
+      if (mode === 'spray') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') startSpraySession(coords?.x, coords?.y);
+        else if (state === 'spray' && sprayState && !sprayState.cooldown) {
+          sprayState.firing = true;
+          fireSprayBullet();
+        }
+        return;
+      }
+      if (mode === 'strafe') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') startCounterStrafeSession(coords?.x, coords?.y);
+        else if (state === 'strafe') shootCounterStrafe();
         return;
       }
       if (mode === 'aim') {
@@ -3091,7 +3575,7 @@
           heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
           clearDynamicArenaNodes(); renderPills(); spawnAimTarget();
         } else if (state === 'aim') {
-          aimMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
+          aimMisses++; recordNearestDomShot('aim', coords?.x, coords?.y, false); spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
         }
         return;
       }
@@ -3179,7 +3663,7 @@
     const customCrosshairSvg = document.getElementById('customCrosshair');
     const xhPreviewSvg = document.getElementById('xhPreviewSvg');
     const xhModal = document.getElementById('xhModal');
-    const AIM_XHAIR_MODES = new Set(['fps3d', 'tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'peripheral']);
+    const AIM_XHAIR_MODES = new Set(['fps3d', 'tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'spray', 'strafe', 'peripheral']);
 
     function isSvgCrosshairAllowedHere() {
       if (!xhairCfg.enabled || mode === 'ranks') return false;
@@ -3336,6 +3820,8 @@
       const px = e.clientX - r.left, py = e.clientY - r.top;
       if (state === 'tracking' && trackState) { trackState.mx = px; trackState.my = py; }
       if (state === 'targetswitch' && switchState) { switchState.mx = px; switchState.my = py; }
+      if (state === 'spray' && sprayState) { sprayState.mx = px; sprayState.my = py; }
+      if (state === 'strafe' && strafeState) { strafeState.mx = px; strafeState.my = py; }
       if (state === 'fps3d' && fps3dState) {
         const sens = Number(fps3dSensInp?.value || 0.35);
         const radPerPx = sens * 0.0021;
@@ -3651,9 +4137,17 @@
       const r = arena.getBoundingClientRect();
       ensureAudio(); handleTrigger('mouse', { x: e.clientX - r.left, y: e.clientY - r.top });
     });
+    window.addEventListener('pointerup', () => {
+      if (sprayState) sprayState.firing = false;
+    });
 
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (mode === 'strafe' && state === 'strafe') {
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft') { e.preventDefault(); strafeKeys.a = true; return; }
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') { e.preventDefault(); strafeKeys.d = true; return; }
+        if (e.code === 'Space' || e.code === 'KeyW') { e.preventDefault(); return; }
+      }
       if (e.repeat) return;
       if (mode === 'keydash' && state === 'keydash') {
         e.preventDefault(); ensureAudio(); onKeyDashInput(e.code, e.key); return;
@@ -3666,6 +4160,10 @@
       if (e.code === 'Space' || e.code === 'KeyW') {
         e.preventDefault(); ensureAudio(); handleTrigger('key');
       }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') strafeKeys.a = false;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') strafeKeys.d = false;
     });
 
     function switchMode(nextMode) {
@@ -4396,12 +4894,123 @@
         ws.send(buildPacket(0x82, vh, payload));
       }
 
+      const LB_PREFIX = 'astra_rx_lab_lb_v1/';
+      const LB_KEY = 'astra_global_lb_v1';
+      let globalLb = {};
+      try { globalLb = JSON.parse(localStorage.getItem(LB_KEY) || '{}'); } catch { globalLb = {}; }
+      if (!globalLb || typeof globalLb !== 'object') globalLb = {};
+
+      function saveLbLocal() {
+        try { localStorage.setItem(LB_KEY, JSON.stringify(globalLb)); } catch {}
+      }
+      function isValidLbScore(mId, val) {
+        if (!Number.isFinite(val)) return false;
+        return isHigherMode(mId) ? (val >= 1 && val <= 250) : (val >= 75 && val <= 6000);
+      }
+      function mergeLbRows(mId, incomingRows) {
+        if (!GAME_MODES.some(g => g.id === mId) || !Array.isArray(incomingRows)) return false;
+        const higher = isHigherMode(mId);
+        const byName = new Map();
+        const ingest = (row) => {
+          if (!row || typeof row !== 'object') return;
+          const name = String(row.cs || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14) || 'ANON';
+          const score = Number(row.sc);
+          if (!isValidLbScore(mId, score)) return;
+          const rank = String(row.rk || 'UNRANKED').slice(0, 18);
+          const ts = Number(row.ts) || Date.now();
+          const prev = byName.get(name);
+          if (!prev || (higher ? score > prev.sc : score < prev.sc)) {
+            byName.set(name, { cs: name, sc: Math.round(score), rk: rank, ts });
+          }
+        };
+        (globalLb[mId] || []).forEach(ingest);
+        incomingRows.forEach(ingest);
+        const sorted = Array.from(byName.values()).sort((a, b) => higher ? (b.sc - a.sc) : (a.sc - b.sc)).slice(0, 10);
+        const changed = JSON.stringify(sorted) !== JSON.stringify(globalLb[mId] || []);
+        globalLb[mId] = sorted;
+        if (changed) saveLbLocal();
+        return changed;
+      }
+      function seedLbFromHistory() {
+        let dirty = false;
+        const myName = (myCallsign || ('P-' + mySid.slice(0, 4).toUpperCase())).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14);
+        for (const m of GAME_MODES) {
+          const b = getBestRankForMode(m.id);
+          if (b && isValidLbScore(m.id, b.bestEff)) {
+            if (mergeLbRows(m.id, [{ cs: myName, sc: Math.round(b.bestEff), rk: b.fullLabel, ts: Date.now() }])) dirty = true;
+          }
+        }
+        if (dirty) saveLbLocal();
+      }
+      function renderLeaderboardModal() {
+        const sel = document.getElementById('lbModeSelect');
+        const tbody = document.getElementById('lbTableBody');
+        const badge = document.getElementById('lbSyncStatus');
+        if (!sel || !tbody) return;
+        const mId = sel.value || GAME_MODES[0].id;
+        const unit = modeUnit(mId);
+        if (badge) {
+          badge.textContent = connectedBroker || 'Local Cache';
+          badge.className = 'badge-tag ' + (connectedBroker ? 'ok' : 'warn');
+        }
+        const rows = globalLb[mId] || [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="padding:16px; text-align:center; color:var(--muted);">Belum ada skor tercatat untuk mode ini. Selesaikan 1 ronde untuk masuk Top 10!</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((r, i) => {
+          const ageSec = Math.max(0, Math.round((Date.now() - (r.ts || Date.now())) / 1000));
+          const ageLbl = ageSec < 60 ? `${ageSec}s ago` : ageSec < 3600 ? `${Math.round(ageSec / 60)}m ago` : `${Math.round(ageSec / 3600)}h ago`;
+          const topCol = i === 0 ? '#ffe066' : i === 1 ? '#cbd5e1' : i === 2 ? '#d97706' : 'var(--muted)';
+          return `<tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:7px 10px; font-weight:800; color:${topCol};">#${i + 1}</td>
+            <td style="padding:7px 10px; font-weight:700;">${escapeHtml(r.cs)}</td>
+            <td style="padding:7px 10px; color:var(--cyan);">${escapeHtml(r.rk)}</td>
+            <td style="padding:7px 10px; text-align:right; font-weight:800;">${r.sc} ${unit}</td>
+            <td style="padding:7px 10px; text-align:right; color:var(--muted);">${ageLbl}</td>
+          </tr>`;
+        }).join('');
+      }
+      function handleLeaderboardMessage(tMode, msg) {
+        if (!msg || msg.t !== 'lb' || !Array.isArray(msg.rows)) return;
+        const mId = tMode || msg.m;
+        if (mergeLbRows(mId, msg.rows)) {
+          if (document.getElementById('lbModal')?.classList.contains('open')) renderLeaderboardModal();
+        }
+      }
+      window._submitGlobalLeaderboard = (mId, effVal, rankLabel) => {
+        if (!isValidLbScore(mId, effVal)) return;
+        const csName = (myCallsign || ('P-' + mySid.slice(0, 4).toUpperCase())).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14);
+        const changed = mergeLbRows(mId, [{ cs: csName, sc: Math.round(effVal), rk: rankLabel || 'UNRANKED', ts: Date.now() }]);
+        if (changed) {
+          sendPublish({ t: 'lb', m: mId, rows: globalLb[mId] }, `${LB_PREFIX}${mId}`, true);
+        }
+        if (document.getElementById('lbModal')?.classList.contains('open')) renderLeaderboardModal();
+      };
+      (function setupLeaderboardUI() {
+        seedLbFromHistory();
+        const lbModal = document.getElementById('lbModal');
+        const sel = document.getElementById('lbModeSelect');
+        if (sel) {
+          sel.innerHTML = GAME_MODES.map(g => `<option value="${g.id}">${g.label}</option>`).join('');
+          sel.onchange = renderLeaderboardModal;
+        }
+        document.getElementById('btnLeaderboardModal')?.addEventListener('click', () => {
+          if (sel && GAME_MODES.some(g => g.id === mode)) sel.value = mode;
+          renderLeaderboardModal();
+          lbModal.classList.add('open');
+        });
+        document.getElementById('btnCloseLb')?.addEventListener('click', () => lbModal.classList.remove('open'));
+        lbModal?.addEventListener('click', (e) => { if (e.target === lbModal) lbModal.classList.remove('open'); });
+      })();
+
       function sendSubscribe() {
         subscribeTopic(TOPIC, 1);
+        subscribeTopic(`${LB_PREFIX}+`, 3);
         if (duelRoom) subscribeTopic(`astra_rx_duel_${duelRoom}`, 2);
       }
 
-      function sendPublish(obj, customTopic = TOPIC) {
+      function sendPublish(obj, customTopic = TOPIC, retain = false) {
         const json = JSON.stringify(obj);
         if (bc) {
           try { bc.postMessage({ __topic: customTopic, ...obj }); } catch {}
@@ -4409,7 +5018,7 @@
         if (ws && ws.readyState === WebSocket.OPEN && connectedBroker) {
           const vh = encStr(customTopic);
           const payload = te.encode(json);
-          try { ws.send(buildPacket(0x30, vh, payload)); } catch {}
+          try { ws.send(buildPacket(retain ? 0x31 : 0x30, vh, payload)); } catch {}
         }
       }
 
@@ -4586,11 +5195,16 @@
           } else if (type === 3 && body.length >= 2) {
             // PUBLISH
             const tLen = (body[0] << 8) | body[1];
+            const tStr = td.decode(body.slice(2, 2 + tLen));
             let pStart = 2 + tLen + (qos > 0 ? 2 : 0);
             if (pStart < body.length) {
               try {
                 const msg = JSON.parse(td.decode(body.slice(pStart)));
-                handlePresenceMessage(msg);
+                if (tStr.startsWith(LB_PREFIX)) {
+                  handleLeaderboardMessage(tStr.slice(LB_PREFIX.length), msg);
+                } else {
+                  handlePresenceMessage(msg);
+                }
               } catch {}
             }
           }
@@ -4653,7 +5267,14 @@
       }
 
       if (bc) {
-        bc.onmessage = (ev) => handlePresenceMessage(ev.data);
+        bc.onmessage = (ev) => {
+          const d = ev.data;
+          if (d && typeof d.__topic === 'string' && d.__topic.startsWith(LB_PREFIX)) {
+            handleLeaderboardMessage(d.__topic.slice(LB_PREFIX.length), d);
+          } else {
+            handlePresenceMessage(d);
+          }
+        };
       }
 
       onlineChip.addEventListener('click', (e) => {
@@ -4723,9 +5344,67 @@
       let replays = [];
       let activeReplayId = null;
 
-      function pickSupportedMime() {
+      // IndexedDB Persistent Replay Storage
+      const IDB_NAME = 'astra_replay_db';
+      const IDB_STORE = 'clips';
+      function openReplayDB() {
+        return new Promise((resolve) => {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+      }
+      async function idbPutReplay(record) {
+        const db = await openReplayDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(record);
+        } catch {}
+      }
+      async function idbDeleteReplay(id) {
+        const db = await openReplayDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+        } catch {}
+      }
+      async function idbClearReplays() {
+        const db = await openReplayDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+        } catch {}
+      }
+      async function idbLoadAllReplays() {
+        const db = await openReplayDB();
+        if (!db) return [];
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve([]);
+          } catch { resolve([]); }
+        });
+      }
+
+      function pickSupportedMime(hasAudio = false) {
         if (typeof MediaRecorder === 'undefined') return '';
-        const list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const list = hasAudio
+          ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+          : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
         for (const m of list) {
           try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {}
         }
@@ -4938,7 +5617,7 @@
           <button type="button" class="replay-item ${r.id === activeReplayId ? 'active' : ''}" data-rpid="${escapeHtml(r.id)}">
             <span>
               <b>${escapeHtml(r.mode.toUpperCase())}</b> · ${escapeHtml(r.scoreText)}<br/>
-              <small style="color:var(--muted)">${escapeHtml(r.ts)} · ${r.durSec}s · ${r.sizeKb} KB</small>
+              <small style="color:var(--muted)">${escapeHtml(r.ts)} · ${r.durSec}s · ${r.sizeKb} KB${r.hasAudio ? ' · SFX' : ''}</small>
             </span>
             <span class="mini-rank" style="color:${r.rankColor}; border-color:${r.rankColor}55">${escapeHtml(r.rank)}</span>
           </button>
@@ -4984,13 +5663,18 @@
         isRecording = true;
 
         drawCompositorFrame();
-        let stream;
-        try { stream = recCanvas.captureStream(30); } catch { isRecording = false; return; }
-        const mime = pickSupportedMime();
+        let vStream;
+        try { vStream = recCanvas.captureStream(30); } catch { isRecording = false; return; }
+        const audStream = (window._getRecAudioStream && window._getRecAudioStream()) || null;
+        const audTracks = audStream ? audStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
+        const hasAudio = audTracks.length > 0;
+        const tracks = [...vStream.getVideoTracks(), ...audTracks];
+        const stream = new MediaStream(tracks);
+        const mime = pickSupportedMime(hasAudio);
         try {
           recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1400000 }) : new MediaRecorder(stream);
         } catch {
-          try { recorder = new MediaRecorder(stream); } catch { isRecording = false; return; }
+          try { recorder = new MediaRecorder(vStream); } catch { isRecording = false; return; }
         }
 
         recorder.ondataavailable = (ev) => {
@@ -5020,12 +5704,22 @@
             ts: pendingFinishMeta.runEntry.ts,
             durSec,
             sizeKb: Math.max(1, Math.round(blob.size / 1024)),
+            hasAudio,
+            createdAt: Date.now(),
             url
           };
           replays.unshift(rep);
+          idbPutReplay({
+            id: rep.id, runId: rep.runId, mode: rep.mode, scoreText: rep.scoreText,
+            rank: rep.rank, rankColor: rep.rankColor, ts: rep.ts, durSec: rep.durSec,
+            sizeKb: rep.sizeKb, hasAudio: rep.hasAudio, createdAt: rep.createdAt, blob
+          });
           while (replays.length > MAX_REPLAYS) {
             const old = replays.pop();
-            if (old && old.url) URL.revokeObjectURL(old.url);
+            if (old) {
+              if (old.url) URL.revokeObjectURL(old.url);
+              idbDeleteReplay(old.id);
+            }
           }
           renderHistory();
           selectReplayById(rep.id, true, false);
@@ -5075,6 +5769,10 @@
         if (!autoRecEnabled && isRecording) window._abortRunRecording();
       };
       btnReplaysModal.onclick = () => {
+        if (activeReplayId && !modalReplayVideo.getAttribute('src')) {
+          selectReplayById(activeReplayId, false, true);
+          return;
+        }
         renderReplayGallery();
         replayModal.classList.add('open');
         if (activeReplayId) modalReplayVideo.play().catch(() => {});
@@ -5126,13 +5824,128 @@
       document.getElementById('btnClearReplays').onclick = () => {
         for (const r of replays) if (r.url) URL.revokeObjectURL(r.url);
         replays = []; activeReplayId = null;
+        idbClearReplays();
         inlineReplayVideo.removeAttribute('src');
         modalReplayVideo.removeAttribute('src');
         inlineReplayCard.classList.remove('show');
         renderHistory(); renderReplayGallery();
       };
 
+      // Restore persisted WebM replays from IndexedDB on load
+      idbLoadAllReplays().then((saved) => {
+        if (!saved.length) return;
+        saved.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const restored = saved.slice(0, MAX_REPLAYS).filter(r => r && r.blob).map(r => ({
+          id: r.id, runId: r.runId, mode: r.mode, scoreText: r.scoreText,
+          rank: r.rank, rankColor: r.rankColor, ts: r.ts, durSec: r.durSec,
+          sizeKb: r.sizeKb, hasAudio: Boolean(r.hasAudio), createdAt: r.createdAt || 0,
+          url: URL.createObjectURL(r.blob)
+        }));
+        if (restored.length) {
+          replays = [...replays, ...restored].slice(0, MAX_REPLAYS);
+          activeReplayId = replays[0].id;
+          selectReplayById(activeReplayId, false, false);
+          renderHistory(); renderReplayGallery();
+        }
+      });
+
       renderReplayGallery();
+    })();
+
+    // ========================
+    // SHOT HEATMAP & AIM BIAS ANALYTICS MODAL
+    // ========================
+    (() => {
+      const hmModal = document.getElementById('hmModal');
+      const hmCanvas = document.getElementById('hmCanvas');
+      const hmCtx = hmCanvas ? hmCanvas.getContext('2d') : null;
+      const renderHeatmap = () => {
+        if (!hmCtx) return;
+        const W = hmCanvas.width, H = hmCanvas.height, cx = W / 2, cy = H / 2;
+        hmCtx.fillStyle = '#090b0e'; hmCtx.fillRect(0, 0, W, H);
+        // Concentric error rings (10, 25, 50, 80px)
+        const rings = [10, 25, 50, 80, 110];
+        rings.forEach((r, idx) => {
+          hmCtx.strokeStyle = idx === 1 ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.08)';
+          hmCtx.lineWidth = 1;
+          hmCtx.beginPath(); hmCtx.arc(cx, cy, r, 0, Math.PI * 2); hmCtx.stroke();
+        });
+        hmCtx.strokeStyle = 'rgba(255,255,255,0.14)';
+        hmCtx.beginPath(); hmCtx.moveTo(0, cy); hmCtx.lineTo(W, cy); hmCtx.moveTo(cx, 0); hmCtx.lineTo(cx, H); hmCtx.stroke();
+
+        const n = shotTelemetry.length;
+        document.getElementById('hmTotalShots').textContent = `${n} shots`;
+        if (!n) {
+          document.getElementById('hmMeanBias').textContent = 'dx: 0px · dy: 0px';
+          document.getElementById('hmRadialErr').textContent = '0.0 px · 0% Hit';
+          document.getElementById('hmDiagnosis').textContent = 'Belum ada data tembakan. Mainkan Gridshot, Aim Flick, Spidershot, Peeker, 3D FPS, Spray Control, atau Counter-Strafe untuk mengumpulkan telemetri.';
+          return;
+        }
+        let sumX = 0, sumY = 0, sumR = 0, hits = 0;
+        for (const s of shotTelemetry) {
+          sumX += s.dx; sumY += s.dy; sumR += Math.hypot(s.dx, s.dy);
+          if (s.hit) hits++;
+          const px = Math.max(4, Math.min(W - 4, cx + s.dx));
+          const py = Math.max(4, Math.min(H - 4, cy + s.dy));
+          hmCtx.fillStyle = s.hit ? 'rgba(16,185,129,0.65)' : 'rgba(255,70,85,0.78)';
+          hmCtx.beginPath(); hmCtx.arc(px, py, s.hit ? 2.6 : 3.2, 0, Math.PI * 2); hmCtx.fill();
+        }
+        const meanX = sumX / n, meanY = sumY / n, meanR = sumR / n;
+        const hitPct = Math.round((hits / n) * 100);
+        // Mean centroid bias marker
+        hmCtx.strokeStyle = '#fbbf24'; hmCtx.lineWidth = 2;
+        hmCtx.beginPath(); hmCtx.moveTo(cx, cy); hmCtx.lineTo(cx + meanX, cy + meanY); hmCtx.stroke();
+        hmCtx.fillStyle = '#fbbf24';
+        hmCtx.beginPath(); hmCtx.arc(cx + meanX, cy + meanY, 5, 0, Math.PI * 2); hmCtx.fill();
+
+        document.getElementById('hmMeanBias').textContent = `dx: ${meanX >= 0 ? '+' : ''}${meanX.toFixed(1)}px · dy: ${meanY >= 0 ? '+' : ''}${meanY.toFixed(1)}px`;
+        document.getElementById('hmRadialErr').textContent = `${meanR.toFixed(1)} px · ${hitPct}% Hit`;
+        const notes = [];
+        if (Math.abs(meanX) > 4.5) notes.push(`Bias horizontal condong ke ${meanX > 0 ? 'KANAN' : 'KIRI'} (${meanX.toFixed(1)}px). Sesuaikan micro-correction atau posisi grip.`);
+        if (Math.abs(meanY) > 4.5) notes.push(`Bias vertikal cenderung ${meanY > 0 ? 'TERLALU RENDAH' : 'TERLALU TINGGI'} (${meanY.toFixed(1)}px). Cek tinggi meja/postur & recoil pull.`);
+        if (meanR > 28) notes.push('Spread cukup lebar — turunkan sensitivitas sedikit atau fokus ke kecepatan stop sebelum klik.');
+        if (!notes.length) notes.push('Grouping sangat rapi & seimbang tepat di pusat target! Pertahankan konsistensi tracking dan counter-strafe.');
+        document.getElementById('hmDiagnosis').textContent = notes.join(' ');
+      };
+      document.getElementById('btnHeatmapModal')?.addEventListener('click', () => { renderHeatmap(); hmModal.classList.add('open'); });
+      document.getElementById('btnCloseHeatmap')?.addEventListener('click', () => hmModal.classList.remove('open'));
+      hmModal?.addEventListener('click', (e) => { if (e.target === hmModal) hmModal.classList.remove('open'); });
+      document.getElementById('btnClearHeatmap')?.addEventListener('click', () => {
+        shotTelemetry = [];
+        try { localStorage.removeItem(TELEM_KEY); } catch {}
+        renderHeatmap();
+      });
+    })();
+
+    // ========================
+    // PWA SERVICE WORKER & INSTALL PROMPT
+    // ========================
+    (() => {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+      let deferredPrompt = null;
+      const btnInstall = document.getElementById('btnInstallApp');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btnInstall) btnInstall.style.display = '';
+      });
+      if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch {}
+          deferredPrompt = null;
+          btnInstall.style.display = 'none';
+        });
+      }
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (btnInstall) btnInstall.style.display = 'none';
+      });
     })();
 
     setIdleScreen();
