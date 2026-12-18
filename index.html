@@ -50,6 +50,32 @@
     .chip.chaos {
       background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.55); color: #d8b4fe;
     }
+    .online-wrap { position: relative; display: inline-flex; align-items: center; }
+    .chip.online {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      background: rgba(0, 242, 254, 0.1); border-color: rgba(0, 242, 254, 0.45); color: var(--cyan);
+      transition: all 0.15s ease;
+    }
+    .chip.online:hover { background: rgba(0, 242, 254, 0.2); box-shadow: 0 0 12px rgba(0,242,254,0.22); }
+    .online-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px var(--green); animation: livePulse 1.6s infinite;
+    }
+    .chip.online.connecting .online-dot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+    .online-popover {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 290px; z-index: 90;
+      background: var(--panel); border: 1px solid rgba(0,242,254,0.45); border-radius: 12px;
+      padding: 10px 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    }
+    .online-popover.open { display: flex; flex-direction: column; gap: 8px; }
+    .online-pop-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .online-mode-list { display: flex; flex-direction: column; gap: 5px; max-height: 190px; overflow-y: auto; }
+    .online-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 5px 8px; border-radius: 7px; background: var(--panel2); border: 1px solid var(--border); font-size: 11px;
+    }
+    .online-row.me { border-color: rgba(0,242,254,0.5); background: rgba(0,242,254,0.08); }
     .tabs-bar {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-top: 6px;
       border-top: 1px solid rgba(33,42,61,0.75);
@@ -336,6 +362,19 @@
         </div>
       </div>
       <div class="hw-bar">
+        <div class="online-wrap">
+          <button type="button" class="chip online connecting" id="onlineChip" title="Klik untuk melihat daftar pemain online real-time">
+            <span class="online-dot"></span>
+            <span id="onlineCountText">Online: 1</span>
+          </button>
+          <div class="online-popover" id="onlinePopover">
+            <div class="online-pop-head">
+              <b>Live Pemain Online</b>
+              <span id="onlineSyncStatus" style="font-size:10.5px; color:var(--cyan);">Connecting...</span>
+            </div>
+            <div id="onlineModeList" class="online-mode-list"></div>
+          </div>
+        </div>
         <span class="chip chaos">CSPRNG CHAOS</span>
         <span class="chip" id="topCareerChip">Overall: Unranked (0/11 Mode)</span>
       </div>
@@ -2394,6 +2433,305 @@
       if (!isTrackLoop) playTrackByIndex(currentTrackIdx + 1);
     };
     renderPlaylistUI();
+
+    // ========================
+    // LIVE ONLINE PRESENCE ENGINE (MULTI-BROKER MQTT-OVER-WSS + LOCAL SYNC)
+    // ========================
+    (() => {
+      const BROKERS = [
+        { name: 'Live Global · EMQX',   url: 'wss://broker.emqx.io:8084/mqtt' },
+        { name: 'Live Global · HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+      ];
+      const TOPIC = 'astra_rx_lab_presence_v1/pulse';
+      const PEER_TTL_MS = 32000;
+
+      function getOrCreateSessionId() {
+        try {
+          const existing = sessionStorage.getItem('astra_presence_sid');
+          if (existing && /^p_[0-9a-f]{10}$/.test(existing)) return existing;
+        } catch {}
+        const buf = new Uint8Array(5);
+        crypto.getRandomValues(buf);
+        const sid = 'p_' + Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+        try { sessionStorage.setItem('astra_presence_sid', sid); } catch {}
+        return sid;
+      }
+
+      const mySid = getOrCreateSessionId();
+      const onlineChip = document.getElementById('onlineChip');
+      const onlineCountText = document.getElementById('onlineCountText');
+      const onlinePopover = document.getElementById('onlinePopover');
+      const onlineSyncStatus = document.getElementById('onlineSyncStatus');
+      const onlineModeList = document.getElementById('onlineModeList');
+
+      const peers = new Map();
+      const te = new TextEncoder();
+      const td = new TextDecoder();
+
+      let ws = null;
+      let brokerIdx = 0;
+      let hbTimer = null;
+      let pingTimer = null;
+      let reconnectTimer = null;
+      let rxBuf = new Uint8Array(0);
+      let connectedBroker = '';
+
+      const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('astra_rx_lab_local_presence') : null;
+
+      function getMyPayload(type = 'here') {
+        const gm = GAME_MODES.find(g => g.id === mode);
+        const overall = getOverallCareerRank();
+        return {
+          t: type,
+          id: mySid,
+          m: mode === 'ranks' ? 'Rank Ladder' : (gm ? gm.label : mode),
+          r: overall ? overall.fullLabel : 'UNRANKED'
+        };
+      }
+
+      function pruneAndRenderOnline() {
+        const now = Date.now();
+        for (const [id, info] of peers.entries()) {
+          if (now - info.seenAt > PEER_TTL_MS) peers.delete(id);
+        }
+        const me = getMyPayload('here');
+        const list = [{ id: mySid, m: me.m, r: me.r, isMe: true }];
+        for (const [id, info] of peers.entries()) {
+          if (id === mySid) continue;
+          list.push({ id, m: info.m, r: info.r, isMe: false });
+        }
+
+        const total = list.length;
+        onlineCountText.textContent = `Online: ${total}`;
+        onlineChip.classList.toggle('connecting', !connectedBroker);
+        onlineSyncStatus.textContent = connectedBroker || 'Local Tab Sync';
+
+        if (onlinePopover.classList.contains('open')) {
+          onlineModeList.innerHTML = list.map((p, idx) => `
+            <div class="online-row ${p.isMe ? 'me' : ''}">
+              <span style="font-weight:700; color:${p.isMe ? 'var(--cyan)' : 'var(--text)'};">
+                ${p.isMe ? `#${idx + 1} Anda` : `#${idx + 1} Player ${p.id.slice(2, 6).toUpperCase()}`}
+              </span>
+              <span style="color:var(--muted); text-align:right; font-size:10.5px;">
+                ${escapeHtml(p.m)} · <b style="color:var(--gold);">${escapeHtml(p.r)}</b>
+              </span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function encStr(str) {
+        const b = te.encode(str);
+        const out = new Uint8Array(2 + b.length);
+        out[0] = (b.length >> 8) & 0xff;
+        out[1] = b.length & 0xff;
+        out.set(b, 2);
+        return out;
+      }
+
+      function encVarInt(len) {
+        const bytes = [];
+        do {
+          let b = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) b |= 128;
+          bytes.push(b);
+        } while (len > 0);
+        return new Uint8Array(bytes);
+      }
+
+      function buildPacket(firstByte, varHeader, payload) {
+        const rem = varHeader.length + payload.length;
+        const rl = encVarInt(rem);
+        const pkt = new Uint8Array(1 + rl.length + rem);
+        pkt[0] = firstByte;
+        pkt.set(rl, 1);
+        pkt.set(varHeader, 1 + rl.length);
+        pkt.set(payload, 1 + rl.length + varHeader.length);
+        return pkt;
+      }
+
+      function sendConnect() {
+        const proto = new Uint8Array([0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x06, 0x00, 0x1e]);
+        const cid = encStr(`astra_${mySid}_${Math.floor(Math.random() * 9999)}`);
+        const wTopic = encStr(TOPIC);
+        const wMsg = encStr(JSON.stringify({ t: 'bye', id: mySid }));
+        const payload = new Uint8Array(cid.length + wTopic.length + wMsg.length);
+        payload.set(cid, 0);
+        payload.set(wTopic, cid.length);
+        payload.set(wMsg, cid.length + wTopic.length);
+        ws.send(buildPacket(0x10, proto, payload));
+      }
+
+      function sendSubscribe() {
+        const vh = new Uint8Array([0x00, 0x01]);
+        const tBytes = encStr(TOPIC);
+        const payload = new Uint8Array(tBytes.length + 1);
+        payload.set(tBytes, 0);
+        payload[tBytes.length] = 0x00;
+        ws.send(buildPacket(0x82, vh, payload));
+      }
+
+      function sendPublish(obj) {
+        const json = JSON.stringify(obj);
+        if (bc) {
+          try { bc.postMessage(obj); } catch {}
+        }
+        if (ws && ws.readyState === WebSocket.OPEN && connectedBroker) {
+          const vh = encStr(TOPIC);
+          const payload = te.encode(json);
+          try { ws.send(buildPacket(0x30, vh, payload)); } catch {}
+        }
+      }
+
+      function handlePresenceMessage(msg) {
+        if (!msg || typeof msg.id !== 'string' || !/^p_[0-9a-f]{10}$/.test(msg.id)) return;
+        if (msg.id === mySid) return;
+        if (msg.t === 'bye') {
+          peers.delete(msg.id);
+        } else {
+          peers.set(msg.id, {
+            m: String(msg.m || 'Visual Reflex').slice(0, 32),
+            r: String(msg.r || 'UNRANKED').slice(0, 20),
+            seenAt: Date.now()
+          });
+          if (msg.t === 'join') {
+            setTimeout(() => sendPublish(getMyPayload('here')), Math.floor(Math.random() * 140));
+          }
+        }
+        pruneAndRenderOnline();
+      }
+
+      function consumeMqttFrames(chunk) {
+        const merged = new Uint8Array(rxBuf.length + chunk.length);
+        merged.set(rxBuf, 0);
+        merged.set(chunk, rxBuf.length);
+        rxBuf = merged;
+
+        while (rxBuf.length >= 2) {
+          const type = rxBuf[0] >> 4;
+          const qos = (rxBuf[0] >> 1) & 0x03;
+          let mul = 1, rem = 0, idx = 1, byte = 0;
+          let incomplete = false;
+          do {
+            if (idx >= rxBuf.length) { incomplete = true; break; }
+            byte = rxBuf[idx++];
+            rem += (byte & 127) * mul;
+            mul *= 128;
+          } while ((byte & 128) !== 0 && idx < 5);
+
+          if (incomplete || rxBuf.length < idx + rem) break;
+          const body = rxBuf.slice(idx, idx + rem);
+          rxBuf = rxBuf.slice(idx + rem);
+
+          if (type === 2) {
+            // CONNACK -> subscribe first, wait for SUBACK before announcing join
+            connectedBroker = BROKERS[brokerIdx].name;
+            sendSubscribe();
+            pruneAndRenderOnline();
+          } else if (type === 9) {
+            // SUBACK -> guaranteed subscribed, announce join immediately!
+            sendPublish(getMyPayload('join'));
+            setTimeout(() => sendPublish(getMyPayload('here')), 600);
+          } else if (type === 3 && body.length >= 2) {
+            // PUBLISH
+            const tLen = (body[0] << 8) | body[1];
+            let pStart = 2 + tLen + (qos > 0 ? 2 : 0);
+            if (pStart < body.length) {
+              try {
+                const msg = JSON.parse(td.decode(body.slice(pStart)));
+                handlePresenceMessage(msg);
+              } catch {}
+            }
+          }
+        }
+      }
+
+      function cleanupTimers() {
+        clearInterval(hbTimer); clearInterval(pingTimer); clearTimeout(reconnectTimer);
+      }
+
+      function connectBroker() {
+        cleanupTimers();
+        if (ws) { try { ws.close(); } catch {} }
+        connectedBroker = '';
+        rxBuf = new Uint8Array(0);
+        const target = BROKERS[brokerIdx];
+        try {
+          ws = new WebSocket(target.url, 'mqtt');
+          ws.binaryType = 'arraybuffer';
+        } catch {
+          scheduleNextBroker();
+          return;
+        }
+
+        const connectWatchdog = setTimeout(() => {
+          if (!connectedBroker && ws) { try { ws.close(); } catch {} }
+        }, 6500);
+
+        ws.onopen = () => {
+          clearTimeout(connectWatchdog);
+          sendConnect();
+        };
+        ws.onmessage = (ev) => {
+          if (ev.data instanceof ArrayBuffer) consumeMqttFrames(new Uint8Array(ev.data));
+        };
+        ws.onerror = () => {};
+        ws.onclose = () => {
+          clearTimeout(connectWatchdog);
+          connectedBroker = '';
+          pruneAndRenderOnline();
+          scheduleNextBroker();
+        };
+
+        hbTimer = setInterval(() => {
+          sendPublish(getMyPayload('here'));
+          pruneAndRenderOnline();
+        }, 12000);
+
+        pingTimer = setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            try { ws.send(new Uint8Array([0xc0, 0x00])); } catch {}
+          }
+        }, 20000);
+      }
+
+      function scheduleNextBroker() {
+        clearTimeout(reconnectTimer);
+        brokerIdx = (brokerIdx + 1) % BROKERS.length;
+        reconnectTimer = setTimeout(connectBroker, 2500);
+      }
+
+      if (bc) {
+        bc.onmessage = (ev) => handlePresenceMessage(ev.data);
+      }
+
+      onlineChip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onlinePopover.classList.toggle('open');
+        pruneAndRenderOnline();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.online-wrap')) onlinePopover.classList.remove('open');
+      });
+
+      document.getElementById('modeTabs').addEventListener('click', () => {
+        setTimeout(() => {
+          sendPublish(getMyPayload('here'));
+          pruneAndRenderOnline();
+        }, 40);
+      });
+
+      window.addEventListener('pagehide', () => {
+        sendPublish({ t: 'bye', id: mySid });
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          try { ws.send(new Uint8Array([0xe0, 0x00])); ws.close(); } catch {}
+        }
+      });
+
+      pruneAndRenderOnline();
+      connectBroker();
+    })();
 
     setIdleScreen();
   </script>
