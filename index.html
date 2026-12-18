@@ -11,8 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#08090b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: https:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 https://api.audius.co https://itunes.apple.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <style>
     :root {
       --bg: #08090b;
@@ -758,6 +760,7 @@
           <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="f-chip" id="btnReplaySlow">0.5x</button>
             <button type="button" class="f-chip active" id="btnReplayNormal">1x</button>
+            <button type="button" class="f-chip" id="btnReplayMute">Unmute SFX</button>
             <button type="button" class="btn sec" id="btnDownloadInlineReplay" style="padding:3px 8px; font-size:10.5px;">Download WebM</button>
             <button type="button" class="btn sec" id="btnExpandReplay" style="padding:3px 8px; font-size:10.5px;">Theater</button>
             <button type="button" class="btn sec" id="btnHideInlineReplay" style="padding:3px 8px; font-size:10.5px;">Hide</button>
@@ -1117,7 +1120,7 @@
       </div>
       <div class="replay-player-grid">
         <div>
-          <video id="modalReplayVideo" class="replay-video" style="max-height:360px;" controls muted playsinline loop></video>
+          <video id="modalReplayVideo" class="replay-video" style="max-height:360px;" controls playsinline loop></video>
           <div id="modalReplayMeta" style="margin-top:6px; font-size:11px; color:var(--muted); font-family:var(--mono);">Belum ada rekaman. Mainkan 1 ronde dengan Auto-Rec: ON.</div>
         </div>
         <div class="replay-list" id="replayGalleryList"></div>
@@ -1468,11 +1471,21 @@
       osc.start(); osc.stop(audioCtx.currentTime + durMs / 1000);
     }
 
-    // Shot Heatmap & Aim Bias Telemetry
+    // Shot Heatmap & Aim Bias Telemetry (debounced localStorage writes)
     const TELEM_KEY = 'astra_shot_telemetry_v1';
     let shotTelemetry = [];
+    let telemSaveTimer = null;
     try { shotTelemetry = JSON.parse(localStorage.getItem(TELEM_KEY) || '[]'); } catch { shotTelemetry = []; }
     if (!Array.isArray(shotTelemetry)) shotTelemetry = [];
+    function flushShotTelemetry() {
+      if (telemSaveTimer) { clearTimeout(telemSaveTimer); telemSaveTimer = null; }
+      try { localStorage.setItem(TELEM_KEY, JSON.stringify(shotTelemetry)); } catch {}
+    }
+    function scheduleShotTelemetrySave() {
+      if (telemSaveTimer) return;
+      telemSaveTimer = setTimeout(flushShotTelemetry, 750);
+    }
+    window.addEventListener('pagehide', flushShotTelemetry);
     function recordShotTelemetry(mId, dx, dy, isHit) {
       if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
       shotTelemetry.push({
@@ -1482,7 +1495,7 @@
         hit: isHit ? 1 : 0
       });
       if (shotTelemetry.length > 400) shotTelemetry = shotTelemetry.slice(-400);
-      try { localStorage.setItem(TELEM_KEY, JSON.stringify(shotTelemetry)); } catch {}
+      scheduleShotTelemetrySave();
     }
     function recordNearestDomShot(mId, px, py, isHit) {
       if (typeof px !== 'number' || typeof py !== 'number') return;
@@ -1730,11 +1743,12 @@
         row.className = 'hist-row';
         const valText = isHigherMode(h.mode) ? `${h.effAvg} ${u}` : `${h.avg}ms`;
         const hasVid = Boolean(window._hasReplayForRun && h.id && window._hasReplayForRun(h.id));
+        const safeCol = safeHexColor(h.rankColor, '#00f2fe');
         row.innerHTML = `
-          <span><b>${h.mode.toUpperCase()}</b> · ${valText} <small style="color:var(--muted)">(${h.note})</small></span>
+          <span><b>${escapeHtml(String(h.mode || '').toUpperCase())}</b> · ${escapeHtml(String(valText))} <small style="color:var(--muted)">(${escapeHtml(String(h.note || ''))})</small></span>
           <span style="display:inline-flex; align-items:center; gap:5px;">
             ${hasVid ? `<button type="button" class="mini-vid-btn" data-replayrun="${escapeHtml(h.id)}">Video</button>` : ''}
-            <span class="mini-rank" style="color:${h.rankColor || '#00f2fe'}; border-color:${h.rankColor || '#00f2fe'}55">${h.rankName || 'RANK'}</span>
+            <span class="mini-rank" style="color:${safeCol}; border-color:${safeCol}55">${escapeHtml(String(h.rankName || 'RANK'))}</span>
           </span>
         `;
         histList.appendChild(row);
@@ -4317,6 +4331,18 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
+    function safeHexColor(col, fallback = '#8c96a6') {
+      const s = String(col || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
+    }
+    function isSafeHttpsUrl(rawUrl) {
+      try {
+        const u = new URL(String(rawUrl || ''));
+        return u.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
 
     function formatTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -4536,7 +4562,7 @@
 
       const itunesReq = fetch(`https://itunes.apple.com/search?term=${enc}&entity=song&limit=4`)
         .then(r => r.json())
-        .then(d => (d.results || []).filter(t => t.previewUrl).map(t => ({
+        .then(d => (d.results || []).filter(t => t.previewUrl && isSafeHttpsUrl(t.previewUrl)).map(t => ({
           id: 'itu_' + t.trackId,
           title: t.trackName || 'Track',
           artist: `${t.artistName || 'Artist'} · Studio Preview`,
@@ -4739,6 +4765,10 @@
       ];
       const TOPIC = 'astra_rx_lab_presence_v1/pulse';
       const PEER_TTL_MS = 32000;
+      const MAX_PEERS = 100;
+      const MAX_RX_BUF = 65536;
+      let lastJoinReplyAt = 0;
+      let duelPendingMode = '';
 
       function getOrCreateSessionId() {
         try {
@@ -5046,6 +5076,8 @@
       }
 
       function startDuelRunLocally(mId) {
+        if (!GAME_MODES.some(g => g.id === mId)) return false;
+        duelPendingMode = '';
         duelActiveMode = mId;
         duelMyFinal = null; duelOppFinal = null;
         onlinePopover.classList.remove('open');
@@ -5056,11 +5088,13 @@
           const r = arena.getBoundingClientRect();
           handleTrigger('mouse', { x: r.width / 2, y: r.height / 2 });
         }, 250);
+        return true;
       }
 
       function handleDuelMessage(msg) {
         if (!msg || !duelRoom || msg.room !== duelRoom || msg.id === mySid) return;
-        const oppName = displayNameFor(msg.id, msg.cs);
+        if (typeof msg.id !== 'string' || !/^p_[0-9a-f]{10}$/.test(msg.id)) return;
+        const oppName = displayNameFor(msg.id, String(msg.cs || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14));
         if (msg.dt === 'join_duel') {
           duelOpponent = { id: msg.id, name: oppName };
           sendPublish({ dt: 'ack_duel', room: duelRoom, id: mySid, cs: myCallsign }, `astra_rx_duel_${duelRoom}`);
@@ -5069,11 +5103,30 @@
           duelOpponent = { id: msg.id, name: oppName };
           duelStatusMsg.textContent = `Terhubung dengan ${oppName} di room ${duelRoom}.`;
         } else if (msg.dt === 'start_duel') {
+          const reqMode = String(msg.mode || '');
+          if (!GAME_MODES.some(g => g.id === reqMode)) return;
           duelOpponent = { id: msg.id, name: oppName };
-          startDuelRunLocally(msg.mode || 'visual');
+          duelPendingMode = reqMode;
+          duelStatusMsg.innerHTML = '';
+          const txt = document.createElement('span');
+          txt.textContent = `${oppName} mengajak duel ${reqMode.toUpperCase()}! `;
+          const accBtn = document.createElement('button');
+          accBtn.type = 'button';
+          accBtn.className = 'btn';
+          accBtn.style.cssText = 'padding:2px 8px; font-size:10.5px; margin-left:4px;';
+          accBtn.textContent = 'Terima Duel';
+          accBtn.onclick = () => startDuelRunLocally(reqMode);
+          duelStatusMsg.appendChild(txt);
+          duelStatusMsg.appendChild(accBtn);
+          duelHudPill.classList.add('show');
+          duelHudText.textContent = `INVITE ${duelRoom}: ${reqMode.toUpperCase()} (Buka Online untuk Terima)`;
+          return;
         } else if (msg.dt === 'finish_duel') {
+          const sc = Number(msg.score);
+          const validScore = Number.isFinite(sc) && (isHigherMode(duelActiveMode) ? (sc >= 0 && sc <= 250) : (sc >= 75 && sc <= 10000));
+          if (!validScore) return;
           duelOpponent = { id: msg.id, name: oppName };
-          duelOppFinal = Number(msg.score);
+          duelOppFinal = Math.round(sc);
           duelStatusMsg.textContent = `${oppName} selesai: ${duelOppFinal} ${modeUnit(duelActiveMode)}!`;
         }
         updateDuelUI();
@@ -5121,7 +5174,7 @@
       document.getElementById('btnCreateDuel').onclick = () => {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let code = '';
-        for (let i = 0; i < 4; i++) code += chars[Math.floor(csprng() * chars.length)];
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(csprng() * chars.length)];
         document.getElementById('duelCodeInput').value = code;
         enterDuelRoom(code);
       };
@@ -5148,6 +5201,10 @@
         if (msg.t === 'bye') {
           peers.delete(msg.id);
         } else {
+          if (!peers.has(msg.id) && peers.size >= MAX_PEERS) {
+            pruneAndRenderOnline();
+            if (peers.size >= MAX_PEERS) return;
+          }
           peers.set(msg.id, {
             cs: String(msg.cs || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14),
             m: String(msg.m || 'Visual Reflex').slice(0, 32),
@@ -5155,13 +5212,22 @@
             seenAt: Date.now()
           });
           if (msg.t === 'join') {
-            setTimeout(() => sendPublish(getMyPayload('here')), Math.floor(Math.random() * 140));
+            const nowTs = Date.now();
+            if (nowTs - lastJoinReplyAt >= 2000) {
+              lastJoinReplyAt = nowTs;
+              setTimeout(() => sendPublish(getMyPayload('here')), Math.floor(Math.random() * 140));
+            }
           }
         }
         pruneAndRenderOnline();
       }
 
       function consumeMqttFrames(chunk) {
+        if (rxBuf.length + chunk.length > MAX_RX_BUF) {
+          rxBuf = new Uint8Array(0);
+          if (ws) { try { ws.close(); } catch {} }
+          return;
+        }
         const merged = new Uint8Array(rxBuf.length + chunk.length);
         merged.set(rxBuf, 0);
         merged.set(chunk, rxBuf.length);
@@ -5309,6 +5375,7 @@
     // ========================
     (() => {
       const MAX_REPLAYS = 12;
+      const MAX_TOTAL_REPLAY_KB = 20480;
       const RW = 640, RH = 380, HUD_H = 28;
       const recCanvas = document.createElement('canvas');
       recCanvas.width = RW; recCanvas.height = RH;
@@ -5619,7 +5686,7 @@
               <b>${escapeHtml(r.mode.toUpperCase())}</b> · ${escapeHtml(r.scoreText)}<br/>
               <small style="color:var(--muted)">${escapeHtml(r.ts)} · ${r.durSec}s · ${r.sizeKb} KB${r.hasAudio ? ' · SFX' : ''}</small>
             </span>
-            <span class="mini-rank" style="color:${r.rankColor}; border-color:${r.rankColor}55">${escapeHtml(r.rank)}</span>
+            <span class="mini-rank" style="color:${safeHexColor(r.rankColor)}; border-color:${safeHexColor(r.rankColor)}55">${escapeHtml(r.rank)}</span>
           </button>
         `).join('') : emptyHtml;
 
@@ -5714,9 +5781,11 @@
             rank: rep.rank, rankColor: rep.rankColor, ts: rep.ts, durSec: rep.durSec,
             sizeKb: rep.sizeKb, hasAudio: rep.hasAudio, createdAt: rep.createdAt, blob
           });
-          while (replays.length > MAX_REPLAYS) {
+          let totalKb = replays.reduce((s, r) => s + (r.sizeKb || 0), 0);
+          while (replays.length > 1 && (replays.length > MAX_REPLAYS || totalKb > MAX_TOTAL_REPLAY_KB)) {
             const old = replays.pop();
             if (old) {
+              totalKb -= (old.sizeKb || 0);
               if (old.url) URL.revokeObjectURL(old.url);
               idbDeleteReplay(old.id);
             }
@@ -5802,6 +5871,11 @@
       };
       document.getElementById('btnReplaySlow').onclick = () => setPlaybackSpeed(0.5);
       document.getElementById('btnReplayNormal').onclick = () => setPlaybackSpeed(1.0);
+      document.getElementById('btnReplayMute')?.addEventListener('click', (e) => {
+        inlineReplayVideo.muted = !inlineReplayVideo.muted;
+        e.target.textContent = inlineReplayVideo.muted ? 'Unmute SFX' : 'SFX: ON';
+        e.target.classList.toggle('active', !inlineReplayVideo.muted);
+      });
       document.getElementById('modalReplaySlow').onclick = () => setPlaybackSpeed(0.5);
       document.getElementById('modalReplayNorm').onclick = () => setPlaybackSpeed(1.0);
 
@@ -5907,7 +5981,7 @@
         if (!notes.length) notes.push('Grouping sangat rapi & seimbang tepat di pusat target! Pertahankan konsistensi tracking dan counter-strafe.');
         document.getElementById('hmDiagnosis').textContent = notes.join(' ');
       };
-      document.getElementById('btnHeatmapModal')?.addEventListener('click', () => { renderHeatmap(); hmModal.classList.add('open'); });
+      document.getElementById('btnHeatmapModal')?.addEventListener('click', () => { flushShotTelemetry(); renderHeatmap(); hmModal.classList.add('open'); });
       document.getElementById('btnCloseHeatmap')?.addEventListener('click', () => hmModal.classList.remove('open'));
       hmModal?.addEventListener('click', (e) => { if (e.target === hmModal) hmModal.classList.remove('open'); });
       document.getElementById('btnClearHeatmap')?.addEventListener('click', () => {
