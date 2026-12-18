@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ASTRA Reaction Lab: CSPRNG Chaos Reflex Tester, 9px Micro Aim Tracker (EZ/MEDIUM/HARD), Aim Flick, Trigger Discipline &amp; 22-Division Competitive Rank System." />
+  <meta property="og:title" content="ASTRA Reaction Lab — Reflex, Micro Aim Tracker &amp; Rank System" />
+  <meta property="og:description" content="Uji kecepatan refleks (CSPRNG Chaos), Micro Aim Tracker (EZ/MEDIUM/HARD), Aim Flick, dan raih Rank Iron I sampai Radiant!" />
+  <title>ASTRA Reaction Lab — CSPRNG Chaos &amp; Rank System</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23080b11' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2300ff88'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #080b11;
+      --panel: #111622;
+      --panel2: #0d121c;
+      --border: #212a3d;
+      --text: #edf2fb;
+      --muted: #8a9bb5;
+      --cyan: #00f2fe;
+      --blue: #2563eb;
+      --green: #00ff88;
+      --red: #ff1744;
+      --gold: #ffb800;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 14px 18px; background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column; gap: 12px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .pulse {
+      width: 12px; height: 12px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.6px; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab {
+      background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .tab:hover { color: var(--text); border-color: var(--cyan); }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(37,99,235,0.35), rgba(0,242,254,0.22));
+      color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,242,254,0.2);
+    }
+    .tab.rank-tab.active {
+      background: linear-gradient(135deg, rgba(255,184,0,0.28), rgba(255,23,68,0.22));
+      color: var(--gold); border-color: var(--gold); box-shadow: 0 0 14px rgba(255,184,0,0.22);
+    }
+    .hw-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.35); color: var(--green);
+    }
+    .chip.chaos {
+      background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.55); color: #d8b4fe;
+    }
+
+    .main-grid {
+      display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; flex: 1; min-height: 540px;
+    }
+    .stage-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .stage-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .round-pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .rpill {
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .rpill.done { color: var(--cyan); border-color: rgba(0,242,254,0.45); }
+
+    #arena {
+      flex: 1; min-height: 430px; border-radius: 12px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; cursor: pointer; border: 2px solid var(--border);
+      background: radial-gradient(circle at center, #141d2e 0%, #0b0f17 100%);
+    }
+    #arena.state-wait { background: linear-gradient(160deg, #7f1024 0%, #490814 100%); border-color: var(--red); }
+    #arena.state-wait-alt1 { background: linear-gradient(160deg, #3b0d4c 0%, #1d0728 100%); border-color: #9333ea; }
+    #arena.state-wait-alt2 { background: linear-gradient(160deg, #1b2242 0%, #0e1326 100%); border-color: #3b82f6; }
+    #arena.state-go { background: linear-gradient(160deg, #00ff88 0%, #00c853 100%); border-color: #ffffff; color: #041b0f; }
+    #arena.state-nogo { border-color: var(--gold); color: #ffffff; }
+    #arena.state-early { background: linear-gradient(160deg, #4b1522 0%, #1c090f 100%); border-color: var(--gold); }
+    #arena.state-aim { background: #090d14; border-color: rgba(0,242,254,0.45); cursor: crosshair; }
+
+    .go-box {
+      position: absolute; border-radius: 16px; padding: 18px 28px;
+      background: rgba(0, 255, 136, 0.96); color: #03190d;
+      border: 3px solid #ffffff; box-shadow: 0 0 36px rgba(0,255,136,0.9);
+      pointer-events: none; transform: translate(-50%, -50%);
+    }
+    .hero-big { font-size: 52px; font-weight: 900; letter-spacing: 1px; margin: 0; line-height: 1.05; pointer-events: none; }
+    .hero-sub { font-size: 15px; margin-top: 10px; opacity: 0.92; max-width: 580px; line-height: 1.45; pointer-events: none; }
+    .arena-cta {
+      margin-top: 16px; padding: 10px 22px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.28); display: inline-block; pointer-events: none;
+    }
+    .result-badge-inline {
+      margin-top: 12px; display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 12px; background: rgba(13,18,28,0.85);
+      border: 1.5px solid rgba(255,255,255,0.25); pointer-events: none;
+    }
+    .target {
+      position: absolute; border-radius: 50%; transform: translate(-50%, -50%);
+      box-shadow: 0 0 22px rgba(0,242,254,0.85), inset 0 0 6px #fff;
+      border: 2px solid #ffffff; cursor: crosshair;
+    }
+
+    .side-col { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card h2 {
+      margin: 0; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .rank-hero-box {
+      background: linear-gradient(135deg, #101725 0%, #0b1019 100%);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .rank-emblem {
+      width: 56px; height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-title { font-size: 19px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; }
+    .rank-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .rr-track {
+      height: 8px; border-radius: 999px; background: #192234; margin-top: 8px; overflow: hidden;
+      border: 1px solid #263147;
+    }
+    .rr-fill {
+      height: 100%; border-radius: 999px; width: 0%; transition: width 0.35s ease;
+      background: linear-gradient(90deg, #2563eb, #00f2fe);
+    }
+    .rr-meta {
+      display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    }
+    .kpi .v { font-size: 24px; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .kpi .l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    canvas#chart {
+      width: 100%; height: 110px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .hist-list {
+      max-height: 145px; overflow: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+    }
+    .hist-row {
+      display: flex; justify-content: space-between; align-items: center; background: var(--panel2);
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-rank {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button.btn {
+      background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 7px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.btn.sec { background: #1c2434; border: 1px solid var(--border); color: var(--text); }
+    button.btn.chaos-on { background: #6d28d9; border: 1px solid #a855f7; color: #fff; }
+    .diff-bar { display: none; gap: 5px; align-items: center; }
+    .diff-bar.show { display: inline-flex; }
+    .diff-btn {
+      background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .diff-btn[data-diff="ez"].active { background: rgba(0,255,136,0.18); color: var(--green); border-color: var(--green); }
+    .diff-btn[data-diff="medium"].active { background: rgba(255,184,0,0.2); color: var(--gold); border-color: var(--gold); }
+    .diff-btn[data-diff="hard"].active { background: rgba(255,23,68,0.24); color: #ff5c77; border-color: var(--red); box-shadow: 0 0 10px rgba(255,23,68,0.3); }
+    #trackCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: none; cursor: none;
+    }
+    #trackCanvas.active { display: block; }
+    button.btn:hover { filter: brightness(1.12); }
+    select.sel {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Full Rank Ladder View */
+    #ranksView {
+      display: none; flex-direction: column; gap: 14px; flex: 1;
+    }
+    #ranksView.active { display: flex; }
+    .career-grid {
+      display: grid; grid-template-columns: 1.25fr repeat(5, 1fr); gap: 10px;
+    }
+    .career-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .career-card.overall {
+      background: linear-gradient(135deg, rgba(255,184,0,0.12), rgba(0,242,254,0.1));
+      border-color: rgba(255,184,0,0.45);
+    }
+    .ladder-wrap {
+      display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; flex: 1;
+    }
+    .tier-table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+    }
+    .tier-table th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border);
+    }
+    .tier-table td {
+      padding: 8px 10px; border-bottom: 1px solid rgba(33,42,61,0.65); font-variant-numeric: tabular-nums;
+    }
+    .tier-row.current {
+      background: rgba(0,242,254,0.11); outline: 1px solid rgba(0,242,254,0.5);
+    }
+    .tier-cell { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .div-strip { display: inline-flex; align-items: center; gap: 3px; }
+    .ref-item {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="pulse"></div>
+      <div>
+        <h1>ASTRA REACTION LAB</h1>
+        <small>CSPRNG Anti-Predict Engine + 9-Tier Competitive Esports Rank System</small>
+      </div>
+    </div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab active" data-mode="visual">Visual Reflex (5x)</button>
+      <button class="tab" data-mode="tracker">🎯 Aim Tracker (Micro)</button>
+      <button class="tab" data-mode="aim">Aim Flick (20 Targets)</button>
+      <button class="tab" data-mode="gonogo">Trigger Discipline (Go / Bait)</button>
+      <button class="tab" data-mode="audio">Audio Reflex (Beep)</button>
+      <button class="tab rank-tab" data-mode="ranks">🏆 Rank Ladder &amp; Career</button>
+    </div>
+    <div class="hw-bar">
+      <span class="chip chaos">CSPRNG CHAOS</span>
+      <span class="chip" id="topCareerChip">Overall: Belum Ranked</span>
+    </div>
+  </div>
+
+  <!-- PLAY VIEW -->
+  <div class="main-grid" id="playView">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="round-pills" id="roundPills"></div>
+        <div class="controls">
+          <div class="diff-bar" id="diffBar">
+            <button class="diff-btn" data-diff="ez">EZ</button>
+            <button class="diff-btn active" data-diff="medium">MEDIUM</button>
+            <button class="diff-btn" data-diff="hard">HARD</button>
+          </div>
+          <button class="btn chaos-on" id="chaosToggle" title="Acak total posisi, warna tunggu, mind-game delay, dan drift target">Chaos: MAX</button>
+          <select class="sel" id="inputPref" title="Input trigger visual/audio mode">
+            <option value="both">Input: Mouse LMB + Space / W</option>
+            <option value="mouse">Input: Mouse Only</option>
+            <option value="key">Input: Keyboard Space / W Only</option>
+          </select>
+          <button class="btn sec" id="soundToggle">SFX: ON</button>
+          <button class="btn sec" id="btnAbort">Reset Round</button>
+        </div>
+      </div>
+
+      <div id="arena" tabindex="0">
+        <canvas id="trackCanvas"></canvas>
+        <div class="hero-big" id="heroBig">READY</div>
+        <div class="hero-sub" id="heroSub">Mode <b>Chaos MAX</b> aktif: selesaikan 1 sesi untuk mendapatkan <b>Rank Resmi (Iron – Radiant)</b> + RR Progress!</div>
+        <div class="arena-cta" id="heroCta">KLIK / SPACE UNTUK MULAI</div>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="card">
+        <h2>
+          <span>Rank <span id="modeLabel" style="color:var(--cyan)">Visual Reflex</span></span>
+          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat Semua Rank →</button>
+        </h2>
+
+        <div class="rank-hero-box" id="rankHeroBox">
+          <div class="rank-emblem" id="rankEmblem"></div>
+          <div class="rank-info">
+            <div class="rank-title" id="tierName" style="color:var(--gold)">UNRANKED</div>
+            <div class="rank-sub" id="tierDesc">Selesaikan 1 sesi untuk calibration rank</div>
+            <div class="rr-track"><div class="rr-fill" id="rrFill"></div></div>
+            <div class="rr-meta">
+              <span id="rrLeft">0 RR</span>
+              <span id="rrRight">Target Immortal: &lt;180ms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="kLast">--</div><div class="l" id="lblLast">Last / Effective (ms)</div></div>
+          <div class="kpi"><div class="v" id="kAvg" style="color:var(--green)">--</div><div class="l" id="lblAvg">Session Avg (ms)</div></div>
+          <div class="kpi"><div class="v" id="kBest" style="color:var(--gold)">--</div><div class="l" id="lblBest">Personal Best (ms)</div></div>
+          <div class="kpi"><div class="v" id="kSpread" style="color:var(--purple)">--</div><div class="l" id="lblSpread">Jitter / Spread (±ms)</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>Reaction Curve &amp; Rank History</span><button class="btn sec" id="btnClearHist" style="padding:4px 9px;">Clear History</button></h2>
+        <canvas id="chart" width="460" height="110"></canvas>
+        <div class="hist-list" id="histList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RANK LADDER & CAREER VIEW -->
+  <div id="ranksView">
+    <div class="career-grid" id="careerGrid"></div>
+    <div class="ladder-wrap">
+      <div class="card">
+        <h2><span>8-Tier Official Rank Thresholds (22 Division Emblems)</span><span style="color:var(--cyan)">Iron I → Radiant</span></h2>
+        <table class="tier-table">
+          <thead>
+            <tr>
+              <th>Rank Tier (Div I – III)</th>
+              <th>Visual Reflex</th>
+              <th>Aim Tracker (Score)</th>
+              <th>Audio Reflex</th>
+              <th>Go / Bait</th>
+              <th>Aim Flick (20x)</th>
+              <th>Populasi</th>
+            </tr>
+          </thead>
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2><span>Benchmark Pro Esports &amp; Sistem Penilaian</span></h2>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="ref-item"><span><b>Radiant / Pro VCT Duelist</b> (TenZ / Aspas tier)</span><b style="color:var(--cyan)">&lt; 160 ms</b></div>
+          <div class="ref-item"><span><b>Immortal I–III</b> (High-Elo Ranked FPS)</span><b style="color:#ff4655">160 – 184 ms</b></div>
+          <div class="ref-item"><span><b>Ascendant I–III</b> (Kompetitif Solid)</span><b style="color:#10b981">185 – 214 ms</b></div>
+          <div class="ref-item"><span><b>Platinum – Gold I–III</b> (Rata-rata Gamer)</span><b style="color:#fbbf24">215 – 279 ms</b></div>
+          <div class="ref-item"><span><b>Silver – Iron I–III</b> (Pemanasan / Office Mouse)</span><b style="color:var(--muted)">≥ 280 ms</b></div>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.55; background:var(--panel2); padding:12px; border-radius:10px; border-left:3px solid var(--cyan); margin-top:4px;">
+          <b>Aturan Skor Efektif &amp; Penalti Anti-Curang:</b><br/>
+          • <b>Visual &amp; Audio:</b> 5 ronde. Menekan sebelum sinyal (<i>Too Soon</i>) menambah penalti <b>+20 ms/kesalahan</b> pada skor rank.<br/>
+          • <b>Go / Bait:</b> Setiap kali terpancing menembak jebakan <i>Bait</i>, skor efektif ditambah penalti <b>+45 ms</b> (butuh 0 salah tembak untuk Radiant).<br/>
+          • <b>Aim Flick:</b> 20 target melompat &gt;180px + bergerak drift; setiap <i>Miss Click</i> menambah penalti <b>+30 ms</b>.<br/>
+          • <b>Overall Career Rank:</b> Dihitung dari rata-rata poin seluruh mode yang sudah kamu mainkan.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================
+    // 8-TIER (22-BADGE) OFFICIAL RANK DEFINITIONS
+    // ========================
+    const TIERS = [
+      { id: 'radiant',   name: 'RADIANT',   color: '#ffe066', glow: '#00f2fe', top: 'Top 0.5%', desc: 'Refleks alien pro esports VCT!',          visual: 160, audio: 140, gonogo: 175, aim: 290, tracker: 80 },
+      { id: 'immortal',  name: 'IMMORTAL',  color: '#ff385c', glow: '#ff1744', top: 'Top 2%',   desc: 'Sangat tajam — peek & flick kelas atas',   visual: 185, audio: 165, gonogo: 205, aim: 345, tracker: 70 },
+      { id: 'ascendant', name: 'ASCENDANT', color: '#10b981', glow: '#00ff88', top: 'Top 10%',  desc: 'Reaksi cepat di atas rata-rata rank tinggi', visual: 215, audio: 195, gonogo: 235, aim: 410, tracker: 58 },
+      { id: 'platinum',  name: 'PLATINUM',  color: '#38bdf8', glow: '#00f2fe', top: 'Top 28%',  desc: 'Konsisten dan di atas rata-rata gamer FPS', visual: 245, audio: 225, gonogo: 275, aim: 490, tracker: 46 },
+      { id: 'gold',      name: 'GOLD',      color: '#fbbf24', glow: '#f59e0b', top: 'Top 52%',  desc: 'Standar bagus — naikkan fokus konsistensi', visual: 280, audio: 260, gonogo: 315, aim: 580, tracker: 34 },
+      { id: 'silver',    name: 'SILVER',    color: '#cbd5e1', glow: '#94a3b8', top: 'Top 74%',  desc: 'Cukup baik — kurangi jeda sebelum klik',   visual: 320, audio: 300, gonogo: 365, aim: 680, tracker: 23 },
+      { id: 'bronze',    name: 'BRONZE',    color: '#d97706', glow: '#b45309', top: 'Top 90%',  desc: 'Tahap pemanasan atau terlalu berhati-hati', visual: 365, audio: 345, gonogo: 425, aim: 800, tracker: 13 },
+      { id: 'iron',      name: 'IRON',      color: '#8c96a6', glow: '#52525b', top: 'Starter',  desc: 'Perlu pemanasan ulang — coba fokus & ulangi', visual: 9999, audio: 9999, gonogo: 9999, aim: 9999, tracker: 0 }
+    ];
+
+    const TRACKER_DIFFS = {
+      ez:     { label: 'EZ',     size: 24, speed: 220, turnMin: 950, turnMax: 1950, mult: 0.72, driftAim: 0.65, aimSize: 42, desc: 'Target 24px · Gerak halus & mudah diikuti' },
+      medium: { label: 'MEDIUM', size: 15, speed: 355, turnMin: 420, turnMax: 1150, mult: 1.00, driftAim: 1.25, aimSize: 24, desc: 'Target 15px · ADAD strafe cepat & zig-zag CSPRNG' },
+      hard:   { label: 'HARD',   size: 9,  speed: 510, turnMin: 160, turnMax: 580,  mult: 1.40, driftAim: 2.15, aimSize: 11, desc: 'MICRO 9px · Ultra-kecil + burst sprint + dodge tajam!' }
+    };
+
+    const ROMAN = { 1: 'I', 2: 'II', 3: 'III' };
+
+    function renderEmblemSVG(tier, size = 54, subDiv = 3) {
+      if (!tier) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#141b29" stroke="#334155" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" fill="#64748b" font-size="22" font-weight="900">?</text></svg>`;
+      }
+      const imgFile = tier.id === 'radiant' ? 'radiant.png' : `${tier.id}_${subDiv || 3}.png`;
+      return `<img src="assets/ranks/${imgFile}" width="${size}" height="${size}" alt="${tier.name}" style="display:block; object-fit:contain; filter:drop-shadow(0 0 8px ${tier.glow}66);" />`;
+    }
+
+    function evaluateRank(modeName, val) {
+      if (val === null || val === undefined || isNaN(val)) {
+        return { tier: null, rr: 0, subDiv: 1, fullLabel: 'UNRANKED', nextTier: TIERS[6], diffToNext: null, tierIdx: -1 };
+      }
+      if (modeName === 'tracker') {
+        for (let i = 0; i < TIERS.length; i++) {
+          if (val >= TIERS[i].tracker || i === TIERS.length - 1) {
+            const tier = TIERS[i];
+            const nextTier = i > 0 ? TIERS[i - 1] : null;
+            let rr = 100, diffToNext = 0, subDiv = 3;
+            if (nextTier) {
+              const span = Math.max(5, nextTier.tracker - tier.tracker);
+              rr = Math.max(1, Math.min(99, Math.round(((val - tier.tracker) / span) * 100)));
+              diffToNext = Math.max(1, Math.ceil(nextTier.tracker - val));
+              subDiv = rr >= 67 ? 3 : rr >= 34 ? 2 : 1;
+            } else {
+              rr = Math.min(999, Math.max(100, Math.round(100 + (val - tier.tracker) * 5)));
+            }
+            const fullLabel = tier.id === 'radiant' ? 'RADIANT' : `${tier.name} ${ROMAN[subDiv]}`;
+            return { tier, rr, subDiv, fullLabel, nextTier, diffToNext, tierIdx: i };
+          }
+        }
+      }
+      const key = modeName === 'aim' ? 'aim' : modeName === 'gonogo' ? 'gonogo' : modeName === 'audio' ? 'audio' : 'visual';
+      for (let i = 0; i < TIERS.length; i++) {
+        if (val < TIERS[i][key] || i === TIERS.length - 1) {
+          const tier = TIERS[i];
+          const nextTier = i > 0 ? TIERS[i - 1] : null;
+          const upper = tier[key];
+          const lower = nextTier ? nextTier[key] : Math.max(80, upper - 60);
+          let rr = 100;
+          let diffToNext = 0;
+          let subDiv = 3;
+          if (nextTier) {
+            const span = Math.max(15, (i === TIERS.length - 1 ? 100 : upper - lower));
+            rr = Math.max(1, Math.min(99, Math.round(((lower + span - val) / span) * 100)));
+            diffToNext = Math.max(1, Math.ceil(val - lower + 1));
+            subDiv = rr >= 67 ? 3 : rr >= 34 ? 2 : 1;
+          } else {
+            rr = Math.min(999, Math.max(100, Math.round(100 + (upper - val) * 4)));
+          }
+          const fullLabel = tier.id === 'radiant' ? 'RADIANT' : `${tier.name} ${ROMAN[subDiv]}`;
+          return { tier, rr, subDiv, fullLabel, nextTier, diffToNext, tierIdx: i };
+        }
+      }
+    }
+
+    const arena = document.getElementById('arena');
+    const heroBig = document.getElementById('heroBig');
+    const heroSub = document.getElementById('heroSub');
+    const heroCta = document.getElementById('heroCta');
+    const roundPills = document.getElementById('roundPills');
+    const inputPref = document.getElementById('inputPref');
+    const histList = document.getElementById('histList');
+    const chart = document.getElementById('chart');
+    const cctx = chart.getContext('2d');
+
+    let mode = 'visual';
+    let diffLevel = 'medium';
+    let sfxEnabled = true;
+    let chaosMax = true;
+    let audioCtx = null;
+
+    const trackCanvas = document.getElementById('trackCanvas');
+    const tctx = trackCanvas.getContext('2d');
+    const TRACK_DURATION_MS = 20000;
+    let trackRafId = null;
+    let trackState = null;
+
+    let state = 'idle';
+    let timerId = null;
+    let decoyTimerId = null;
+    let driftRafId = null;
+    let rafId = null;
+    let goTime = 0;
+    let rounds = [];
+    let falseStarts = 0;
+    const TOTAL_ROUNDS = 5;
+
+    const AIM_TOTAL = 20;
+    let aimHits = 0;
+    let aimMisses = 0;
+    let aimTimes = [];
+    let aimTargetSpawnedAt = 0;
+    let lastTargetPos = null;
+
+    let goNoGoTrials = 0;
+    let goNoGoBaitsAvoided = 0;
+    let goNoGoBaitsClicked = 0;
+    const GONOGO_TOTAL = 6;
+
+    const STORAGE_KEY = 'astra_reaction_lab_v2';
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { history = []; }
+
+    function csprng() {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return buf[0] / 4294967296;
+    }
+    function randRange(min, max) { return min + csprng() * (max - min); }
+    function randPick(arr) { return arr[Math.floor(csprng() * arr.length)]; }
+    function computeChaosDelay() {
+      if (!chaosMax) return randRange(1300, 3900);
+      const roll = csprng();
+      if (roll < 0.27) return randRange(650, 1300);
+      if (roll < 0.70) return randRange(1300, 4300);
+      return randRange(4300, 8400);
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playBeep(freq = 880, durMs = 60, type = 'sine', gainVal = 0.14) {
+      if (!sfxEnabled) return;
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durMs / 1000);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + durMs / 1000);
+    }
+
+    function saveRun(modeName, rawAvgMs, effAvgMs, bestMs, note) {
+      const evalRes = evaluateRank(modeName, effAvgMs);
+      history.unshift({
+        mode: modeName,
+        avg: Math.round(rawAvgMs),
+        effAvg: Math.round(effAvgMs),
+        best: Math.round(bestMs),
+        rankId: evalRes.tier ? evalRes.tier.id : 'iron',
+        rankName: evalRes.fullLabel || 'IRON I',
+        rankColor: evalRes.tier ? evalRes.tier.color : '#8c96a6',
+        subDiv: evalRes.subDiv || 1,
+        note,
+        ts: new Date().toLocaleTimeString('id-ID', { hour12: false })
+      });
+      history = history.slice(0, 40);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history)); } catch {}
+      renderHistory();
+      updateCareerUI();
+    }
+
+    function getBestRankForMode(modeName) {
+      const runs = history.filter(h => h.mode === modeName);
+      if (!runs.length) return null;
+      const bestEff = modeName === 'tracker'
+        ? Math.max(...runs.map(r => r.effAvg ?? r.avg))
+        : Math.min(...runs.map(r => r.effAvg ?? r.avg));
+      return { bestEff, ...evaluateRank(modeName, bestEff) };
+    }
+
+    function getOverallCareerRank() {
+      const modes = ['visual', 'tracker', 'aim', 'gonogo', 'audio'];
+      const unlocked = modes.map(m => getBestRankForMode(m)).filter(Boolean);
+      if (!unlocked.length) return null;
+      const avgTierIdx = Math.round(unlocked.reduce((s, r) => s + r.tierIdx, 0) / unlocked.length);
+      const avgDiv = Math.max(1, Math.min(3, Math.round(unlocked.reduce((s, r) => s + (r.subDiv || 3), 0) / unlocked.length)));
+      const t = TIERS[avgTierIdx];
+      return { tier: t, subDiv: avgDiv, fullLabel: t.id === 'radiant' ? 'RADIANT' : `${t.name} ${ROMAN[avgDiv]}`, count: unlocked.length, tierIdx: avgTierIdx };
+    }
+
+    function updateCareerUI() {
+      const overall = getOverallCareerRank();
+      const topChip = document.getElementById('topCareerChip');
+      if (overall) {
+        topChip.textContent = `Overall: ${overall.fullLabel} (${overall.count}/5 Mode)`;
+        topChip.style.color = overall.tier.color;
+        topChip.style.borderColor = overall.tier.color;
+      } else {
+        topChip.textContent = 'Overall: Unranked (0/5 Mode)';
+        topChip.style.color = 'var(--green)';
+        topChip.style.borderColor = 'rgba(0,255,136,0.35)';
+      }
+
+      if (mode === 'ranks') renderRanksPage();
+    }
+
+    function renderRanksPage() {
+      const overall = getOverallCareerRank();
+      const modeNames = [
+        { id: 'visual', label: 'Visual Reflex' },
+        { id: 'tracker', label: 'Aim Tracker Micro' },
+        { id: 'aim', label: 'Aim Flick 20x' },
+        { id: 'gonogo', label: 'Trigger Discipline' },
+        { id: 'audio', label: 'Audio Reflex' }
+      ];
+
+      let cardsHtml = `
+        <div class="career-card overall">
+          <div>${renderEmblemSVG(overall ? overall.tier : null, 60, overall ? overall.subDiv : 3)}</div>
+          <div>
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700;">Overall Career Rank</div>
+            <div style="font-size:20px; font-weight:900; color:${overall ? overall.tier.color : 'var(--gold)'};">${overall ? overall.fullLabel : 'UNRANKED'}</div>
+            <div style="font-size:11.5px; color:var(--muted);">${overall ? `${overall.count}/5 Mode terkalibrasi` : 'Mainkan minimal 1 mode untuk kalibrasi'}</div>
+          </div>
+        </div>
+      `;
+
+      for (const m of modeNames) {
+        const res = getBestRankForMode(m.id);
+        const unit = m.id === 'tracker' ? 'pts' : 'ms';
+        cardsHtml += `
+          <div class="career-card">
+            <div>${renderEmblemSVG(res ? res.tier : null, 46, res ? res.subDiv : 3)}</div>
+            <div>
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">${m.label}</div>
+              <div style="font-size:15px; font-weight:800; color:${res ? res.tier.color : '#64748b'};">${res ? res.fullLabel : 'UNRANKED'}</div>
+              <div style="font-size:11.5px; color:var(--cyan);">${res ? `Best: ${res.bestEff} ${unit}` : 'Belum diuji'}</div>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('careerGrid').innerHTML = cardsHtml;
+
+      const tbody = document.getElementById('tierTableBody');
+      tbody.innerHTML = TIERS.map((t, i) => {
+        const prev = i > 0 ? TIERS[i - 1] : null;
+        const fmt = (k) => i === 0 ? `< ${t[k]} ms` : i === TIERS.length - 1 ? `≥ ${prev[k]} ms` : `${prev[k]} – ${t[k] - 1} ms`;
+        const fmtTrack = i === 0 ? `≥ ${t.tracker} pts` : i === TIERS.length - 1 ? `< ${prev.tracker} pts` : `${t.tracker} – ${prev.tracker - 1} pts`;
+        const isCurrent = overall && overall.tier.id === t.id;
+        const icons = t.id === 'radiant'
+          ? renderEmblemSVG(t, 34, 3)
+          : `<span class="div-strip">${renderEmblemSVG(t, 28, 1)}${renderEmblemSVG(t, 28, 2)}${renderEmblemSVG(t, 28, 3)}</span>`;
+        return `
+          <tr class="tier-row ${isCurrent ? 'current' : ''}">
+            <td><div class="tier-cell" style="color:${t.color}">${icons} <span>${t.name}${isCurrent ? ' (YOU)' : ''}</span></div></td>
+            <td>${fmt('visual')}</td>
+            <td>${fmtTrack}</td>
+            <td>${fmt('audio')}</td>
+            <td>${fmt('gonogo')}</td>
+            <td>${fmt('aim')}</td>
+            <td style="color:var(--muted)">${t.top}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateRankSidebar(effVal, modeName) {
+      const emblem = document.getElementById('rankEmblem');
+      const tName = document.getElementById('tierName');
+      const tDesc = document.getElementById('tierDesc');
+      const rrFill = document.getElementById('rrFill');
+      const rrLeft = document.getElementById('rrLeft');
+      const rrRight = document.getElementById('rrRight');
+
+      if (effVal === null || effVal === undefined || isNaN(effVal)) {
+        const saved = getBestRankForMode(modeName);
+        if (saved) {
+          effVal = saved.bestEff;
+        } else {
+          emblem.innerHTML = renderEmblemSVG(null, 54);
+          tName.textContent = 'UNRANKED'; tName.style.color = 'var(--gold)';
+          tDesc.textContent = 'Selesaikan 1 sesi untuk kalibrasi rank';
+          rrFill.style.width = '0%';
+          rrLeft.textContent = '0 RR';
+          rrRight.textContent = modeName === 'tracker'
+            ? `Radiant: ≥ ${TIERS[0].tracker} pts`
+            : `Radiant: < ${TIERS[0][modeName === 'aim' ? 'aim' : modeName === 'gonogo' ? 'gonogo' : modeName === 'audio' ? 'audio' : 'visual']} ms`;
+          return;
+        }
+      }
+
+      const { tier, rr, subDiv, fullLabel, nextTier, diffToNext } = evaluateRank(modeName, effVal);
+      emblem.innerHTML = renderEmblemSVG(tier, 58, subDiv);
+      tName.textContent = `${fullLabel} (${tier.top})`;
+      tName.style.color = tier.color;
+      tDesc.textContent = tier.desc;
+      rrFill.style.width = `${nextTier ? rr : 100}%`;
+      rrFill.style.background = `linear-gradient(90deg, ${tier.glow}, ${tier.color})`;
+      rrLeft.textContent = `${rr} RR`;
+      const unitLabel = modeName === 'tracker' ? 'pts' : 'ms';
+      rrRight.textContent = nextTier ? `${diffToNext} ${unitLabel} lagi → ${nextTier.name} I` : 'MAX TIER ACHIEVED!';
+    }
+
+    function renderPills() {
+      roundPills.innerHTML = '';
+      if (mode === 'tracker') {
+        const cfg = TRACKER_DIFFS[diffLevel];
+        const p = document.createElement('div');
+        p.className = 'rpill done';
+        if (trackState && state === 'tracking') {
+          const acc = trackState.totalMs > 0 ? Math.round((trackState.onTargetMs / trackState.totalMs) * 100) : 0;
+          const rem = Math.max(0, (TRACK_DURATION_MS - trackState.totalMs) / 1000).toFixed(1);
+          p.textContent = `${cfg.label} (${cfg.size}px) · ${rem}s · Lock: ${acc}%`;
+        } else {
+          p.textContent = `${cfg.label} · Target ${cfg.size}px · 20s Track`;
+        }
+        roundPills.appendChild(p);
+        return;
+      }
+      if (mode === 'aim') {
+        const cfg = TRACKER_DIFFS[diffLevel];
+        const p = document.createElement('div');
+        p.className = 'rpill done';
+        p.textContent = `${cfg.label} (${cfg.aimSize}px) · Target: ${aimHits}/${AIM_TOTAL} · Miss: ${aimMisses}`;
+        roundPills.appendChild(p);
+        return;
+      }
+      if (mode === 'gonogo') {
+        const p = document.createElement('div');
+        p.className = 'rpill done';
+        p.textContent = `Round: ${goNoGoTrials}/${GONOGO_TOTAL} · Bait Avoided: ${goNoGoBaitsAvoided}`;
+        roundPills.appendChild(p);
+        return;
+      }
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const el = document.createElement('div');
+        el.className = 'rpill' + (rounds[i] !== undefined ? ' done' : '');
+        el.textContent = rounds[i] !== undefined ? `${rounds[i].toFixed(0)}ms` : `R${i + 1}`;
+        roundPills.appendChild(el);
+      }
+    }
+
+    function updateKPIs(lastMs = null) {
+      const activeArr = mode === 'aim' ? aimTimes : rounds;
+      if (lastMs !== null) document.getElementById('kLast').textContent = Math.round(lastMs);
+      if (activeArr.length > 0) {
+        const avg = activeArr.reduce((a, b) => a + b, 0) / activeArr.length;
+        const min = Math.min(...activeArr);
+        const max = Math.max(...activeArr);
+        document.getElementById('kAvg').textContent = Math.round(avg);
+        document.getElementById('kSpread').textContent = activeArr.length > 1 ? Math.round((max - min) / 2) : '0';
+        const modeBests = history.filter(h => h.mode === mode).map(h => h.best);
+        const overallBest = Math.min(min, ...(modeBests.length ? modeBests : [min]));
+        document.getElementById('kBest').textContent = Math.round(overallBest);
+
+        const penalty = mode === 'aim' ? aimMisses * 30 : mode === 'gonogo' ? goNoGoBaitsClicked * 45 : falseStarts * 20;
+        updateRankSidebar(avg + penalty, mode);
+      }
+    }
+
+    function renderHistory() {
+      histList.innerHTML = '';
+      for (const h of history.slice(0, 10)) {
+        const row = document.createElement('div');
+        row.className = 'hist-row';
+        const valText = h.mode === 'tracker' ? `${h.avg}% (${h.effAvg} pts)` : `${h.avg}ms`;
+        row.innerHTML = `
+          <span><b>${h.mode.toUpperCase()}</b> · ${valText} <small style="color:var(--muted)">(${h.note})</small></span>
+          <span class="mini-rank" style="color:${h.rankColor || '#00f2fe'}; border-color:${h.rankColor || '#00f2fe'}55">${h.rankName || 'RANK'}</span>
+        `;
+        histList.appendChild(row);
+      }
+      cctx.clearRect(0, 0, chart.width, chart.height);
+      const pts = (mode === 'aim' ? aimTimes : rounds).length ? (mode === 'aim' ? aimTimes : rounds) : history.filter(x => x.mode === mode).slice(0, 12).reverse().map(x => mode === 'tracker' ? x.effAvg : x.avg);
+      if (!pts.length) return;
+      const maxV = mode === 'tracker' ? Math.max(100, ...pts) : Math.max(300, ...pts);
+      const pad = 16;
+      const bw = Math.max(12, Math.min(34, (chart.width - pad * 2) / pts.length - 6));
+      pts.forEach((v, idx) => {
+        const x = pad + idx * ((chart.width - pad * 2) / pts.length);
+        const h = Math.max(8, (v / maxV) * (chart.height - 30));
+        const ev = evaluateRank(mode, v);
+        cctx.fillStyle = ev.tier ? ev.tier.color : '#00f2fe';
+        cctx.fillRect(x, chart.height - h - 16, bw, h);
+        cctx.fillStyle = '#edf2fb';
+        cctx.font = '10px Segoe UI';
+        cctx.fillText(Math.round(v), x, chart.height - h - 20);
+      });
+    }
+
+    function clearTimers() {
+      if (timerId) { clearTimeout(timerId); timerId = null; }
+      if (decoyTimerId) { clearTimeout(decoyTimerId); decoyTimerId = null; }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (driftRafId) { cancelAnimationFrame(driftRafId); driftRafId = null; }
+      if (trackRafId) { cancelAnimationFrame(trackRafId); trackRafId = null; }
+    }
+    function clearDynamicArenaNodes() {
+      arena.querySelectorAll('.target, .go-box, .result-badge-inline').forEach(n => n.remove());
+    }
+    function resetArenaStyles() {
+      arena.style.background = ''; arena.style.borderColor = '';
+      trackCanvas.classList.remove('active');
+      heroBig.style.display = ''; heroSub.style.display = ''; heroCta.style.display = '';
+    }
+
+    function updateDiffLabels() {
+      const cfg = TRACKER_DIFFS[diffLevel];
+      const showDiff = (mode === 'tracker' || mode === 'aim');
+      document.getElementById('diffBar').classList.toggle('show', showDiff);
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const d = b.dataset.diff;
+        const dc = TRACKER_DIFFS[d];
+        const px = mode === 'tracker' ? dc.size : dc.aimSize;
+        b.textContent = `${dc.label} (${px}px)`;
+        b.classList.toggle('active', d === diffLevel);
+      });
+      if (mode === 'tracker') {
+        document.getElementById('lblLast').textContent = 'On-Target Accuracy (%)';
+        document.getElementById('lblAvg').textContent = 'Weighted Rank Score';
+        document.getElementById('lblBest').textContent = 'Best Score (pts)';
+        document.getElementById('lblSpread').textContent = 'Avg Cursor Error (px)';
+      } else {
+        document.getElementById('lblLast').textContent = 'Last / Effective (ms)';
+        document.getElementById('lblAvg').textContent = 'Session Avg (ms)';
+        document.getElementById('lblBest').textContent = 'Personal Best (ms)';
+        document.getElementById('lblSpread').textContent = 'Jitter / Spread (±ms)';
+      }
+      return cfg;
+    }
+
+    function setIdleScreen() {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      trackState = null;
+      if (mode === 'ranks') {
+        document.getElementById('playView').style.display = 'none';
+        document.getElementById('ranksView').classList.add('active');
+        renderRanksPage();
+        return;
+      }
+      document.getElementById('playView').style.display = 'grid';
+      document.getElementById('ranksView').classList.remove('active');
+
+      const diffCfg = updateDiffLabels();
+      state = 'idle'; arena.className = '';
+      rounds = []; aimTimes = []; aimHits = 0; aimMisses = 0; falseStarts = 0; lastTargetPos = null;
+      goNoGoTrials = 0; goNoGoBaitsAvoided = 0; goNoGoBaitsClicked = 0;
+
+      const labelMap = {
+        visual: ['VISUAL REFLEX (5x)', 'Mode <b>Chaos MAX</b> aktif: selesaikan 5 ronde untuk mengkalibrasi <b>Rank (Iron – Radiant)</b> + RR Progress!'],
+        tracker: [`AIM TRACKER · ${diffCfg.label} (${diffCfg.size}px)`, `Ikuti bola mikro <b>${diffCfg.size}px</b> dengan kursor mouse selama <b>20 detik</b> (${diffCfg.desc}). Pilih <b>EZ / MEDIUM / HARD</b> di atas!`],
+        aim: [`AIM FLICK · ${diffCfg.label} (${diffCfg.aimSize}px)`, `Tembak 20 target berukuran <b>${diffCfg.aimSize}px</b> (${diffCfg.label}) yang melompat &amp; bergerak drift!`],
+        gonogo: ['TRIGGER DISCIPLINE (GO / BAIT)', 'Tahan tembakan saat layar jebakan <b>BAIT</b> muncul, tembak cepat saat <b>HIJAU</b> untuk menaikkan Rank Trigger!'],
+        audio: ['AUDIO REFLEX (BEEP)', 'Fokus ke suara BEEP berfrekuensi acak (0.65s – 8.4s) untuk kalibrasi <b>Rank Audio</b>!']
+      };
+      document.getElementById('modeLabel').textContent = labelMap[mode][0];
+      heroBig.textContent = mode === 'tracker' ? `TRACK ${diffCfg.size}px` : 'READY';
+      heroSub.innerHTML = labelMap[mode][1];
+      heroCta.textContent = mode === 'tracker' ? 'KLIK AREA UNTUK MULAI TRACKING 20 DETIK' : 'KLIK / SPACE UNTUK MULAI';
+      document.getElementById('kLast').textContent = '--';
+      document.getElementById('kAvg').textContent = '--';
+      document.getElementById('kSpread').textContent = '--';
+      const savedRuns = history.filter(h => h.mode === mode);
+      document.getElementById('kBest').textContent = savedRuns.length
+        ? (mode === 'tracker' ? Math.max(...savedRuns.map(h => h.effAvg ?? h.avg)) : Math.min(...savedRuns.map(h => h.best)))
+        : '--';
+      updateRankSidebar(null, mode);
+      renderPills();
+      renderHistory();
+      updateCareerUI();
+    }
+
+    function scheduleWaitDecoys() {
+      if (!chaosMax || mode === 'audio') return;
+      const waitStates = ['state-wait', 'state-wait-alt1', 'state-wait-alt2'];
+      const decoyTexts = [
+        ['WAIT...', 'Tahan fokus, jangan terpancing perubahan warna!'],
+        ['HOLD FIRE...', 'Belum hijau — abaikan warna ungu/biru/merah!'],
+        ['STAY LOCKED...', 'Sinyal HIJAU bisa meledak kapan saja...'],
+        ['EYES SHARP...', 'Jangan menghitung detik di kepala!']
+      ];
+      decoyTimerId = setTimeout(() => {
+        if (state !== 'wait') return;
+        arena.className = randPick(waitStates);
+        const [tBig, tSub] = randPick(decoyTexts);
+        heroBig.textContent = tBig;
+        heroSub.textContent = tSub;
+        scheduleWaitDecoys();
+      }, randRange(350, 1150));
+    }
+
+    function startNextReflexRound() {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      state = 'wait';
+      arena.className = chaosMax ? randPick(['state-wait', 'state-wait-alt1', 'state-wait-alt2']) : 'state-wait';
+      heroBig.textContent = mode === 'audio' ? 'LISTEN...' : 'WAIT FOR GREEN...';
+      heroSub.innerHTML = mode === 'audio' ? 'Fokus ke suara BEEP! Jeda bisa sangat cepat atau lama.' : 'Tunggu layar berubah <b>HIJAU NEON</b>. Jangan menembak duluan!';
+      heroCta.textContent = chaosMax ? 'ANTI-COUNT ACTIVE' : `Ronde ${(mode === 'gonogo' ? goNoGoTrials : rounds.length) + 1}`;
+      scheduleWaitDecoys();
+
+      timerId = setTimeout(() => {
+        if (state !== 'wait') return;
+        if (decoyTimerId) { clearTimeout(decoyTimerId); decoyTimerId = null; }
+        const baitChance = chaosMax ? randRange(0.28, 0.58) : 0.35;
+        const isBait = mode === 'gonogo' && csprng() < baitChance;
+
+        rafId = requestAnimationFrame(() => {
+          if (isBait) {
+            state = 'nogo'; arena.className = 'state-nogo';
+            const baitThemes = [
+              { bg: 'linear-gradient(160deg, #ff9100 0%, #c62828 100%)', title: 'BAIT! DO NOT CLICK!', sub: 'Jebakan Oranye — Tahan jari!' },
+              { bg: 'linear-gradient(160deg, #ec4899 0%, #831843 100%)', title: 'FAKE FLASH! HOLD!', sub: 'Jebakan Magenta — Jangan menembak!' },
+              { bg: 'linear-gradient(160deg, #eab308 0%, #854d0e 100%)', title: 'HOLD TRIGGER!', sub: 'Bukan Hijau — Sabar sampai selesai!' }
+            ];
+            const theme = randPick(baitThemes);
+            arena.style.background = theme.bg;
+            heroBig.textContent = theme.title;
+            heroSub.textContent = theme.sub;
+            heroCta.textContent = 'HOLD FIRE...';
+            playBeep(Math.round(randRange(210, 320)), 120, 'sawtooth', 0.1);
+            timerId = setTimeout(() => {
+              if (state !== 'nogo') return;
+              goNoGoTrials++; goNoGoBaitsAvoided++;
+              renderPills();
+              if (goNoGoTrials >= GONOGO_TOTAL) finishReflexSession();
+              else startNextReflexRound();
+            }, chaosMax ? randRange(950, 2250) : 1450);
+          } else {
+            state = 'go'; arena.className = 'state-go';
+            if (mode === 'audio') {
+              heroBig.textContent = 'BEEP!'; heroSub.textContent = 'TEKAN SEKARANG!'; heroCta.textContent = 'AUDIO TRIGGER';
+              playBeep(chaosMax ? Math.round(randRange(520, 1520)) : 960, 110, 'sine', 0.22);
+            } else if (chaosMax && mode === 'visual' && csprng() < 0.5) {
+              heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+              const box = document.createElement('div');
+              box.className = 'go-box';
+              box.style.left = `${randRange(18, 82)}%`; box.style.top = `${randRange(22, 78)}%`;
+              box.innerHTML = `<div style="font-size:44px;font-weight:900;">GO!</div><div style="font-size:13px;font-weight:700;">CLICK / SPACE NOW!</div>`;
+              arena.appendChild(box);
+            } else {
+              heroBig.textContent = randPick(['GO! FIRE!', 'NOW!', 'SHOOT!', 'TEKAN!']);
+              heroSub.textContent = 'TEKAN SECEPAT MUNGKIN!'; heroCta.textContent = 'TRIGGER!';
+            }
+            goTime = performance.now();
+          }
+        });
+      }, computeChaosDelay());
+    }
+
+    function showInlineRankBadge(evalRes, effAvg) {
+      if (!evalRes || !evalRes.tier) return;
+      const { tier, subDiv, fullLabel } = evalRes;
+      const badge = document.createElement('div');
+      badge.className = 'result-badge-inline';
+      badge.style.borderColor = tier.color;
+      badge.innerHTML = `${renderEmblemSVG(tier, 44, subDiv)}<div style="text-align:left"><div style="font-size:11px;color:var(--muted);">SESI RANK</div><div style="font-size:16px;font-weight:900;color:${tier.color}">${fullLabel} · ${Math.round(effAvg)}ms Eff</div></div>`;
+      arena.insertBefore(badge, heroCta);
+    }
+
+    function finishReflexSession() {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      state = 'done'; arena.className = '';
+      const avg = rounds.length ? rounds.reduce((a, b) => a + b, 0) / rounds.length : 350;
+      const best = rounds.length ? Math.min(...rounds) : avg;
+      const penalty = mode === 'gonogo' ? goNoGoBaitsClicked * 45 : falseStarts * 20;
+      const effAvg = avg + penalty;
+      const evalRes = evaluateRank(mode, effAvg);
+
+      heroBig.textContent = `${Math.round(avg)} ms`;
+      heroSub.innerHTML = mode === 'gonogo'
+        ? `Go Avg: <b>${Math.round(avg)} ms</b> · Best: <b>${Math.round(best)} ms</b> · Bait Lolos: <b>${goNoGoBaitsAvoided}</b> (Penalti +${penalty}ms)`
+        : `Rata-rata 5 ronde: <b>${Math.round(avg)} ms</b> · Best: <b>${Math.round(best)} ms</b> (False start: ${falseStarts})`;
+      showInlineRankBadge(evalRes, effAvg);
+      heroCta.textContent = 'KLIK / SPACE UNTUK MAIN LAGI';
+      saveRun(mode, avg, effAvg, best, mode === 'gonogo' ? `Bait miss:${goNoGoBaitsClicked}` : `False start:${falseStarts}`);
+      updateRankSidebar(effAvg, mode);
+      renderPills();
+      renderHistory();
+    }
+
+    function startTrackingSession(startX, startY) {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const cfg = TRACKER_DIFFS[diffLevel];
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim';
+      state = 'tracking';
+
+      const W = trackCanvas.width;
+      const H = trackCanvas.height;
+      const initX = typeof startX === 'number' ? startX : W / 2;
+      const initY = typeof startY === 'number' ? startY : H / 2;
+      const ang = randRange(0, Math.PI * 2);
+
+      trackState = {
+        x: initX,
+        y: initY,
+        mx: initX,
+        my: initY,
+        vx: Math.cos(ang) * cfg.speed,
+        vy: Math.sin(ang) * cfg.speed,
+        radius: cfg.size / 2,
+        totalMs: 0,
+        onTargetMs: 0,
+        errSum: 0,
+        frames: 0,
+        curStreak: 0,
+        maxStreak: 0,
+        nextTurnAt: randRange(cfg.turnMin, cfg.turnMax),
+        lastTime: performance.now(),
+        trail: [],
+        lastUiAt: 0
+      };
+
+      function finishTracking() {
+        clearTimers();
+        trackCanvas.classList.remove('active');
+        state = 'done';
+        arena.className = ''; resetArenaStyles();
+        const rawPct = trackState.totalMs > 0 ? Math.min(100, (trackState.onTargetMs / trackState.totalMs) * 100) : 0;
+        const avgErr = trackState.frames > 0 ? (trackState.errSum / trackState.frames) : 0;
+        const score = Math.round(rawPct * cfg.mult);
+        const evalRes = evaluateRank('tracker', score);
+
+        heroBig.textContent = `${rawPct.toFixed(1)}% LOCK`;
+        heroSub.innerHTML = `Level <b>${cfg.label} (${cfg.size}px)</b> · Rating Skor: <b>${score} pts</b> · Rata-rata Error: <b>${avgErr.toFixed(1)} px</b> · Max Streak: <b>${Math.round(trackState.maxStreak)} ms</b>`;
+        showInlineRankBadge(evalRes, score);
+        heroCta.textContent = 'KLIK AREA UNTUK MAIN TRACKER LAGI';
+        saveRun('tracker', rawPct, score, rawPct, `${cfg.label} ${cfg.size}px · ${avgErr.toFixed(0)}px err`);
+        updateRankSidebar(score, 'tracker');
+        document.getElementById('kLast').textContent = `${Math.round(rawPct)}%`;
+        document.getElementById('kAvg').textContent = `${score}`;
+        document.getElementById('kSpread').textContent = `${avgErr.toFixed(1)}`;
+        renderPills();
+        renderHistory();
+      }
+
+      function step(now) {
+        if (state !== 'tracking' || !trackState) return;
+        const dt = Math.min(50, Math.max(1, now - trackState.lastTime));
+        trackState.lastTime = now;
+        trackState.totalMs += dt;
+
+        // CSPRNG erratic strafe changes + burst speed on HARD
+        if (trackState.totalMs >= trackState.nextTurnAt) {
+          const curAng = Math.atan2(trackState.vy, trackState.vx);
+          const delta = randPick([-1, 1]) * randRange(0.75, 2.55);
+          const burst = diffLevel === 'hard' && csprng() < 0.45 ? randRange(1.08, 1.38) : randRange(0.88, 1.15);
+          const spd = cfg.speed * burst;
+          trackState.vx = Math.cos(curAng + delta) * spd;
+          trackState.vy = Math.sin(curAng + delta) * spd;
+          trackState.nextTurnAt = trackState.totalMs + randRange(cfg.turnMin, cfg.turnMax);
+        }
+
+        // Subtle continuous dodge weave
+        const dtSec = dt / 1000;
+        const margin = Math.max(24, cfg.size + 14);
+        trackState.x += trackState.vx * dtSec;
+        trackState.y += trackState.vy * dtSec;
+        if (trackState.x < margin) { trackState.x = margin; trackState.vx = Math.abs(trackState.vx); }
+        if (trackState.x > W - margin) { trackState.x = W - margin; trackState.vx = -Math.abs(trackState.vx); }
+        if (trackState.y < margin) { trackState.y = margin; trackState.vy = Math.abs(trackState.vy); }
+        if (trackState.y > H - margin) { trackState.y = H - margin; trackState.vy = -Math.abs(trackState.vy); }
+
+        trackState.trail.push({ x: trackState.x, y: trackState.y });
+        if (trackState.trail.length > 16) trackState.trail.shift();
+
+        // Hit detection with slight +1.5px crosshair edge tolerance
+        const dist = Math.hypot(trackState.mx - trackState.x, trackState.my - trackState.y);
+        const locked = dist <= trackState.radius + 1.5;
+        trackState.frames++;
+        trackState.errSum += Math.max(0, dist - trackState.radius);
+        if (locked) {
+          trackState.onTargetMs += dt;
+          trackState.curStreak += dt;
+          if (trackState.curStreak > trackState.maxStreak) trackState.maxStreak = trackState.curStreak;
+        } else {
+          trackState.curStreak = 0;
+        }
+
+        // Draw Tactical Grid
+        tctx.clearRect(0, 0, W, H);
+        tctx.strokeStyle = 'rgba(33, 42, 61, 0.45)';
+        tctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 48) { tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx, H); tctx.stroke(); }
+        for (let gy = 0; gy < H; gy += 48) { tctx.beginPath(); tctx.moveTo(0, gy); tctx.lineTo(W, gy); tctx.stroke(); }
+
+        // Motion trail
+        for (let i = 1; i < trackState.trail.length; i++) {
+          const a = i / trackState.trail.length;
+          tctx.strokeStyle = locked ? `rgba(0, 242, 254, ${a * 0.45})` : `rgba(255, 23, 68, ${a * 0.35})`;
+          tctx.lineWidth = Math.max(1.5, cfg.size * 0.35 * a);
+          tctx.beginPath();
+          tctx.moveTo(trackState.trail[i - 1].x, trackState.trail[i - 1].y);
+          tctx.lineTo(trackState.trail[i].x, trackState.trail[i].y);
+          tctx.stroke();
+        }
+
+        // Error vector when off-target
+        if (!locked) {
+          tctx.save();
+          tctx.setLineDash([4, 4]);
+          tctx.strokeStyle = 'rgba(255, 68, 92, 0.65)';
+          tctx.lineWidth = 1.2;
+          tctx.beginPath();
+          tctx.moveTo(trackState.mx, trackState.my);
+          tctx.lineTo(trackState.x, trackState.y);
+          tctx.stroke();
+          tctx.restore();
+        }
+
+        // Target Halo + Micro Orb
+        tctx.beginPath();
+        tctx.arc(trackState.x, trackState.y, trackState.radius + 7, 0, Math.PI * 2);
+        tctx.strokeStyle = locked ? 'rgba(0, 255, 136, 0.75)' : 'rgba(255, 23, 68, 0.45)';
+        tctx.lineWidth = 1.5;
+        tctx.stroke();
+
+        const grad = tctx.createRadialGradient(trackState.x, trackState.y, 0.5, trackState.x, trackState.y, trackState.radius);
+        if (locked) {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.55, '#00ff88');
+          grad.addColorStop(1, '#00f2fe');
+        } else {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.5, '#ff4655');
+          grad.addColorStop(1, '#991b1b');
+        }
+        tctx.beginPath();
+        tctx.arc(trackState.x, trackState.y, trackState.radius, 0, Math.PI * 2);
+        tctx.fillStyle = grad;
+        tctx.fill();
+
+        // Crisp Pro Crosshair
+        tctx.strokeStyle = locked ? '#00ff88' : '#ffffff';
+        tctx.lineWidth = 1.5;
+        tctx.beginPath();
+        tctx.moveTo(trackState.mx - 9, trackState.my); tctx.lineTo(trackState.mx - 2, trackState.my);
+        tctx.moveTo(trackState.mx + 2, trackState.my); tctx.lineTo(trackState.mx + 9, trackState.my);
+        tctx.moveTo(trackState.mx, trackState.my - 9); tctx.lineTo(trackState.mx, trackState.my - 2);
+        tctx.moveTo(trackState.mx, trackState.my + 2); tctx.lineTo(trackState.mx, trackState.my + 9);
+        tctx.stroke();
+
+        // Live HUD bar inside canvas top
+        const pct = Math.round((trackState.onTargetMs / Math.max(1, trackState.totalMs)) * 100);
+        const rem = Math.max(0, (TRACK_DURATION_MS - trackState.totalMs) / 1000).toFixed(1);
+        tctx.fillStyle = '#edf2fb';
+        tctx.font = '700 13px Segoe UI';
+        tctx.fillText(`TIME: ${rem}s   |   LOCK: ${pct}%   |   LEVEL: ${cfg.label} (${cfg.size}px)`, 16, 24);
+
+        if (now - trackState.lastUiAt > 120) {
+          trackState.lastUiAt = now;
+          const liveScore = Math.round(pct * cfg.mult);
+          const avgErr = trackState.frames > 0 ? (trackState.errSum / trackState.frames).toFixed(1) : '0.0';
+          document.getElementById('kLast').textContent = `${pct}%`;
+          document.getElementById('kAvg').textContent = `${liveScore}`;
+          document.getElementById('kSpread').textContent = avgErr;
+          updateRankSidebar(liveScore, 'tracker');
+          renderPills();
+        }
+
+        if (trackState.totalMs >= TRACK_DURATION_MS) {
+          finishTracking();
+        } else {
+          trackRafId = requestAnimationFrame(step);
+        }
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    function spawnAimTarget() {
+      clearDynamicArenaNodes();
+      if (driftRafId) { cancelAnimationFrame(driftRafId); driftRafId = null; }
+      const rect = arena.getBoundingClientRect();
+      const cfg = TRACKER_DIFFS[diffLevel];
+      const size = chaosMax ? Math.round(randRange(Math.max(9, cfg.aimSize - 4), cfg.aimSize + 6)) : cfg.aimSize;
+      const pad = Math.max(36, size + 16);
+      let x = 0, y = 0;
+      for (let tries = 0; tries < 14; tries++) {
+        x = randRange(pad, Math.max(pad + 40, rect.width - pad));
+        y = randRange(pad, Math.max(pad + 40, rect.height - pad));
+        if (!lastTargetPos || Math.hypot(x - lastTargetPos.x, y - lastTargetPos.y) > 180) break;
+      }
+      lastTargetPos = { x, y };
+      const palettes = [
+        'radial-gradient(circle, #ffffff 0%, #00f2fe 40%, #2563eb 100%)',
+        'radial-gradient(circle, #ffffff 0%, #00ff88 40%, #059669 100%)',
+        'radial-gradient(circle, #ffffff 0%, #ffb800 40%, #ea580c 100%)',
+        'radial-gradient(circle, #ffffff 0%, #f472b6 40%, #9333ea 100%)'
+      ];
+      const t = document.createElement('div');
+      t.className = 'target';
+      t.style.width = `${size}px`; t.style.height = `${size}px`;
+      t.style.left = `${x}px`; t.style.top = `${y}px`;
+      t.style.background = chaosMax ? randPick(palettes) : palettes[0];
+      t.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (state !== 'aim') return;
+        const dt = performance.now() - aimTargetSpawnedAt;
+        aimHits++; aimTimes.push(dt);
+        playBeep(Math.round(randRange(680, 980)), 40, 'triangle', 0.1);
+        updateKPIs(dt); renderPills(); renderHistory();
+        if (aimHits >= AIM_TOTAL) {
+          clearDynamicArenaNodes();
+          if (driftRafId) { cancelAnimationFrame(driftRafId); driftRafId = null; }
+          state = 'done';
+          const avg = aimTimes.reduce((a, b) => a + b, 0) / aimTimes.length;
+          const best = Math.min(...aimTimes);
+          const acc = Math.round((aimHits / (aimHits + aimMisses)) * 100);
+          const effAvg = avg + aimMisses * 30;
+          const evalRes = evaluateRank('aim', effAvg);
+          arena.className = ''; resetArenaStyles();
+          heroBig.textContent = `${Math.round(avg)} ms / target`;
+          heroSub.innerHTML = `20 Target (${cfg.label}) Tuntas · Akurasi: <b>${acc}%</b> (${aimMisses} miss) · Tercepat: <b>${Math.round(best)} ms</b>`;
+          showInlineRankBadge(evalRes, effAvg);
+          heroCta.textContent = 'KLIK UNTUK MAIN AIM LAGI';
+          saveRun('aim', avg, effAvg, best, `${cfg.label} · Acc ${acc}%`);
+          updateRankSidebar(effAvg, 'aim');
+        } else {
+          spawnAimTarget();
+        }
+      });
+      arena.appendChild(t);
+
+      let vx = chaosMax ? randPick([-1, 1]) * randRange(cfg.driftAim * 0.55, cfg.driftAim) : 0;
+      let vy = chaosMax ? randPick([-1, 1]) * randRange(cfg.driftAim * 0.45, cfg.driftAim * 0.85) : 0;
+      let cx = x, cy = y;
+      function driftTick() {
+        if (state !== 'aim' || !t.isConnected) return;
+        cx += vx; cy += vy;
+        if (cx < pad || cx > rect.width - pad) vx *= -1;
+        if (cy < pad || cy > rect.height - pad) vy *= -1;
+        cx = Math.max(pad, Math.min(rect.width - pad, cx));
+        cy = Math.max(pad, Math.min(rect.height - pad, cy));
+        t.style.left = `${cx}px`; t.style.top = `${cy}px`;
+        lastTargetPos = { x: cx, y: cy };
+        driftRafId = requestAnimationFrame(driftTick);
+      }
+      requestAnimationFrame(() => {
+        aimTargetSpawnedAt = performance.now();
+        if (chaosMax) driftRafId = requestAnimationFrame(driftTick);
+      });
+    }
+
+    function handleTrigger(source, coords) {
+      if (mode === 'ranks') return;
+      if (mode === 'tracker') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') {
+          startTrackingSession(coords?.x, coords?.y);
+        }
+        return;
+      }
+      const pref = inputPref.value;
+      if (mode !== 'aim') {
+        if (pref === 'mouse' && source !== 'mouse') return;
+        if (pref === 'key' && source !== 'key') return;
+      } else if (source !== 'mouse') return;
+
+      if (mode === 'aim') {
+        if (state === 'idle' || state === 'done') {
+          aimHits = 0; aimMisses = 0; aimTimes = []; lastTargetPos = null;
+          state = 'aim'; arena.className = 'state-aim';
+          heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+          clearDynamicArenaNodes();
+          renderPills(); spawnAimTarget();
+        } else if (state === 'aim') {
+          aimMisses++; playBeep(190, 50, 'sawtooth', 0.08); renderPills();
+        }
+        return;
+      }
+
+      if (state === 'idle' || state === 'done') {
+        rounds = []; falseStarts = 0; goNoGoTrials = 0; goNoGoBaitsAvoided = 0; goNoGoBaitsClicked = 0;
+        renderPills(); startNextReflexRound(); return;
+      }
+
+      if (state === 'wait') {
+        clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+        falseStarts++; state = 'early'; arena.className = 'state-early';
+        playBeep(180, 140, 'sawtooth', 0.14);
+        heroBig.textContent = 'TOO SOON!';
+        heroSub.innerHTML = 'Ketahuan antisipasi sebelum sinyal hijau! (Penalti +20ms). Klik / Space untuk ulangi.';
+        heroCta.textContent = 'ULANGI RONDE'; return;
+      }
+
+      if (state === 'nogo') {
+        clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+        goNoGoTrials++; goNoGoBaitsClicked++;
+        state = 'early'; arena.className = 'state-early';
+        playBeep(150, 180, 'sawtooth', 0.18);
+        heroBig.textContent = 'TERPANCING BAIT!';
+        heroSub.innerHTML = 'Itu jebakan warna acak! (Penalti +45ms). Klik / Space untuk lanjut.';
+        heroCta.textContent = goNoGoTrials >= GONOGO_TOTAL ? 'LIHAT HASIL' : 'LANJUT';
+        renderPills();
+        if (goNoGoTrials >= GONOGO_TOTAL) finishReflexSession();
+        return;
+      }
+
+      if (state === 'early') {
+        if (mode === 'gonogo' && goNoGoTrials >= GONOGO_TOTAL) finishReflexSession();
+        else startNextReflexRound();
+        return;
+      }
+
+      if (state === 'go') {
+        const dt = performance.now() - goTime;
+        clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+        rounds.push(dt);
+        if (mode === 'gonogo') goNoGoTrials++;
+        playBeep(1120, 45, 'triangle', 0.12);
+        updateKPIs(dt); renderPills(); renderHistory();
+
+        const targetCount = mode === 'gonogo' ? GONOGO_TOTAL : TOTAL_ROUNDS;
+        if ((mode === 'gonogo' ? goNoGoTrials : rounds.length) >= targetCount) {
+          finishReflexSession();
+        } else {
+          state = 'early'; arena.className = '';
+          heroBig.textContent = `${Math.round(dt)} ms`;
+          heroSub.innerHTML = 'Bagus! Ronde berikutnya tetap diacak penuh dengan CSPRNG.';
+          heroCta.textContent = 'KLIK / SPACE UNTUK RONDE BERIKUTNYA';
+        }
+      }
+    }
+
+    const onTrackPtr = (e) => {
+      if (state !== 'tracking' || !trackState) return;
+      const r = trackCanvas.getBoundingClientRect();
+      trackState.mx = e.clientX - r.left;
+      trackState.my = e.clientY - r.top;
+    };
+    trackCanvas.addEventListener('pointermove', onTrackPtr);
+    if ('onpointerrawupdate' in window) trackCanvas.addEventListener('pointerrawupdate', onTrackPtr);
+
+    arena.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const r = arena.getBoundingClientRect();
+      ensureAudio(); handleTrigger('mouse', { x: e.clientX - r.left, y: e.clientY - r.top });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.code === 'Space' || e.code === 'KeyW') {
+        e.preventDefault(); ensureAudio(); handleTrigger('key');
+      }
+    });
+
+    function switchMode(nextMode) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.mode === nextMode));
+      mode = nextMode;
+      setIdleScreen();
+    }
+
+    document.getElementById('modeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      switchMode(btn.dataset.mode);
+    });
+    document.getElementById('diffBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      diffLevel = btn.dataset.diff;
+      setIdleScreen();
+    });
+    document.getElementById('btnOpenLadder').onclick = () => switchMode('ranks');
+
+    document.getElementById('chaosToggle').onclick = (e) => {
+      chaosMax = !chaosMax;
+      e.target.textContent = `Chaos: ${chaosMax ? 'MAX' : 'CLASSIC'}`;
+      e.target.className = chaosMax ? 'btn chaos-on' : 'btn sec';
+      setIdleScreen();
+    };
+    document.getElementById('soundToggle').onclick = (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = `SFX: ${sfxEnabled ? 'ON' : 'OFF'}`;
+      if (sfxEnabled) playBeep(880, 50);
+    };
+    document.getElementById('btnAbort').onclick = () => setIdleScreen();
+    document.getElementById('btnClearHist').onclick = () => {
+      history = [];
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      setIdleScreen();
+    };
+
+    setIdleScreen();
+  </script>
+</body>
+</html>
