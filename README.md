@@ -29,6 +29,7 @@ High-precision browser training & benchmark suite powered by `requestAnimationFr
 - **Daily 4-Stage Pro Warmup:** Guided sequential routine (`Gridshot -> Tracker -> Target Switch -> Visual`).
 - **Custom FPS Crosshair Studio:** Unified zero-latency SVG/Canvas crosshair with 5 pro presets, custom hex color, length/thickness/gap/dot/opacity sliders, outline, T-shape mode, lock flash, and shareable import/export codes.
 - **Live Online Callsign & 1v1 Duel Room:** Zero-PII real-time player counter, custom callsign, and room-code synchronized 1v1 score duels over MQTT-over-WSS.
+- **Auto Gameplay Video Recorder (`WebM`) & Replay Player:** Automatically captures every session (`30 FPS` HUD + crosshair + hitmarkers) without screen-share permission prompts, immediately displays an inline video replay after each finished run, supports `0.5x` slow-motion analysis, per-history `Video` playback, and `.webm` download.
 - **Full Responsive UI & PNG Scorecard:** Mobile/tablet breakpoints + one-click PNG Scorecard & JSON telemetry export.
 - **ASTRA Music Deck:** Built-in Web Audio Phonk/Synth Beats (126–150 BPM), direct HTML5 `<audio>` Pop & Phonk streaming with live Audius/Apple song search, and local `.mp3`/`.wav` drop-in playback.
 - **Live Online Player Counter:** Zero-PII real-time online count & mode/rank presence powered by MQTT-over-WebSockets (`EMQX` + `HiveMQ` automatic failover) with tab synchronization.
