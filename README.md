@@ -1,17 +1,23 @@
-# ASTRA Reaction Lab
+# ASTRA Reaction Lab (11-Game FPS Reflex & Aim Arcade)
 
-High-precision competitive FPS reflex & aim training suite powered by zero-latency browser primitives (`requestAnimationFrame`, `pointerrawupdate`, Web Audio API, and `crypto.getRandomValues` CSPRNG).
+High-precision browser training & benchmark suite powered by `requestAnimationFrame`, `pointerrawupdate`, Web Audio API, and `crypto.getRandomValues` CSPRNG.
 
-## Modes
-- **Visual Reflex (5x):** Sub-millisecond visual reaction test with **Chaos MAX** CSPRNG delay (`0.65s – 8.4s`), anti-count fake color shifts, and random teleport `GO!` targets.
-- **Aim Tracker (Micro):** Smooth tracking arena against moving micro-targets with 3 difficulty levels:
-  - `EZ` (`24px`)
-  - `MEDIUM` (`15px`)
-  - `HARD` (`9px` micro-dot + burst sprints & erratic CSPRNG zig-zags)
-- **Aim Flick (20 Targets):** Distant jump & drift precision clicking across `EZ`, `MEDIUM`, and `HARD`.
-- **Trigger Discipline (`Go / Bait`):** Hold-fire training against multi-color bait flashes.
-- **Audio Reflex (`Beep`):** Variable-frequency auditory reflex test (`520Hz – 1520Hz`).
-- **Rank Ladder & Career:** 8-Tier / 22-Division competitive rank progression (`Iron I` → `Radiant`) with RR progress bar and local career tracking.
+## 11 Competitive Modes (with `EZ / MEDIUM / HARD` & `Chaos MAX`)
+### Aim & Tracking
+- **Aim Tracker (Micro):** Continuous 20s cursor tracking on `24px (EZ)`, `15px (MEDIUM)`, or `9px (HARD)` orbs with CSPRNG strafing & burst sprints.
+- **Gridshot Frenzy (30s):** 3 concurrent targets (`54px / 34px / 19px`) with instant CSPRNG respawn.
+- **Aim Flick (20 Targets):** Distant jump (`>180px`) & drift targets (`42px / 24px / 11px`).
+- **Spidershot Reset:** Center anchor ⇄ random peripheral micro-target (`38px / 22px / 12px`).
+- **Moving Peeker:** Headshot targets peeking out from cover pillars (`34px / 22px / 12px`) for brief windows.
 
-## Live Demo
-Deployed publicly via GitHub Pages.
+### Reflex, Keyboard & Cognitive
+- **Visual Reflex (5x):** Sub-millisecond reaction test with extreme `0.65s–8.4s` CSPRNG delays and anti-count decoys.
+- **Trigger Discipline (`Go / Bait`):** Shoot green, hold fire against multi-color bait flashes.
+- **Audio Reflex (`Beep`):** Variable-frequency (`520Hz–1520Hz`) audio reaction drill.
+- **WASD Key Dash:** Rapid-trigger keyboard dash (`5 / 8 / 13` random key pool).
+- **Stroop Color Trap:** Click the ink color (`1–4` or mouse) while ignoring mismatched text traps.
+- **Chimp Memory Blitz:** Flash-memorize `1..N` (`5 / 7 / 10` starting digits) across 5 stages before numbers vanish.
+
+## Rank System
+- **22 Transparent Division Badges:** `Iron I–III` → `Bronze I–III` → `Silver I–III` → `Gold I–III` → `Platinum I–III` → `Ascendant I–III` → `Immortal I–III` → `Radiant`.
+- **100% Client-Side & Privacy-Safe:** Zero tracking, zero analytics, and zero backend dependencies; scores stay strictly in browser `localStorage`.
