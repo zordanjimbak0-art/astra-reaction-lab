@@ -366,6 +366,93 @@
       user-select: text; -webkit-user-select: text;
     }
 
+    /* Hitmarker X & Floating Telemetry Popups */
+    .hit-x {
+      position: absolute; width: 18px; height: 18px; pointer-events: none; z-index: 22;
+      transform: translate(-50%, -50%) scale(0.8); animation: hitXPop 0.34s ease-out forwards;
+    }
+    .hit-x::before, .hit-x::after {
+      content: ''; position: absolute; left: 8px; top: 0; width: 2px; height: 18px;
+      background: #10b981; border-radius: 1px;
+    }
+    .hit-x::before { transform: rotate(45deg); }
+    .hit-x::after { transform: rotate(-45deg); }
+    .hit-x.miss::before, .hit-x.miss::after { background: #ef4444; }
+    @keyframes hitXPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+    }
+    .hit-float {
+      position: absolute; pointer-events: none; z-index: 23; font-family: var(--mono);
+      font-size: 11px; font-weight: 800; color: #10b981; text-shadow: 0 2px 6px #000;
+      transform: translate(-50%, -100%); animation: floatUp 0.55s ease-out forwards;
+    }
+    .hit-float.miss { color: #ff4655; }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -90%); }
+      100% { opacity: 0; transform: translate(-50%, -220%); }
+    }
+
+    /* Warmup Banner & 3D Sens Bar & Duel HUD */
+    .warmup-bar, .fps3d-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 6px 10px; background: #141820; border: 1px solid var(--border-hi); border-radius: 4px;
+      font-size: 11px; font-family: var(--mono);
+    }
+    .warmup-bar.show, .fps3d-bar.show { display: flex; }
+    .duel-pill {
+      display: none; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 4px;
+      background: rgba(255,70,85,0.14); border: 1px solid var(--accent); font-size: 11px;
+      font-family: var(--mono); color: #fff;
+    }
+    .duel-pill.show { display: inline-flex; }
+
+    /* Online Popover Callsign & 1v1 Duel Panel */
+    .online-popover { width: 325px; }
+    .pop-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .pop-section { display: none; flex-direction: column; gap: 7px; }
+    .pop-section.active { display: flex; }
+    .mini-inp {
+      flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border-hi);
+      border-radius: 4px; padding: 5px 8px; color: var(--text); font-size: 11.5px;
+      font-family: var(--mono); outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .mini-inp:focus { border-color: var(--accent); }
+
+    /* Polling Rate & Hardware Modal */
+    .hz-pad {
+      height: 150px; border: 1px dashed var(--border-hi); border-radius: 4px; background: #08090b;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; cursor: crosshair; gap: 6px;
+    }
+    .hz-pad.active { border-color: var(--green); border-style: solid; background: rgba(16,185,129,0.05); }
+    .hz-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .hz-kpi {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; padding: 7px 9px;
+      font-family: var(--mono);
+    }
+    .hz-kpi b { display: block; font-size: 17px; color: var(--text); }
+    .hz-kpi span { font-size: 10px; color: var(--muted); }
+
+    /* Responsive Breakpoints (Tablet & Mobile) */
+    @media (max-width: 1060px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .career-grid { grid-template-columns: repeat(2, 1fr); }
+      .ladder-wrap { grid-template-columns: 1fr; }
+      .music-drawer { grid-template-columns: 1fr; }
+      .playlist-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 8px 10px; }
+      .career-grid { grid-template-columns: 1fr; }
+      .hz-kpis { grid-template-columns: repeat(2, 1fr); }
+      .hero-big { font-size: 32px; }
+      #arena { min-height: 360px; }
+      .tier-table { display: block; overflow-x: auto; }
+      .online-popover { right: auto; left: 0; width: min(320px, 92vw); }
+    }
+
     /* Rank Ladder View */
     #ranksView { display: none; flex-direction: column; gap: 10px; flex: 1; }
     #ranksView.active { display: flex; }
@@ -473,30 +560,71 @@
         </div>
         <div>
           <h1>ASTRA // RX-LAB</h1>
-          <small>AIM &amp; REFLEX TELEMETRY · 15 MODES</small>
+          <small>AIM &amp; REFLEX TELEMETRY · 16 MODES + 3D FPS</small>
         </div>
       </div>
       <div class="hw-bar">
+        <div class="duel-pill" id="duelHudPill">
+          <span id="duelHudText">DUEL LIVE</span>
+        </div>
         <div class="online-wrap">
-          <button type="button" class="chip online connecting" id="onlineChip" title="Daftar pemain aktif real-time">
+          <button type="button" class="chip online connecting" id="onlineChip" title="Pemain online, set callsign &amp; 1v1 Live Duel">
             <span class="online-dot"></span>
             <span id="onlineCountText">Online: 1</span>
           </button>
           <div class="online-popover" id="onlinePopover">
             <div class="online-pop-head">
-              <b>Live Active Sessions</b>
+              <b>Network &amp; 1v1 Live</b>
               <span id="onlineSyncStatus" style="font-size:10px; color:var(--green); font-family:var(--mono);">Connecting...</span>
             </div>
-            <div id="onlineModeList" class="online-mode-list"></div>
+            <div class="pop-tabs">
+              <button type="button" class="f-chip active" id="tabOnlinePlayers">Online Players</button>
+              <button type="button" class="f-chip" id="tabOnlineDuel">1v1 Live Duel</button>
+            </div>
+            <div class="pop-section active" id="secOnlinePlayers">
+              <div style="display:flex; gap:5px; align-items:center;">
+                <input type="text" id="callsignInput" class="mini-inp" maxlength="14" placeholder="Set Callsign (mis. Striker)" />
+                <button type="button" class="btn sec" id="btnSaveCallsign" style="padding:4px 8px;">Set</button>
+              </div>
+              <div id="onlineModeList" class="online-mode-list"></div>
+            </div>
+            <div class="pop-section" id="secOnlineDuel">
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="btn" id="btnCreateDuel" style="flex:1; justify-content:center;">Buat Room</button>
+                <input type="text" id="duelCodeInput" class="mini-inp" maxlength="6" placeholder="Kode Room" style="max-width:96px; text-transform:uppercase;" />
+                <button type="button" class="btn sec" id="btnJoinDuel">Join</button>
+              </div>
+              <div id="duelRoomPanel" style="display:none; flex-direction:column; gap:6px; padding:7px; background:var(--panel2); border:1px solid var(--border); border-radius:4px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px; font-family:var(--mono);">
+                  <span>ROOM: <b id="duelRoomCodeLbl" style="color:var(--gold)">----</b></span>
+                  <span id="duelOpponentLbl" style="color:var(--muted)">Menunggu lawan...</span>
+                </div>
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <select class="sel" id="duelModeSel" style="flex:1; font-size:11px;">
+                    <option value="visual">Duel: Visual Reflex (5x)</option>
+                    <option value="gridshot">Duel: Gridshot 30s</option>
+                    <option value="tilefrenzy">Duel: Tile Frenzy 30s</option>
+                    <option value="aim">Duel: Aim Flick 20x</option>
+                  </select>
+                  <button type="button" class="btn" id="btnStartDuel">Mulai Duel</button>
+                  <button type="button" class="btn sec" id="btnLeaveDuel">Keluar</button>
+                </div>
+              </div>
+              <div id="duelStatusMsg" style="font-size:10.5px; color:var(--muted); font-family:var(--mono); line-height:1.4;">
+                Bagikan kode room ke teman untuk duel skor real-time tanpa server backend.
+              </div>
+            </div>
           </div>
         </div>
-        <span class="chip chaos">RNG · CRYPTO</span>
-        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (15 Mode)">Overall: Unranked (0/15 Mode)</button>
+        <button type="button" class="btn sec" id="btnWarmup" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Jalankan 4-Step Pro Warmup Otomatis">Daily Warmup</button>
+        <button type="button" class="btn sec" id="btnHzModal" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Tes Polling Rate Mouse (Hz) &amp; Double-Click">Hz Test</button>
+        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (16 Mode)">Overall: Unranked (0/16 Mode)</button>
         <button type="button" class="btn sec" id="btnFullscreen" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Masuk / Keluar Fullscreen">Fullscreen</button>
       </div>
     </div>
     <div class="tabs-bar" id="modeTabs">
       <span class="tab-group-lbl">Aim</span>
+      <button class="tab" data-mode="fps3d">3D FPS Flick</button>
       <button class="tab" data-mode="tracker">Aim Tracker</button>
       <button class="tab" data-mode="gridshot">Gridshot 30s</button>
       <button class="tab" data-mode="tilefrenzy">Tile Frenzy</button>
@@ -513,7 +641,7 @@
       <button class="tab" data-mode="stroop">Stroop Trap</button>
       <button class="tab" data-mode="chimp">Chimp Memory</button>
       <button class="tab" data-mode="sequence">Sequence</button>
-      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (15)</button>
+      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (16)</button>
     </div>
   </div>
 
@@ -530,7 +658,8 @@
           </div>
           <button class="btn chaos-on" id="chaosToggle" title="Acak total posisi, jeda non-linear, dan gerak acak">Chaos: MAX</button>
           <button class="btn sec" id="btnTargetTheme" title="Ganti warna target aim">Target: Auto</button>
-          <button class="btn sec active" id="btnCrosshairStudio" title="Buka editor & preset Custom Crosshair FPS">Crosshair</button>
+          <button class="btn sec active" id="btnCrosshairStudio" title="Buka editor &amp; preset Custom Crosshair FPS">Crosshair</button>
+          <button class="btn sec" id="btnHitSound" title="Ganti tipe suara hit target">Hit: Crisp</button>
           <select class="sel" id="inputPref" title="Input trigger visual/audio mode">
             <option value="both">Input: Mouse LMB + Space / W</option>
             <option value="mouse">Input: Mouse Only</option>
@@ -540,6 +669,20 @@
           <button class="btn sec" id="btnAbort">Reset</button>
           <button class="btn" id="btnStartRun" title="Mulai / Restart ronde aktif">Start</button>
         </div>
+      </div>
+
+      <div class="warmup-bar" id="warmupBar">
+        <span id="warmupLabel" style="color:var(--gold); font-weight:700;">WARMUP 1/4</span>
+        <span style="display:inline-flex; gap:6px;">
+          <button type="button" class="f-chip" id="btnWarmupSkip">Skip Stage</button>
+          <button type="button" class="f-chip" id="btnWarmupStop" style="color:var(--red);">Stop Warmup</button>
+        </span>
+      </div>
+
+      <div class="fps3d-bar" id="fps3dBar">
+        <span>3D SENS (VALO): <b id="fps3dSensVal" style="color:var(--cyan)">0.35</b></span>
+        <input type="range" id="fps3dSens" min="0.08" max="1.6" step="0.02" value="0.35" style="width:130px; accent-color:var(--accent);" />
+        <span id="fps3dConvLbl" style="color:var(--muted)">CS2: 1.11 · cm/360° (@800 DPI): 46.6cm</span>
       </div>
 
       <div id="arena" tabindex="0">
@@ -555,7 +698,7 @@
       <div class="card">
         <h2>
           <span>Rank <span id="modeLabel" style="color:var(--cyan)">Visual Reflex</span></span>
-          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 15 Mode →</button>
+          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 16 Mode →</button>
         </h2>
 
         <div class="rank-hero-box">
@@ -583,6 +726,7 @@
         <h2>
           <span>Performance Curve &amp; History</span>
           <span style="display:inline-flex; gap:5px;">
+            <button class="btn sec" id="btnExportPng" style="padding:4px 8px;">Save PNG</button>
             <button class="btn sec" id="btnExportStats" style="padding:4px 8px;">Export JSON</button>
             <button class="btn sec" id="btnClearHist" style="padding:4px 8px;">Clear History</button>
           </span>
@@ -617,13 +761,13 @@
         </table>
       </div>
       <div class="card">
-        <h2><span>Panduan 15 Game Kompetitif</span></h2>
+        <h2><span>Panduan 16 Game Kompetitif</span></h2>
         <div style="display:flex; flex-direction:column; gap:7px;">
+          <div class="ref-item"><span><b>3D FPS Flick (Pointer Lock + Sens)</b></span><b style="color:var(--accent)">Camera 3D · 20 Orb</b></div>
           <div class="ref-item"><span><b>Aim Tracker / Target Switch / Peeker</b></span><b style="color:var(--cyan)">EZ / MED / HARD (9px)</b></div>
           <div class="ref-item"><span><b>Gridshot &amp; Tile Frenzy (30s)</b></span><b style="color:var(--green)">Skor = Hit × Level</b></div>
           <div class="ref-item"><span><b>Peripheral Vision Ping</b> (10x Radar)</span><b style="color:var(--gold)">Fokus Tengah → Tembak Ping</b></div>
-          <div class="ref-item"><span><b>WASD Key Dash &amp; Stroop Trap</b></span><b style="color:#fb923c">Rapid Input &amp; Anti-Bait</b></div>
-          <div class="ref-item"><span><b>Chimp Blitz &amp; Sequence Matrix</b></span><b style="color:#ff5c77">Memori Spasial &amp; Pola</b></div>
+          <div class="ref-item"><span><b>Chimp Blitz, Stroop &amp; Sequence</b></span><b style="color:#ff5c77">Memori Spasial &amp; Anti-Bait</b></div>
         </div>
         <div style="font-size:12px; color:var(--muted); line-height:1.5; background:var(--panel2); padding:11px; border-radius:10px; border-left:3px solid var(--cyan); margin-top:2px;">
           Semua mode diacak penuh menggunakan <b>CSPRNG (crypto.getRandomValues)</b> dan menyimpan skor lokal secara otomatis di browser tanpa mengirim data keluar.
@@ -793,30 +937,58 @@
     </div>
   </div>
 
+  <!-- MOUSE POLLING RATE (HZ) & HARDWARE DIAGNOSTICS MODAL -->
+  <div class="xh-modal-backdrop" id="hzModal">
+    <div class="xh-modal">
+      <div class="xh-head">
+        <b>Mouse Polling Rate (Hz) &amp; Switch Diagnostic</b>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn sec" id="hzBtnReset">Reset Stats</button>
+          <button type="button" class="btn" id="hzBtnClose">Tutup</button>
+        </div>
+      </div>
+
+      <div class="hz-kpis">
+        <div class="hz-kpi"><b id="hzCurVal">0 Hz</b><span>Current Polling</span></div>
+        <div class="hz-kpi"><b id="hzPeakVal" style="color:var(--green)">0 Hz</b><span>Peak Detected</span></div>
+        <div class="hz-kpi"><b id="hzAvgVal" style="color:var(--cyan)">0 Hz</b><span>Average Rate</span></div>
+        <div class="hz-kpi"><b id="hzDoubleVal" style="color:var(--gold)">0 / 0</b><span>Double-Click (&lt;60ms)</span></div>
+      </div>
+
+      <div class="hz-pad" id="hzPad">
+        <b style="font-size:13px; font-family:var(--mono);">GERAKKAN MOUSE CEPAT MEMUTAR DI DALAM KOTAK INI</b>
+        <span style="font-size:11px; color:var(--muted);">Juga klik cepat LMB untuk mendeteksi hardware switch double-click fault (&lt;60ms bounce).</span>
+      </div>
+
+      <canvas id="hzChart" width="640" height="90" style="width:100%; height:90px; background:var(--panel2); border:1px solid var(--border); border-radius:4px;"></canvas>
+    </div>
+  </div>
+
   <script>
     // ========================
     // RANKS & 15-GAME METADATA
     // ========================
     const TIERS = [
       { id: 'radiant',   name: 'RADIANT',   color: '#ffe066', glow: '#00f2fe', top: 'Top 0.5%', desc: 'Level pro VCT / kecepatan di luar nalar!',
-        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, spidershot: 270, peeker: 330, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, chimp: 92, sequence: 92 },
+        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, fps3d: 310, spidershot: 270, peeker: 330, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, chimp: 92, sequence: 92 },
       { id: 'immortal',  name: 'IMMORTAL',  color: '#ff385c', glow: '#ff1744', top: 'Top 2%',   desc: 'Sangat tajam — mekanik aim & refleks elit',
-        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, spidershot: 325, peeker: 390, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, chimp: 78, sequence: 78 },
+        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, fps3d: 370, spidershot: 325, peeker: 390, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, chimp: 78, sequence: 78 },
       { id: 'ascendant', name: 'ASCENDANT', color: '#10b981', glow: '#00ff88', top: 'Top 10%',  desc: 'Reaksi cepat di atas rata-rata rank tinggi',
-        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, spidershot: 390, peeker: 460, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, chimp: 64, sequence: 64 },
+        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, fps3d: 440, spidershot: 390, peeker: 460, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, chimp: 64, sequence: 64 },
       { id: 'platinum',  name: 'PLATINUM',  color: '#38bdf8', glow: '#00f2fe', top: 'Top 28%',  desc: 'Konsisten dan di atas rata-rata gamer FPS',
-        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, spidershot: 470, peeker: 540, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, chimp: 50, sequence: 50 },
+        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, fps3d: 525, spidershot: 470, peeker: 540, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, chimp: 50, sequence: 50 },
       { id: 'gold',      name: 'GOLD',      color: '#fbbf24', glow: '#f59e0b', top: 'Top 52%',  desc: 'Standar bagus — naikkan kecepatan & akurasi',
-        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, spidershot: 560, peeker: 630, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, chimp: 36, sequence: 36 },
+        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, fps3d: 620, spidershot: 560, peeker: 630, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, chimp: 36, sequence: 36 },
       { id: 'silver',    name: 'SILVER',    color: '#cbd5e1', glow: '#94a3b8', top: 'Top 74%',  desc: 'Cukup baik — kurangi ragu sebelum eksekusi',
-        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, spidershot: 660, peeker: 740, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, chimp: 24, sequence: 24 },
+        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, fps3d: 730, spidershot: 660, peeker: 740, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, chimp: 24, sequence: 24 },
       { id: 'bronze',    name: 'BRONZE',    color: '#d97706', glow: '#b45309', top: 'Top 90%',  desc: 'Tahap pemanasan atau terlalu berhati-hati',
-        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, spidershot: 780, peeker: 880, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, chimp: 14, sequence: 14 },
+        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, fps3d: 860, spidershot: 780, peeker: 880, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, chimp: 14, sequence: 14 },
       { id: 'iron',      name: 'IRON',      color: '#8c96a6', glow: '#52525b', top: 'Starter',  desc: 'Perlu pemanasan — fokus & ulangi!',
-        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, spidershot: 9999, peeker: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, chimp: 0, sequence: 0 }
+        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, fps3d: 9999, spidershot: 9999, peeker: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, chimp: 0, sequence: 0 }
     ];
 
     const GAME_MODES = [
+      { id: 'fps3d',        label: '3D FPS Flick',       higher: false, unit: 'ms',  diff: true },
       { id: 'visual',       label: 'Visual Reflex',      higher: false, unit: 'ms',  diff: false },
       { id: 'tracker',      label: 'Aim Tracker',        higher: true,  unit: 'pts', diff: true },
       { id: 'gridshot',     label: 'Gridshot 30s',       higher: true,  unit: 'pts', diff: true },
@@ -839,6 +1011,7 @@
         label: 'EZ', mult: 0.72,
         trackerSize: 24, trackerSpeed: 220, turnMin: 950, turnMax: 1950,
         aimSize: 42, driftAim: 0.65,
+        fps3dRad: 0.085,
         gridSize: 54, gridMult: 0.75,
         tileCols: 4, tileCellPx: 68,
         switchSize: 34, switchHoldMs: 280, switchSpeed: 155,
@@ -847,12 +1020,13 @@
         spiderSize: 38, peekerSize: 34, peekerDurMin: 850, peekerDurMax: 1350, peekerSpeed: 120,
         keyPool: ['W','A','S','D','SPACE'],
         chimpDigits: 5, chimpMult: 0.75,
-        tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagKey: '5 Keys', tagChimp: '5 Angka'
+        tag3D: 'Big', tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagKey: '5 Keys', tagChimp: '5 Angka'
       },
       medium: {
         label: 'MEDIUM', mult: 1.0,
         trackerSize: 15, trackerSpeed: 355, turnMin: 420, turnMax: 1150,
         aimSize: 24, driftAim: 1.25,
+        fps3dRad: 0.055,
         gridSize: 34, gridMult: 1.0,
         tileCols: 4, tileCellPx: 58,
         switchSize: 24, switchHoldMs: 360, switchSpeed: 240,
@@ -861,12 +1035,13 @@
         spiderSize: 22, peekerSize: 22, peekerDurMin: 600, peekerDurMax: 980, peekerSpeed: 210,
         keyPool: ['W','A','S','D','Q','E','R','SPACE'],
         chimpDigits: 7, chimpMult: 1.0,
-        tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagKey: '8 Keys', tagChimp: '7 Angka'
+        tag3D: 'Med', tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagKey: '8 Keys', tagChimp: '7 Angka'
       },
       hard: {
         label: 'HARD', mult: 1.4,
         trackerSize: 9, trackerSpeed: 510, turnMin: 160, turnMax: 580,
         aimSize: 11, driftAim: 2.15,
+        fps3dRad: 0.034,
         gridSize: 19, gridMult: 1.38,
         tileCols: 5, tileCellPx: 48,
         switchSize: 15, switchHoldMs: 420, switchSpeed: 340,
@@ -875,7 +1050,7 @@
         spiderSize: 12, peekerSize: 12, peekerDurMin: 410, peekerDurMax: 720, peekerSpeed: 330,
         keyPool: ['W','A','S','D','Q','E','R','F','SPACE','1','2','3','4'],
         chimpDigits: 10, chimpMult: 1.32,
-        tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagKey: '13 Keys', tagChimp: '10 Angka'
+        tag3D: 'Head', tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagKey: '13 Keys', tagChimp: '10 Angka'
       }
     };
 
@@ -1000,6 +1175,55 @@
     // Sequence Matrix
     let seqStage = 0, seqErrors = 0, seqScores = [], seqOrder = [], seqInputIdx = 0, seqLocked = true, seqStageStart = 0;
 
+    // 3D FPS Flick (20 spheres in 3D space)
+    const FPS3D_TOTAL = 20;
+    let fps3dState = null;
+
+    // Hit Sound Presets & Telemetry FX
+    const HIT_SOUND_TYPES = [
+      { id: 'crisp', label: 'Hit: Crisp' },
+      { id: 'thock', label: 'Hit: Thock' },
+      { id: 'bell',  label: 'Hit: Bell' },
+      { id: 'off',   label: 'Hit: Mute' }
+    ];
+    let hitSoundIdx = 0;
+
+    function playHitSound(ok = true) {
+      if (!sfxEnabled) return;
+      const preset = HIT_SOUND_TYPES[hitSoundIdx].id;
+      if (preset === 'off') return;
+      if (!ok) { playBeep(185, 42, 'sawtooth', 0.08); return; }
+      if (preset === 'thock') {
+        playBeep(175, 48, 'triangle', 0.22);
+      } else if (preset === 'bell') {
+        playBeep(1380, 65, 'sine', 0.14);
+      } else {
+        playBeep(Math.round(randRange(880, 1140)), 34, 'triangle', 0.13);
+      }
+    }
+
+    function spawnHitFX(x, y, text = '', isHit = true) {
+      playHitSound(isHit);
+      if (typeof x !== 'number' || typeof y !== 'number') return;
+      const xm = document.createElement('div');
+      xm.className = 'hit-x' + (isHit ? '' : ' miss');
+      xm.style.left = `${x}px`; xm.style.top = `${y}px`;
+      arena.appendChild(xm);
+      setTimeout(() => xm.remove(), 350);
+      if (text) {
+        const fl = document.createElement('div');
+        fl.className = 'hit-float' + (isHit ? '' : ' miss');
+        fl.style.left = `${x}px`; fl.style.top = `${y - 8}px`;
+        fl.textContent = text;
+        arena.appendChild(fl);
+        setTimeout(() => fl.remove(), 560);
+      }
+    }
+
+    // Warmup & Duel Hook Bridge
+    let warmupState = null;
+    let duelHook = null;
+
     const STORAGE_KEY = 'astra_reaction_lab_v2';
     let history = [];
     try { history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { history = []; }
@@ -1062,6 +1286,13 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history)); } catch {}
       renderHistory();
       updateCareerUI();
+      if (duelHook && typeof duelHook.reportFinish === 'function') {
+        duelHook.reportFinish(modeName, Math.round(effVal));
+      }
+      if (warmupState && warmupState.active && warmupState.queue[warmupState.idx] === modeName) {
+        warmupState.results.push({ mode: modeName, effVal: Math.round(effVal), rank: evalRes.fullLabel });
+        setTimeout(() => { if (warmupState && warmupState.active) advanceWarmupStage(); }, 1350);
+      }
     }
 
     function getBestRankForMode(modeName) {
@@ -1201,6 +1432,11 @@
         const rem = switchState ? Math.max(0, (SWITCH_DURATION_MS - switchState.elapsedMs) / 1000).toFixed(1) : '25.0';
         return addPill(`${cfg.label} (${cfg.switchSize}px) · ${rem}s · Elims: ${switchState ? switchState.kills : 0}`);
       }
+      if (mode === 'fps3d') {
+        const hits = fps3dState ? fps3dState.hits : 0;
+        const misses = fps3dState ? fps3dState.misses : 0;
+        return addPill(`${cfg.label} (${cfg.tag3D}) · ${hits}/${FPS3D_TOTAL} · Miss: ${misses}`);
+      }
       if (mode === 'peripheral') return addPill(`${cfg.label} (${cfg.periphSize}px) · Ping: ${periphDone}/${PERIPH_TOTAL} · Miss: ${periphMisses}`);
       if (mode === 'sequence') return addPill(`${cfg.label} (${cfg.seqCols}x${cfg.seqCols}) · Stage: ${seqStage}/${cfg.seqStages} · Errors: ${seqErrors}`);
       if (mode === 'spidershot') return addPill(`${cfg.label} (${cfg.spiderSize}px) · ${spiderHits}/${SPIDER_TOTAL} · Miss: ${spiderMisses}`);
@@ -1274,11 +1510,14 @@
       if (trackRafId) { cancelAnimationFrame(trackRafId); trackRafId = null; }
     }
     function clearDynamicArenaNodes() {
-      arena.querySelectorAll('.target, .go-box, .result-badge-inline, .cover-pillar, .game-overlay, .chimp-node, .periph-cross').forEach(n => n.remove());
+      arena.querySelectorAll('.target, .go-box, .result-badge-inline, .cover-pillar, .game-overlay, .chimp-node, .periph-cross, .hit-x, .hit-float').forEach(n => n.remove());
     }
     function resetArenaStyles() {
       arena.style.background = ''; arena.style.borderColor = '';
       trackCanvas.classList.remove('active');
+      if (document.pointerLockElement === arena || document.pointerLockElement === trackCanvas) {
+        try { document.exitPointerLock(); } catch {}
+      }
       heroBig.style.display = ''; heroSub.style.display = ''; heroCta.style.display = '';
     }
 
@@ -1286,7 +1525,8 @@
       const meta = GAME_MODES.find(g => g.id === mode);
       const showDiff = Boolean(meta && meta.diff);
       document.getElementById('diffBar').classList.toggle('show', showDiff);
-      const tagKey = { tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', keydash:'tagKey', chimp:'tagChimp' }[mode];
+      document.getElementById('fps3dBar').classList.toggle('show', mode === 'fps3d');
+      const tagKey = { fps3d:'tag3D', tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', keydash:'tagKey', chimp:'tagChimp' }[mode];
       document.querySelectorAll('.diff-btn').forEach(b => {
         const d = b.dataset.diff;
         const dc = DIFFS[d];
@@ -1322,6 +1562,7 @@
       clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
       trackState = null;
       switchState = null;
+      fps3dState = null;
       if (mode === 'ranks') {
         document.getElementById('playView').style.display = 'none';
         document.getElementById('ranksView').classList.add('active');
@@ -1347,6 +1588,7 @@
       chimpStage = 0; chimpErrors = 0; chimpStageScores = [];
 
       const introMap = {
+        fps3d:        [`3D FPS FLICK · ${cfg.label}`, `3D RANGE`, `Klik arena untuk masuk <b>3D First-Person Range</b> (Pointer Lock + Sens Valorant/CS2). Putar kamera arahkan crosshair tengah ke 20 bola target lalu klik tembak!`, 'KLIK AREA UNTUK MASUK 3D RANGE'],
         visual:       ['VISUAL REFLEX (5x)', 'READY', 'Tunggu layar merah berubah <b>HIJAU</b> (jeda acak 0.65s–8.4s + pengecoh warna!), lalu klik/Space secepatnya.', 'KLIK / SPACE UNTUK MULAI'],
         tracker:      [`AIM TRACKER · ${cfg.label} (${cfg.trackerSize}px)`, `TRACK ${cfg.trackerSize}px`, `Ikuti bola mikro <b>${cfg.trackerSize}px</b> dengan kursor mouse selama <b>20 detik</b>. Ubah <b>EZ / MEDIUM / HARD</b> di atas!`, 'KLIK AREA UNTUK MULAI TRACKING'],
         gridshot:     [`GRIDSHOT FRENZY · ${cfg.label}`, `GRIDSHOT ${cfg.gridSize}px`, `3 target muncul bersamaan selama <b>30 detik</b>! Klik secepat &amp; seakurat mungkin (target ukuran <b>${cfg.gridSize}px</b>).`, 'KLIK AREA UNTUK MULAI 30s FRENZY'],
@@ -1623,10 +1865,11 @@
         t.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           if (state !== 'gridshot') return;
+          const rArena = arena.getBoundingClientRect();
           const now = performance.now();
           const dt = now - gridLastHitAt; gridLastHitAt = now;
           gridHits++; gridTimes.push(dt);
-          playBeep(Math.round(randRange(740, 1080)), 32, 'triangle', 0.1);
+          spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
           t.remove();
           spawnOneGridTarget();
           const acc = gridHits / Math.max(1, gridHits + gridMisses);
@@ -1692,12 +1935,13 @@
         if (state !== 'spidershot') return;
         if (spiderNeedCenter) {
           spiderNeedCenter = false;
-          playBeep(620, 30, 'sine', 0.09);
+          playHitSound(true);
           spawnSpiderStep();
         } else {
+          const rArena = arena.getBoundingClientRect();
           const dt = performance.now() - spiderSpawnAt;
           spiderHits++; spiderTimes.push(dt);
-          playBeep(Math.round(randRange(780, 1080)), 40, 'triangle', 0.11);
+          spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
           updateKPIs(dt, spiderTimes, spiderMisses * 30);
           renderPills();
           if (spiderHits >= SPIDER_TOTAL) {
@@ -1775,9 +2019,10 @@
             e.stopPropagation();
             if (!alive || state !== 'peeker') return;
             alive = false;
+            const rArena = arena.getBoundingClientRect();
             const dt = performance.now() - peekSpawnAt;
             peekKills++; peekTimes.push(dt);
-            playBeep(Math.round(randRange(860, 1180)), 45, 'triangle', 0.13);
+            spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
             t.remove();
             updateKPIs(dt, peekTimes, peekMisses * 25 + peekEscapes * 40);
             renderPills();
@@ -1854,9 +2099,10 @@
       t.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         if (state !== 'aim') return;
+        const rArena = arena.getBoundingClientRect();
         const dt = performance.now() - aimTargetSpawnedAt;
         aimHits++; aimTimes.push(dt);
-        playBeep(Math.round(randRange(680, 980)), 40, 'triangle', 0.1);
+        spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
         updateKPIs(dt, aimTimes, aimMisses * 30); renderPills();
         if (aimHits >= AIM_TOTAL) {
           clearDynamicArenaNodes(); if (driftRafId) cancelAnimationFrame(driftRafId);
@@ -2162,13 +2408,14 @@
           e.stopPropagation();
           if (state !== 'tilefrenzy') return;
           if (litIndices.has(i)) {
+            const rArena = arena.getBoundingClientRect();
             const now = performance.now();
             const dt = now - tileLastHitAt; tileLastHitAt = now;
             tileHits++;
             litIndices.delete(i);
             c.classList.remove('lit');
             lightRandomCell();
-            playBeep(Math.round(randRange(760, 1080)), 28, 'triangle', 0.1);
+            spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
             const acc = tileHits / Math.max(1, tileHits + tileMisses);
             const score = Math.round(tileHits * cfg.gridMult * acc);
             document.getElementById('kLast').textContent = Math.round(dt);
@@ -2357,9 +2604,10 @@
         t.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           if (state !== 'peripheral_ping') return;
+          const rArena = arena.getBoundingClientRect();
           const dt = performance.now() - periphSpawnAt;
           periphDone++; periphTimes.push(dt);
-          playBeep(Math.round(randRange(760, 1080)), 36, 'triangle', 0.11);
+          spawnHitFX(e.clientX - rArena.left, e.clientY - rArena.top, `${Math.round(dt)}ms`, true);
           updateKPIs(dt, periphTimes, periphMisses * 30);
           renderPills();
           if (periphDone >= PERIPH_TOTAL) {
@@ -2491,10 +2739,183 @@
     }
 
     // ========================
+    // MODE 16: 3D FPS FLICK (POINTER LOCK CAMERA)
+    // ========================
+    const fps3dSensInp = document.getElementById('fps3dSens');
+    function updateSensDisplay() {
+      const valo = Number(fps3dSensInp?.value || 0.35);
+      const cs2 = (valo * 3.1818).toFixed(2);
+      const cm360 = (16.32 / Math.max(0.05, valo)).toFixed(1);
+      const vEl = document.getElementById('fps3dSensVal');
+      const cEl = document.getElementById('fps3dConvLbl');
+      if (vEl) vEl.textContent = valo.toFixed(2);
+      if (cEl) cEl.textContent = `CS2: ${cs2} · cm/360° (@800 DPI): ${cm360}cm`;
+    }
+    if (fps3dSensInp) fps3dSensInp.oninput = updateSensDisplay;
+
+    function spawnFps3dTarget(initial = false) {
+      if (!fps3dState) return;
+      const cfg = DIFFS[diffLevel];
+      const dYaw = (csprng() < 0.5 ? -1 : 1) * (initial ? randRange(0.08, 0.24) : randRange(0.18, 0.52));
+      const dPitch = initial ? randRange(-0.1, 0.1) : randRange(-0.22, 0.22);
+      fps3dState.tyaw = fps3dState.yaw + dYaw;
+      fps3dState.tpitch = Math.max(-0.55, Math.min(0.55, dPitch));
+      fps3dState.tradius = cfg.fps3dRad;
+      fps3dState.spawnedAt = performance.now();
+    }
+
+    function shootFps3d() {
+      if (state !== 'fps3d' || !fps3dState) return;
+      const dYaw = Math.atan2(Math.sin(fps3dState.tyaw - fps3dState.yaw), Math.cos(fps3dState.tyaw - fps3dState.yaw));
+      const dPitch = fps3dState.tpitch - fps3dState.pitch;
+      const angDist = Math.hypot(dYaw, dPitch);
+      const rect = arena.getBoundingClientRect();
+      const cx = rect.width / 2, cy = rect.height / 2;
+
+      if (angDist <= fps3dState.tradius * 1.15) {
+        const dt = performance.now() - fps3dState.spawnedAt;
+        fps3dState.hits++;
+        fps3dState.times.push(dt);
+        spawnHitFX(cx, cy, `${Math.round(dt)}ms`, true);
+        updateKPIs(dt, fps3dState.times, fps3dState.misses * 30);
+        renderPills();
+        if (fps3dState.hits >= FPS3D_TOTAL) {
+          clearTimers(); trackCanvas.classList.remove('active');
+          if (document.pointerLockElement) { try { document.exitPointerLock(); } catch {} }
+          state = 'done'; arena.className = ''; resetArenaStyles();
+          const avg = fps3dState.times.reduce((a, b) => a + b, 0) / fps3dState.times.length;
+          const best = Math.min(...fps3dState.times);
+          const acc = Math.round((fps3dState.hits / (fps3dState.hits + fps3dState.misses)) * 100);
+          const effAvg = avg + fps3dState.misses * 30;
+          const evalRes = evaluateRank('fps3d', effAvg);
+          heroBig.textContent = `${Math.round(avg)} ms / 3D flick`;
+          heroSub.innerHTML = `20 Target 3D (${DIFFS[diffLevel].label}) · Akurasi: <b>${acc}%</b> · Tercepat: <b>${Math.round(best)} ms</b>`;
+          showInlineRankBadge(evalRes, effAvg);
+          heroCta.textContent = 'KLIK AREA UNTUK MAIN 3D RANGE LAGI';
+          saveRun('fps3d', avg, effAvg, best, `${DIFFS[diffLevel].label} · Acc ${acc}%`);
+          updateRankSidebar(effAvg, 'fps3d'); renderHistory();
+        } else {
+          spawnFps3dTarget();
+        }
+      } else {
+        fps3dState.misses++;
+        spawnHitFX(cx, cy, 'MISS', false);
+        renderPills();
+      }
+    }
+
+    function start3DFpsSession() {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim'; state = 'fps3d';
+      fps3dState = {
+        yaw: 0, pitch: 0, tyaw: 0.2, tpitch: 0, tradius: DIFFS[diffLevel].fps3dRad,
+        hits: 0, misses: 0, times: [], spawnedAt: performance.now(), lastRawX: null, lastRawY: null
+      };
+      spawnFps3dTarget(true);
+      customCrosshairSvg.style.display = 'none';
+      renderPills();
+      try {
+        if (trackCanvas.requestPointerLock) {
+          Promise.resolve(trackCanvas.requestPointerLock()).catch(() => {});
+        }
+      } catch {}
+
+      function step() {
+        if (state !== 'fps3d' || !fps3dState) return;
+        const W = trackCanvas.width, H = trackCanvas.height;
+        const focal = W * 0.68;
+        const cx = W / 2, cy = H / 2;
+
+        tctx.clearRect(0, 0, W, H);
+        // 3D Floor Horizon & Grid Projection
+        const horizonY = cy - Math.tan(fps3dState.pitch) * focal;
+        const gradBg = tctx.createLinearGradient(0, 0, 0, H);
+        gradBg.addColorStop(0, '#090c11');
+        gradBg.addColorStop(Math.max(0.05, Math.min(0.95, horizonY / H)), '#101622');
+        gradBg.addColorStop(1, '#08090c');
+        tctx.fillStyle = gradBg;
+        tctx.fillRect(0, 0, W, H);
+
+        tctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+        tctx.lineWidth = 1;
+        tctx.beginPath();
+        tctx.moveTo(0, horizonY); tctx.lineTo(W, horizonY);
+        tctx.stroke();
+
+        // Radial azimuth markers rotating smoothly with camera yaw
+        const yawGridSpacing = Math.PI / 6;
+        const yawOffset = ((fps3dState.yaw % yawGridSpacing) + yawGridSpacing) % yawGridSpacing;
+        for (let a = -Math.PI / 2; a <= Math.PI / 2; a += yawGridSpacing) {
+          const sx = cx + Math.tan(a - yawOffset) * focal;
+          tctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          tctx.beginPath(); tctx.moveTo(sx, 0); tctx.lineTo(sx, horizonY); tctx.stroke();
+          tctx.strokeStyle = 'rgba(255,70,85,0.14)';
+          tctx.beginPath(); tctx.moveTo(sx, horizonY); tctx.lineTo(cx + (sx - cx) * 3.2, H); tctx.stroke();
+        }
+
+        // Project 3D target sphere relative to camera yaw & pitch
+        const dYaw = Math.atan2(Math.sin(fps3dState.tyaw - fps3dState.yaw), Math.cos(fps3dState.tyaw - fps3dState.yaw));
+        const dPitch = fps3dState.tpitch - fps3dState.pitch;
+        const onScreen = Math.abs(dYaw) < 1.05;
+        let locked = false;
+
+        if (onScreen) {
+          const tx = cx + Math.tan(dYaw) * focal;
+          const ty = cy + Math.tan(dPitch) * focal;
+          const tr = Math.max(8, fps3dState.tradius * focal / Math.cos(dYaw * 0.7));
+          locked = Math.hypot(cx - tx, cy - ty) <= tr * 1.15;
+
+          const tt = getTargetThemeObj();
+          const g = tctx.createRadialGradient(tx - tr * 0.25, ty - tr * 0.25, tr * 0.1, tx, ty, tr);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.5, locked ? '#10b981' : (tt ? tt.mid : '#ff4655'));
+          g.addColorStop(1, locked ? '#047857' : (tt ? tt.edge : '#7f1d1d'));
+          tctx.beginPath(); tctx.arc(tx, ty, tr, 0, Math.PI * 2); tctx.fillStyle = g; tctx.fill();
+          tctx.strokeStyle = locked ? '#10b981' : 'rgba(255,255,255,0.65)';
+          tctx.lineWidth = 1.6; tctx.stroke();
+        } else {
+          // Edge directional arrow indicator when target is off-FOV
+          const side = dYaw < 0 ? 28 : W - 28;
+          tctx.fillStyle = '#ff4655';
+          tctx.font = '800 18px "JetBrains Mono", monospace';
+          tctx.fillText(dYaw < 0 ? '<<' : '>>', side - 12, cy);
+        }
+
+        drawCustomCrosshairCanvas(tctx, cx, cy, locked);
+        const lockSt = document.pointerLockElement === trackCanvas ? 'LOCKED (ESC exit)' : 'FREE LOOK (Klik tembak / gerakkan)';
+        tctx.fillStyle = '#eef0f3'; tctx.font = '700 12px "JetBrains Mono", monospace';
+        tctx.fillText(`3D RANGE · TARGET ${fps3dState.hits}/${FPS3D_TOTAL} · ${lockSt}`, 16, 24);
+
+        trackRafId = requestAnimationFrame(step);
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    // ========================
     // INPUT DISPATCHER
     // ========================
     function handleTrigger(source, coords) {
       if (mode === 'ranks') return;
+      if (mode === 'fps3d') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') start3DFpsSession();
+        else if (state === 'fps3d') {
+          if (document.pointerLockElement !== trackCanvas) {
+            try {
+              if (trackCanvas.requestPointerLock) {
+                Promise.resolve(trackCanvas.requestPointerLock()).catch(() => {});
+              }
+            } catch {}
+          }
+          shootFps3d();
+        }
+        return;
+      }
       if (mode === 'tracker') {
         if (source === 'mouse' && (state === 'idle' || state === 'done')) startTrackingSession(coords?.x, coords?.y);
         return;
@@ -2502,7 +2923,7 @@
       if (mode === 'gridshot') {
         if (source !== 'mouse') return;
         if (state === 'idle' || state === 'done') startGridshotSession();
-        else if (state === 'gridshot') { gridMisses++; playBeep(190, 40, 'sawtooth', 0.08); renderPills(); }
+        else if (state === 'gridshot') { gridMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills(); }
         return;
       }
       if (mode === 'tilefrenzy') {
@@ -2520,7 +2941,7 @@
           periphDone = 0; periphMisses = 0; periphTimes = [];
           scheduleNextPeripheralPing();
         } else if (state === 'peripheral_wait' || state === 'peripheral_ping') {
-          periphMisses++; playBeep(190, 45, 'sawtooth', 0.09); renderPills();
+          periphMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
         }
         return;
       }
@@ -2536,14 +2957,14 @@
           heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
           clearDynamicArenaNodes(); renderPills(); spawnSpiderStep();
         } else if (state === 'spidershot') {
-          spiderMisses++; playBeep(190, 40, 'sawtooth', 0.08); renderPills();
+          spiderMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
         }
         return;
       }
       if (mode === 'peeker') {
         if (source !== 'mouse') return;
         if (state === 'idle' || state === 'done') startPeekerSession();
-        else if (state === 'peeker') { peekMisses++; playBeep(190, 40, 'sawtooth', 0.08); renderPills(); }
+        else if (state === 'peeker') { peekMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills(); }
         return;
       }
       if (mode === 'aim') {
@@ -2554,7 +2975,7 @@
           heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
           clearDynamicArenaNodes(); renderPills(); spawnAimTarget();
         } else if (state === 'aim') {
-          aimMisses++; playBeep(190, 50, 'sawtooth', 0.08); renderPills();
+          aimMisses++; spawnHitFX(coords?.x, coords?.y, 'MISS', false); renderPills();
         }
         return;
       }
@@ -2642,11 +3063,11 @@
     const customCrosshairSvg = document.getElementById('customCrosshair');
     const xhPreviewSvg = document.getElementById('xhPreviewSvg');
     const xhModal = document.getElementById('xhModal');
-    const AIM_XHAIR_MODES = new Set(['tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'peripheral']);
+    const AIM_XHAIR_MODES = new Set(['fps3d', 'tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'peripheral']);
 
     function isSvgCrosshairAllowedHere() {
       if (!xhairCfg.enabled || mode === 'ranks') return false;
-      if (state === 'tracking' || state === 'targetswitch') return false; // canvas draws it natively
+      if (state === 'tracking' || state === 'targetswitch' || state === 'fps3d') return false; // canvas draws it natively
       if (xhairCfg.scope === 'aim' && !AIM_XHAIR_MODES.has(mode)) return false;
       return true;
     }
@@ -2799,9 +3220,247 @@
       const px = e.clientX - r.left, py = e.clientY - r.top;
       if (state === 'tracking' && trackState) { trackState.mx = px; trackState.my = py; }
       if (state === 'targetswitch' && switchState) { switchState.mx = px; switchState.my = py; }
+      if (state === 'fps3d' && fps3dState) {
+        const sens = Number(fps3dSensInp?.value || 0.35);
+        const radPerPx = sens * 0.0021;
+        let dx = e.movementX || 0, dy = e.movementY || 0;
+        if (document.pointerLockElement !== trackCanvas) {
+          if (fps3dState.lastRawX !== null) {
+            dx = px - fps3dState.lastRawX;
+            dy = py - fps3dState.lastRawY;
+          }
+          fps3dState.lastRawX = px;
+          fps3dState.lastRawY = py;
+        }
+        fps3dState.yaw += dx * radPerPx;
+        fps3dState.pitch = Math.max(-0.65, Math.min(0.65, fps3dState.pitch + dy * radPerPx));
+      }
     };
     trackCanvas.addEventListener('pointermove', onTrackPtr);
     if ('onpointerrawupdate' in window) trackCanvas.addEventListener('pointerrawupdate', onTrackPtr);
+
+    document.getElementById('btnHitSound').onclick = (e) => {
+      hitSoundIdx = (hitSoundIdx + 1) % HIT_SOUND_TYPES.length;
+      e.target.textContent = HIT_SOUND_TYPES[hitSoundIdx].label;
+      playHitSound(true);
+    };
+
+    // ========================
+    // DAILY WARMUP PLAYLIST ENGINE (4 STAGES)
+    // ========================
+    const WARMUP_QUEUE = ['gridshot', 'tracker', 'targetswitch', 'visual'];
+    const warmupBar = document.getElementById('warmupBar');
+    const warmupLabel = document.getElementById('warmupLabel');
+
+    function startWarmupPlaylist() {
+      warmupState = { active: true, idx: 0, queue: [...WARMUP_QUEUE], results: [] };
+      warmupBar.classList.add('show');
+      document.getElementById('btnWarmup').classList.add('active');
+      loadWarmupStage();
+    }
+
+    function loadWarmupStage() {
+      if (!warmupState || !warmupState.active) return;
+      const mId = warmupState.queue[warmupState.idx];
+      const gm = GAME_MODES.find(g => g.id === mId);
+      warmupLabel.textContent = `DAILY WARMUP ${warmupState.idx + 1}/${warmupState.queue.length} · ${(gm ? gm.label : mId).toUpperCase()}`;
+      switchMode(mId);
+    }
+
+    function advanceWarmupStage() {
+      if (!warmupState || !warmupState.active) return;
+      warmupState.idx++;
+      if (warmupState.idx >= warmupState.queue.length) {
+        const res = [...warmupState.results];
+        stopWarmupPlaylist();
+        clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+        state = 'done';
+        heroBig.textContent = 'WARMUP CLEAR';
+        heroSub.innerHTML = res.length
+          ? res.map(r => `<b>${r.mode.toUpperCase()}</b>: ${r.effVal} (${r.rank})`).join(' · ')
+          : 'Sesi Daily Warmup selesai! Silakan lanjut push rank.';
+        heroCta.textContent = 'SAVE PNG ATAU MULAI LAGI';
+        return;
+      }
+      loadWarmupStage();
+    }
+
+    function stopWarmupPlaylist() {
+      warmupState = null;
+      warmupBar.classList.remove('show');
+      document.getElementById('btnWarmup').classList.remove('active');
+    }
+
+    document.getElementById('btnWarmup').onclick = () => {
+      if (warmupState && warmupState.active) stopWarmupPlaylist();
+      else startWarmupPlaylist();
+    };
+    document.getElementById('btnWarmupSkip').onclick = advanceWarmupStage;
+    document.getElementById('btnWarmupStop').onclick = stopWarmupPlaylist;
+
+    // ========================
+    // EXPORT PNG SCORECARD GENERATOR
+    // ========================
+    document.getElementById('btnExportPng').onclick = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 920; cv.height = 460;
+      const ctx = cv.getContext('2d');
+
+      ctx.fillStyle = '#08090b';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = '#2e3542'; ctx.lineWidth = 2;
+      ctx.strokeRect(16, 16, cv.width - 32, cv.height - 32);
+
+      // Grid subtlety
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+      for (let gx = 40; gx < cv.width - 20; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 16); ctx.lineTo(gx, cv.height - 16); ctx.stroke(); }
+      for (let gy = 40; gy < cv.height - 20; gy += 32) { ctx.beginPath(); ctx.moveTo(16, gy); ctx.lineTo(cv.width - 16, gy); ctx.stroke(); }
+
+      // Header
+      ctx.fillStyle = '#ff4655';
+      ctx.fillRect(40, 44, 6, 36);
+      ctx.fillStyle = '#eef0f3';
+      ctx.font = '800 24px Inter, Segoe UI, sans-serif';
+      ctx.fillText('ASTRA // RX-LAB TELEMETRY CARD', 60, 68);
+      ctx.fillStyle = '#7c8493';
+      ctx.font = '600 13px monospace';
+      ctx.fillText(`EXPORTED ${new Date().toISOString().slice(0, 19).replace('T', ' ')} UTC`, 60, 88);
+
+      const overall = getOverallCareerRank();
+      const curBest = getBestRankForMode(mode);
+      const gm = GAME_MODES.find(g => g.id === mode);
+
+      ctx.fillStyle = '#101216';
+      ctx.fillRect(40, 118, 405, 190);
+      ctx.strokeStyle = '#1e232b'; ctx.strokeRect(40, 118, 405, 190);
+      ctx.fillStyle = '#7c8493'; ctx.font = '700 12px monospace';
+      ctx.fillText('ACTIVE MODE TELEMETRY', 60, 145);
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 22px Inter, sans-serif';
+      ctx.fillText((gm ? gm.label : mode).toUpperCase(), 60, 178);
+      ctx.fillStyle = curBest ? curBest.tier.color : '#f59e0b';
+      ctx.font = '800 32px monospace';
+      ctx.fillText(curBest ? curBest.fullLabel : 'UNRANKED', 60, 224);
+      ctx.fillStyle = '#eef0f3'; ctx.font = '600 15px monospace';
+      ctx.fillText(curBest ? `PERSONAL BEST: ${curBest.bestEff} ${gm ? gm.unit : ''}` : 'PLAY 1 SESSION TO CALIBRATE', 60, 256);
+      ctx.fillStyle = '#7c8493'; ctx.font = '500 12px monospace';
+      ctx.fillText(`SESSION AVG: ${document.getElementById('kAvg').textContent} · SPREAD: ${document.getElementById('kSpread').textContent}`, 60, 286);
+
+      ctx.fillStyle = '#101216';
+      ctx.fillRect(465, 118, 415, 190);
+      ctx.strokeStyle = '#1e232b'; ctx.strokeRect(465, 118, 415, 190);
+      ctx.fillStyle = '#7c8493'; ctx.font = '700 12px monospace';
+      ctx.fillText('CAREER LADDER PROFILE', 485, 145);
+      ctx.fillStyle = overall ? overall.tier.color : '#10b981';
+      ctx.font = '800 30px monospace';
+      ctx.fillText(overall ? overall.fullLabel : 'UNRANKED', 485, 186);
+      ctx.fillStyle = '#eef0f3'; ctx.font = '600 14px monospace';
+      ctx.fillText(`CALIBRATED: ${overall ? overall.count : 0} / ${GAME_MODES.length} MODES`, 485, 220);
+      ctx.fillText(`TOTAL RECORDED RUNS: ${history.length}`, 485, 246);
+      ctx.fillStyle = '#7c8493'; ctx.font = '500 12px monospace';
+      ctx.fillText(`XHAIR: ${encodeXhairProfile(xhairCfg).slice(0, 40)}`, 485, 286);
+
+      // Recent runs strip
+      ctx.fillStyle = '#7c8493'; ctx.font = '700 12px monospace';
+      ctx.fillText('RECENT LOG:', 40, 344);
+      history.slice(0, 4).forEach((h, i) => {
+        const rx = 40 + i * 212;
+        ctx.fillStyle = '#0b0d10';
+        ctx.fillRect(rx, 356, 200, 62);
+        ctx.strokeStyle = '#1e232b'; ctx.strokeRect(rx, 356, 200, 62);
+        ctx.fillStyle = '#eef0f3'; ctx.font = '700 12px monospace';
+        ctx.fillText(`${h.mode.toUpperCase()}`, rx + 10, 378);
+        ctx.fillStyle = h.rankColor || '#38bdf8';
+        ctx.fillText(`${h.effAvg ?? h.avg} ${modeUnit(h.mode)} · ${h.rankName}`, rx + 10, 402);
+      });
+
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = `astra-scorecard-${mode}-${Date.now()}.png`;
+      a.click();
+    };
+
+    // ========================
+    // MOUSE POLLING RATE (HZ) & HARDWARE DIAGNOSTIC MODAL
+    // ========================
+    const hzModal = document.getElementById('hzModal');
+    const hzPad = document.getElementById('hzPad');
+    const hzChart = document.getElementById('hzChart');
+    const hctx = hzChart.getContext('2d');
+    let hzSamples = [];
+    let hzRates = [];
+    let hzLastTs = 0;
+    let hzPeak = 0;
+    let hzClicks = 0, hzFaults = 0, hzLastClickTs = 0;
+
+    function renderHzDiagnostics() {
+      const recentAvg = hzRates.length ? Math.round(hzRates.slice(-25).reduce((a, b) => a + b, 0) / Math.min(25, hzRates.length)) : 0;
+      const curRate = hzRates.length ? Math.round(hzRates[hzRates.length - 1]) : 0;
+      document.getElementById('hzCurVal').textContent = `${curRate} Hz`;
+      document.getElementById('hzPeakVal').textContent = `${Math.round(hzPeak)} Hz`;
+      document.getElementById('hzAvgVal').textContent = `${recentAvg} Hz`;
+      document.getElementById('hzDoubleVal').textContent = `${hzFaults} / ${hzClicks}`;
+
+      hctx.clearRect(0, 0, hzChart.width, hzChart.height);
+      const view = hzRates.slice(-90);
+      const maxHz = Math.max(1000, hzPeak);
+      const w = hzChart.width / 90;
+      view.forEach((hz, idx) => {
+        const bh = Math.max(3, (hz / maxHz) * (hzChart.height - 14));
+        hctx.fillStyle = hz >= 900 ? '#10b981' : hz >= 450 ? '#38bdf8' : '#f59e0b';
+        hctx.fillRect(idx * w, hzChart.height - bh, Math.max(2, w - 1.5), bh);
+      });
+    }
+
+    function resetHzDiagnostics() {
+      hzSamples = []; hzRates = []; hzLastTs = 0; hzPeak = 0;
+      hzClicks = 0; hzFaults = 0; hzLastClickTs = 0;
+      renderHzDiagnostics();
+    }
+
+    function recordHzTimestamp(ts) {
+      if (hzLastTs > 0) {
+        const dt = ts - hzLastTs;
+        if (dt >= 0.15 && dt <= 60) {
+          hzSamples.push(1000 / dt);
+          if (hzSamples.length >= 6) {
+            const avgBatch = hzSamples.reduce((a, b) => a + b, 0) / hzSamples.length;
+            hzRates.push(avgBatch);
+            if (hzRates.length > 160) hzRates.shift();
+            if (avgBatch > hzPeak) hzPeak = avgBatch;
+            hzSamples = [];
+            renderHzDiagnostics();
+          }
+        }
+      }
+      hzLastTs = ts;
+    }
+
+    const onHzMove = (e) => {
+      if (!hzModal.classList.contains('open')) return;
+      hzPad.classList.add('active');
+      const coalesced = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (coalesced && coalesced.length) {
+        for (const ev of coalesced) recordHzTimestamp(ev.timeStamp || performance.now());
+      } else {
+        recordHzTimestamp(e.timeStamp || performance.now());
+      }
+    };
+    hzPad.addEventListener('pointermove', onHzMove);
+    if ('onpointerrawupdate' in window) hzPad.addEventListener('pointerrawupdate', onHzMove);
+    hzPad.addEventListener('pointerleave', () => { hzPad.classList.remove('active'); hzLastTs = 0; });
+    hzPad.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      hzClicks++;
+      const now = performance.now();
+      if (hzLastClickTs > 0 && (now - hzLastClickTs) < 60) hzFaults++;
+      hzLastClickTs = now;
+      renderHzDiagnostics();
+    });
+
+    document.getElementById('btnHzModal').onclick = () => { hzModal.classList.add('open'); renderHzDiagnostics(); };
+    document.getElementById('hzBtnClose').onclick = () => hzModal.classList.remove('open');
+    document.getElementById('hzBtnReset').onclick = resetHzDiagnostics;
+    hzModal.addEventListener('click', (e) => { if (e.target === hzModal) hzModal.classList.remove('open'); });
 
     document.getElementById('btnCrosshairStudio').onclick = () => { xhModal.classList.add('open'); syncCrosshairUI(false); };
     document.getElementById('xhBtnClose').onclick = () => xhModal.classList.remove('open');
@@ -3480,11 +4139,25 @@
       }
 
       const mySid = getOrCreateSessionId();
+      const CALLSIGN_KEY = 'astra_callsign_v1';
+      let myCallsign = '';
+      try { myCallsign = (localStorage.getItem(CALLSIGN_KEY) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14); } catch {}
+
       const onlineChip = document.getElementById('onlineChip');
       const onlineCountText = document.getElementById('onlineCountText');
       const onlinePopover = document.getElementById('onlinePopover');
       const onlineSyncStatus = document.getElementById('onlineSyncStatus');
       const onlineModeList = document.getElementById('onlineModeList');
+      const callsignInput = document.getElementById('callsignInput');
+      if (callsignInput) callsignInput.value = myCallsign;
+
+      const duelHudPill = document.getElementById('duelHudPill');
+      const duelHudText = document.getElementById('duelHudText');
+      const duelRoomPanel = document.getElementById('duelRoomPanel');
+      const duelRoomCodeLbl = document.getElementById('duelRoomCodeLbl');
+      const duelOpponentLbl = document.getElementById('duelOpponentLbl');
+      const duelStatusMsg = document.getElementById('duelStatusMsg');
+      const duelModeSel = document.getElementById('duelModeSel');
 
       const peers = new Map();
       const te = new TextEncoder();
@@ -3498,7 +4171,18 @@
       let rxBuf = new Uint8Array(0);
       let connectedBroker = '';
 
+      let duelRoom = '';
+      let duelOpponent = null;
+      let duelMyFinal = null;
+      let duelOppFinal = null;
+      let duelActiveMode = 'visual';
+
       const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('astra_rx_lab_local_presence') : null;
+
+      function displayNameFor(id, callsign) {
+        if (callsign && callsign.trim()) return callsign.trim();
+        return `Player ${id.slice(2, 6).toUpperCase()}`;
+      }
 
       function getMyPayload(type = 'here') {
         const gm = GAME_MODES.find(g => g.id === mode);
@@ -3506,6 +4190,7 @@
         return {
           t: type,
           id: mySid,
+          cs: myCallsign,
           m: mode === 'ranks' ? 'Rank Ladder' : (gm ? gm.label : mode),
           r: overall ? overall.fullLabel : 'UNRANKED'
         };
@@ -3517,10 +4202,10 @@
           if (now - info.seenAt > PEER_TTL_MS) peers.delete(id);
         }
         const me = getMyPayload('here');
-        const list = [{ id: mySid, m: me.m, r: me.r, isMe: true }];
+        const list = [{ id: mySid, cs: myCallsign, m: me.m, r: me.r, isMe: true }];
         for (const [id, info] of peers.entries()) {
           if (id === mySid) continue;
-          list.push({ id, m: info.m, r: info.r, isMe: false });
+          list.push({ id, cs: info.cs || '', m: info.m, r: info.r, isMe: false });
         }
 
         const total = list.length;
@@ -3532,7 +4217,7 @@
           onlineModeList.innerHTML = list.map((p, idx) => `
             <div class="online-row ${p.isMe ? 'me' : ''}">
               <span style="font-weight:700; color:${p.isMe ? 'var(--cyan)' : 'var(--text)'};">
-                ${p.isMe ? `#${idx + 1} Anda` : `#${idx + 1} Player ${p.id.slice(2, 6).toUpperCase()}`}
+                #${idx + 1} ${p.isMe ? escapeHtml(myCallsign ? `${myCallsign} (Anda)` : 'Anda') : escapeHtml(displayNameFor(p.id, p.cs))}
               </span>
               <span style="color:var(--muted); text-align:right; font-size:10.5px;">
                 ${escapeHtml(p.m)} · <b style="color:var(--gold);">${escapeHtml(p.r)}</b>
@@ -3585,34 +4270,161 @@
         ws.send(buildPacket(0x10, proto, payload));
       }
 
-      function sendSubscribe() {
-        const vh = new Uint8Array([0x00, 0x01]);
-        const tBytes = encStr(TOPIC);
+      function subscribeTopic(topicStr, pktId = 1) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        const vh = new Uint8Array([(pktId >> 8) & 0xff, pktId & 0xff]);
+        const tBytes = encStr(topicStr);
         const payload = new Uint8Array(tBytes.length + 1);
         payload.set(tBytes, 0);
         payload[tBytes.length] = 0x00;
         ws.send(buildPacket(0x82, vh, payload));
       }
 
-      function sendPublish(obj) {
+      function sendSubscribe() {
+        subscribeTopic(TOPIC, 1);
+        if (duelRoom) subscribeTopic(`astra_rx_duel_${duelRoom}`, 2);
+      }
+
+      function sendPublish(obj, customTopic = TOPIC) {
         const json = JSON.stringify(obj);
         if (bc) {
-          try { bc.postMessage(obj); } catch {}
+          try { bc.postMessage({ __topic: customTopic, ...obj }); } catch {}
         }
         if (ws && ws.readyState === WebSocket.OPEN && connectedBroker) {
-          const vh = encStr(TOPIC);
+          const vh = encStr(customTopic);
           const payload = te.encode(json);
           try { ws.send(buildPacket(0x30, vh, payload)); } catch {}
         }
       }
 
+      function updateDuelUI() {
+        if (!duelRoom) {
+          duelRoomPanel.style.display = 'none';
+          duelHudPill.classList.remove('show');
+          return;
+        }
+        duelRoomPanel.style.display = 'flex';
+        duelRoomCodeLbl.textContent = duelRoom;
+        duelOpponentLbl.textContent = duelOpponent ? `Lawan: ${duelOpponent.name}` : 'Menunggu lawan...';
+        duelHudPill.classList.add('show');
+        if (duelMyFinal !== null && duelOppFinal !== null) {
+          const higher = isHigherMode(duelActiveMode);
+          const u = modeUnit(duelActiveMode);
+          const iWin = higher ? (duelMyFinal > duelOppFinal) : (duelMyFinal < duelOppFinal);
+          const tie = duelMyFinal === duelOppFinal;
+          duelHudText.textContent = `DUEL ${duelRoom} · Anda ${duelMyFinal}${u} vs ${duelOppFinal}${u} · ${tie ? 'DRAW' : iWin ? 'MENANG!' : 'KALAH'}`;
+        } else if (duelMyFinal !== null) {
+          duelHudText.textContent = `DUEL ${duelRoom} · Anda: ${duelMyFinal}${modeUnit(duelActiveMode)} · Menunggu lawan`;
+        } else {
+          duelHudText.textContent = `DUEL ${duelRoom} · ${duelOpponent ? `vs ${duelOpponent.name}` : 'Waiting Peer'}`;
+        }
+      }
+
+      function startDuelRunLocally(mId) {
+        duelActiveMode = mId;
+        duelMyFinal = null; duelOppFinal = null;
+        onlinePopover.classList.remove('open');
+        switchMode(mId);
+        duelStatusMsg.textContent = `Duel dimulai (${mId.toUpperCase()})! Selesaikan 1 sesi untuk kirim skor.`;
+        updateDuelUI();
+        setTimeout(() => {
+          const r = arena.getBoundingClientRect();
+          handleTrigger('mouse', { x: r.width / 2, y: r.height / 2 });
+        }, 250);
+      }
+
+      function handleDuelMessage(msg) {
+        if (!msg || !duelRoom || msg.room !== duelRoom || msg.id === mySid) return;
+        const oppName = displayNameFor(msg.id, msg.cs);
+        if (msg.dt === 'join_duel') {
+          duelOpponent = { id: msg.id, name: oppName };
+          sendPublish({ dt: 'ack_duel', room: duelRoom, id: mySid, cs: myCallsign }, `astra_rx_duel_${duelRoom}`);
+          duelStatusMsg.textContent = `${oppName} masuk ke room ${duelRoom}! Klik Mulai Duel.`;
+        } else if (msg.dt === 'ack_duel') {
+          duelOpponent = { id: msg.id, name: oppName };
+          duelStatusMsg.textContent = `Terhubung dengan ${oppName} di room ${duelRoom}.`;
+        } else if (msg.dt === 'start_duel') {
+          duelOpponent = { id: msg.id, name: oppName };
+          startDuelRunLocally(msg.mode || 'visual');
+        } else if (msg.dt === 'finish_duel') {
+          duelOpponent = { id: msg.id, name: oppName };
+          duelOppFinal = Number(msg.score);
+          duelStatusMsg.textContent = `${oppName} selesai: ${duelOppFinal} ${modeUnit(duelActiveMode)}!`;
+        }
+        updateDuelUI();
+      }
+
+      duelHook = {
+        reportFinish(mId, val) {
+          if (!duelRoom || mId !== duelActiveMode) return;
+          duelMyFinal = val;
+          sendPublish({ dt: 'finish_duel', room: duelRoom, id: mySid, cs: myCallsign, mode: mId, score: val }, `astra_rx_duel_${duelRoom}`);
+          updateDuelUI();
+        }
+      };
+
+      function enterDuelRoom(code) {
+        const clean = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (clean.length < 3) return;
+        duelRoom = clean;
+        duelOpponent = null; duelMyFinal = null; duelOppFinal = null;
+        subscribeTopic(`astra_rx_duel_${duelRoom}`, 2);
+        sendPublish({ dt: 'join_duel', room: duelRoom, id: mySid, cs: myCallsign }, `astra_rx_duel_${duelRoom}`);
+        duelStatusMsg.textContent = `Menunggu lawan join kode ${duelRoom}...`;
+        updateDuelUI();
+      }
+
+      document.getElementById('tabOnlinePlayers').onclick = (e) => {
+        e.target.classList.add('active');
+        document.getElementById('tabOnlineDuel').classList.remove('active');
+        document.getElementById('secOnlinePlayers').classList.add('active');
+        document.getElementById('secOnlineDuel').classList.remove('active');
+      };
+      document.getElementById('tabOnlineDuel').onclick = (e) => {
+        e.target.classList.add('active');
+        document.getElementById('tabOnlinePlayers').classList.remove('active');
+        document.getElementById('secOnlineDuel').classList.add('active');
+        document.getElementById('secOnlinePlayers').classList.remove('active');
+      };
+      document.getElementById('btnSaveCallsign').onclick = () => {
+        myCallsign = (callsignInput.value || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14);
+        callsignInput.value = myCallsign;
+        try { localStorage.setItem(CALLSIGN_KEY, myCallsign); } catch {}
+        sendPublish(getMyPayload('here'));
+        pruneAndRenderOnline();
+      };
+      document.getElementById('btnCreateDuel').onclick = () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(csprng() * chars.length)];
+        document.getElementById('duelCodeInput').value = code;
+        enterDuelRoom(code);
+      };
+      document.getElementById('btnJoinDuel').onclick = () => {
+        enterDuelRoom(document.getElementById('duelCodeInput').value);
+      };
+      document.getElementById('btnStartDuel').onclick = () => {
+        if (!duelRoom) return;
+        const mId = duelModeSel.value || 'visual';
+        sendPublish({ dt: 'start_duel', room: duelRoom, id: mySid, cs: myCallsign, mode: mId }, `astra_rx_duel_${duelRoom}`);
+        startDuelRunLocally(mId);
+      };
+      document.getElementById('btnLeaveDuel').onclick = () => {
+        duelRoom = ''; duelOpponent = null; duelMyFinal = null; duelOppFinal = null;
+        duelStatusMsg.textContent = 'Keluar dari room duel.';
+        updateDuelUI();
+      };
+
       function handlePresenceMessage(msg) {
-        if (!msg || typeof msg.id !== 'string' || !/^p_[0-9a-f]{10}$/.test(msg.id)) return;
+        if (!msg) return;
+        if (msg.dt) { handleDuelMessage(msg); return; }
+        if (typeof msg.id !== 'string' || !/^p_[0-9a-f]{10}$/.test(msg.id)) return;
         if (msg.id === mySid) return;
         if (msg.t === 'bye') {
           peers.delete(msg.id);
         } else {
           peers.set(msg.id, {
+            cs: String(msg.cs || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14),
             m: String(msg.m || 'Visual Reflex').slice(0, 32),
             r: String(msg.r || 'UNRANKED').slice(0, 20),
             seenAt: Date.now()

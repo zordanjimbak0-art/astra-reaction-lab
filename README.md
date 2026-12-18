@@ -1,9 +1,10 @@
-# ASTRA Reaction Lab (15-Game FPS Reflex & Aim Telemetry Suite)
+# ASTRA Reaction Lab (16-Game FPS Reflex & 3D Aim Telemetry Suite)
 
-High-precision browser training & benchmark suite powered by `requestAnimationFrame`, `pointerrawupdate`, Web Audio API, and `crypto.getRandomValues` CSPRNG.
+High-precision browser training & benchmark suite powered by `requestAnimationFrame`, `pointerrawupdate`, Pointer Lock 3D projection, Web Audio API, and `crypto.getRandomValues` CSPRNG.
 
-## 15 Competitive Modes (with `EZ / MEDIUM / HARD` & `Chaos MAX`)
-### Aim & Tracking (7 Modes)
+## 16 Competitive Modes (with `EZ / MEDIUM / HARD` & `Chaos MAX`)
+### Aim & 3D Range (8 Modes)
+- **3D FPS Flick (20 Targets):** Perspective 3D firing range with `Pointer Lock`, Valorant/CS2 sensitivity converter (`cm/360°`), and center-crosshair hitscan checks.
 - **Aim Tracker (Micro):** Continuous 20s cursor tracking on `24px (EZ)`, `15px (MEDIUM)`, or `9px (HARD)` orbs with CSPRNG strafing & burst sprints.
 - **Gridshot Frenzy (30s):** 3 concurrent targets (`54px / 34px / 19px`) with instant CSPRNG respawn.
 - **Tile Frenzy (30s):** `4x4 / 5x5` high-speed tap matrix with 3 concurrent lit tiles and accuracy penalty.
@@ -22,10 +23,13 @@ High-precision browser training & benchmark suite powered by `requestAnimationFr
 - **Chimp Memory Blitz:** Flash-memorize `1..N` (`5 / 7 / 10` starting digits) across 5 stages before numbers vanish.
 - **Sequence Matrix:** Replicate CSPRNG grid patterns across `3x3 / 4x4` cognitive memory pads.
 
-## Rank System, Telemetry & Audio Deck
-- **22 Transparent Division Badges:** `Iron I–III` → `Bronze I–III` → `Silver I–III` → `Gold I–III` → `Platinum I–III` → `Ascendant I–III` → `Immortal I–III` → `Radiant`.
-- **Custom FPS Crosshair Studio:** Unified zero-latency SVG/Canvas crosshair across all aim modes & arena with 5 pro presets, custom hex color, length/thickness/gap/dot/opacity sliders, outline, T-shape mode, lock flash, and shareable import/export codes.
-- **Full Utility Controls:** Fullscreen toggle, Target color switcher, Export JSON telemetry, Stop / Shuffle / Loop / Mute audio transport, and genre filter pills.
+## Pro Tools, Hardware Diagnostics & Live 1v1
+- **Mouse Polling Rate (Hz) & Switch Diagnostic:** Live `pointerrawupdate` Hz histogram & `<60ms` switch bounce/double-click fault tester.
+- **Hitmarker X, Floating Telemetry & Hit Sounds:** Crisp `Crisp`, `Thock`, and `Bell` audio feedback with `ms` / `MISS` popups.
+- **Daily 4-Stage Pro Warmup:** Guided sequential routine (`Gridshot -> Tracker -> Target Switch -> Visual`).
+- **Custom FPS Crosshair Studio:** Unified zero-latency SVG/Canvas crosshair with 5 pro presets, custom hex color, length/thickness/gap/dot/opacity sliders, outline, T-shape mode, lock flash, and shareable import/export codes.
+- **Live Online Callsign & 1v1 Duel Room:** Zero-PII real-time player counter, custom callsign, and room-code synchronized 1v1 score duels over MQTT-over-WSS.
+- **Full Responsive UI & PNG Scorecard:** Mobile/tablet breakpoints + one-click PNG Scorecard & JSON telemetry export.
 - **ASTRA Music Deck:** Built-in Web Audio Phonk/Synth Beats (126–150 BPM), direct HTML5 `<audio>` Pop & Phonk streaming with live Audius/Apple song search, and local `.mp3`/`.wav` drop-in playback.
 - **Live Online Player Counter:** Zero-PII real-time online count & mode/rank presence powered by MQTT-over-WebSockets (`EMQX` + `HiveMQ` automatic failover) with tab synchronization.
 - **100% Client-Side & Privacy-Safe:** Zero tracking, zero analytics, and zero backend dependencies; scores stay strictly in browser `localStorage`.
