@@ -207,6 +207,32 @@
     .chimp-node.hidden-num {
       background: #1c222e; border-color: #4b5563; color: transparent;
     }
+    .tile-grid, .seq-grid {
+      display: grid; gap: 8px; padding: 14px; background: #0c0e12;
+      border: 1px solid var(--border-hi); border-radius: 6px;
+    }
+    .tile-cell {
+      width: 66px; height: 66px; border-radius: 4px; background: #141820; border: 1px solid #262c38;
+      cursor: pointer; transition: background 0.05s ease, border-color 0.05s ease;
+    }
+    .tile-cell.lit { background: var(--accent); border-color: #ffffff; box-shadow: 0 0 14px rgba(255,70,85,0.55); }
+    .tile-cell.bad { background: #450a0a; border-color: #ef4444; }
+    .seq-pad {
+      width: 74px; height: 74px; border-radius: 4px; background: #141820; border: 1.5px solid #2a3140;
+      cursor: pointer; transition: background 0.08s ease, transform 0.06s ease;
+    }
+    .seq-pad.lit { background: var(--cyan); border-color: #ffffff; box-shadow: 0 0 16px rgba(56,189,248,0.65); }
+    .seq-pad.ok { background: var(--green); border-color: #ffffff; }
+    .seq-pad.err { background: #ef4444; border-color: #ffffff; }
+    .periph-cross {
+      position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .periph-cross::before, .periph-cross::after {
+      content: ''; position: absolute; background: rgba(238,240,243,0.75);
+    }
+    .periph-cross::before { left: 9px; top: 0; width: 2px; height: 20px; }
+    .periph-cross::after { left: 0; top: 9px; width: 20px; height: 2px; }
 
     .side-col { display: flex; flex-direction: column; gap: 10px; }
     .card {
@@ -251,7 +277,16 @@
       background: #161920; border: 1px solid var(--border-hi); color: var(--text); border-radius: 4px; padding: 5.5px 10px;
       font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
     }
+    button.btn.sec.active { background: rgba(255,70,85,0.16); border-color: var(--accent); color: #ffffff; }
     button.btn.chaos-on { background: rgba(255,70,85,0.14); border: 1px solid rgba(255,70,85,0.55); color: #ff8a93; }
+    .filter-bar { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .f-chip {
+      background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 3px; padding: 3px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
+      font-family: var(--mono); text-transform: uppercase;
+    }
+    .f-chip:hover { color: var(--text); border-color: var(--border-hi); }
+    .f-chip.active { background: rgba(255,70,85,0.16); color: #fff; border-color: var(--accent); }
     .diff-bar { display: none; gap: 3px; align-items: center; }
     .diff-bar.show { display: inline-flex; }
     .diff-btn {
@@ -376,7 +411,7 @@
         </div>
         <div>
           <h1>ASTRA // RX-LAB</h1>
-          <small>AIM &amp; REFLEX TELEMETRY · 11 MODES</small>
+          <small>AIM &amp; REFLEX TELEMETRY · 15 MODES</small>
         </div>
       </div>
       <div class="hw-bar">
@@ -394,13 +429,16 @@
           </div>
         </div>
         <span class="chip chaos">RNG · CRYPTO</span>
-        <span class="chip" id="topCareerChip">Overall: Unranked (0/11 Mode)</span>
+        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (15 Mode)">Overall: Unranked (0/15 Mode)</button>
+        <button type="button" class="btn sec" id="btnFullscreen" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Masuk / Keluar Fullscreen">Fullscreen</button>
       </div>
     </div>
     <div class="tabs-bar" id="modeTabs">
       <span class="tab-group-lbl">Aim</span>
       <button class="tab" data-mode="tracker">Aim Tracker</button>
       <button class="tab" data-mode="gridshot">Gridshot 30s</button>
+      <button class="tab" data-mode="tilefrenzy">Tile Frenzy</button>
+      <button class="tab" data-mode="targetswitch">Target Switch</button>
       <button class="tab" data-mode="aim">Aim Flick</button>
       <button class="tab" data-mode="spidershot">Spidershot</button>
       <button class="tab" data-mode="peeker">Moving Peeker</button>
@@ -408,10 +446,12 @@
       <button class="tab active" data-mode="visual">Visual Reflex</button>
       <button class="tab" data-mode="gonogo">Go / Bait</button>
       <button class="tab" data-mode="audio">Audio Beep</button>
+      <button class="tab" data-mode="peripheral">Peripheral</button>
       <button class="tab" data-mode="keydash">Key Dash</button>
       <button class="tab" data-mode="stroop">Stroop Trap</button>
       <button class="tab" data-mode="chimp">Chimp Memory</button>
-      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (11)</button>
+      <button class="tab" data-mode="sequence">Sequence</button>
+      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (15)</button>
     </div>
   </div>
 
@@ -427,6 +467,7 @@
             <button class="diff-btn" data-diff="hard">HARD</button>
           </div>
           <button class="btn chaos-on" id="chaosToggle" title="Acak total posisi, jeda non-linear, dan gerak acak">Chaos: MAX</button>
+          <button class="btn sec" id="btnTargetTheme" title="Ganti warna target aim">Target: Auto</button>
           <select class="sel" id="inputPref" title="Input trigger visual/audio mode">
             <option value="both">Input: Mouse LMB + Space / W</option>
             <option value="mouse">Input: Mouse Only</option>
@@ -434,6 +475,7 @@
           </select>
           <button class="btn sec" id="soundToggle">SFX: ON</button>
           <button class="btn sec" id="btnAbort">Reset</button>
+          <button class="btn" id="btnStartRun" title="Mulai / Restart ronde aktif">Start</button>
         </div>
       </div>
 
@@ -449,7 +491,7 @@
       <div class="card">
         <h2>
           <span>Rank <span id="modeLabel" style="color:var(--cyan)">Visual Reflex</span></span>
-          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 11 Mode →</button>
+          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 15 Mode →</button>
         </h2>
 
         <div class="rank-hero-box">
@@ -474,7 +516,13 @@
       </div>
 
       <div class="card">
-        <h2><span>Performance Curve &amp; History</span><button class="btn sec" id="btnClearHist" style="padding:4px 9px;">Clear History</button></h2>
+        <h2>
+          <span>Performance Curve &amp; History</span>
+          <span style="display:inline-flex; gap:5px;">
+            <button class="btn sec" id="btnExportStats" style="padding:4px 8px;">Export JSON</button>
+            <button class="btn sec" id="btnClearHist" style="padding:4px 8px;">Clear History</button>
+          </span>
+        </h2>
         <canvas id="chart" width="460" height="102"></canvas>
         <div class="hist-list" id="histList"></div>
       </div>
@@ -505,13 +553,13 @@
         </table>
       </div>
       <div class="card">
-        <h2><span>Panduan 11 Game Kompetitif</span></h2>
+        <h2><span>Panduan 15 Game Kompetitif</span></h2>
         <div style="display:flex; flex-direction:column; gap:7px;">
-          <div class="ref-item"><span><b>Aim Tracker / Peeker / Spidershot</b></span><b style="color:var(--cyan)">EZ / MED / HARD (9px!)</b></div>
-          <div class="ref-item"><span><b>Gridshot 30s</b> (3 Target Bersamaan)</span><b style="color:var(--green)">Skor = Hit × Level</b></div>
-          <div class="ref-item"><span><b>WASD Key Dash</b> (Rapid Trigger)</span><b style="color:var(--gold)">20 Tombol Cepat</b></div>
-          <div class="ref-item"><span><b>Stroop Color Trap</b> (Anti-Bait Otak)</span><b style="color:#c084fc">Pilih Warna Tinta!</b></div>
-          <div class="ref-item"><span><b>Chimp Memory Blitz</b> (5 Ronde)</span><b style="color:#ff5c77">Hafal Angka Kilat</b></div>
+          <div class="ref-item"><span><b>Aim Tracker / Target Switch / Peeker</b></span><b style="color:var(--cyan)">EZ / MED / HARD (9px)</b></div>
+          <div class="ref-item"><span><b>Gridshot &amp; Tile Frenzy (30s)</b></span><b style="color:var(--green)">Skor = Hit × Level</b></div>
+          <div class="ref-item"><span><b>Peripheral Vision Ping</b> (10x Radar)</span><b style="color:var(--gold)">Fokus Tengah → Tembak Ping</b></div>
+          <div class="ref-item"><span><b>WASD Key Dash &amp; Stroop Trap</b></span><b style="color:#fb923c">Rapid Input &amp; Anti-Bait</b></div>
+          <div class="ref-item"><span><b>Chimp Blitz &amp; Sequence Matrix</b></span><b style="color:#ff5c77">Memori Spasial &amp; Pola</b></div>
         </div>
         <div style="font-size:12px; color:var(--muted); line-height:1.5; background:var(--panel2); padding:11px; border-radius:10px; border-left:3px solid var(--cyan); margin-top:2px;">
           Semua mode diacak penuh menggunakan <b>CSPRNG (crypto.getRandomValues)</b> dan menyimpan skor lokal secara otomatis di browser tanpa mengirim data keluar.
@@ -534,8 +582,11 @@
       <div class="controls">
         <button class="btn sec" id="btnMusicPrev" title="Track Sebelumnya">Prev</button>
         <button class="btn" id="btnMusicPlay">Play</button>
+        <button class="btn sec" id="btnMusicStop" title="Hentikan Audio (Stop)">Stop</button>
         <button class="btn sec" id="btnMusicNext" title="Track Berikutnya">Next</button>
+        <button class="btn sec" id="btnShuffleTrack" title="Putar Acak (Shuffle)">Shuffle Off</button>
         <button class="btn sec" id="btnLoopTrack" title="Ulang Lagu (Loop)">Loop Off</button>
+        <button class="btn sec" id="btnMuteAudio" title="Bisukan Audio (Mute)">Mute Off</button>
         <input type="range" id="musicVol" min="0" max="100" value="55" style="width:70px; accent-color:#ff4655;" title="Volume Musik" />
         <label class="btn sec" style="cursor:pointer;">
           + MP3 Lokal
@@ -559,9 +610,16 @@
 
     <div class="music-drawer" id="musicDrawer">
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:11.5px; font-weight:800; color:var(--muted); text-transform:uppercase;">Playlist Lengkap (Pop · Phonk · Built-in Beat · MP3 Lokal)</span>
-          <span style="font-size:11px; color:var(--cyan);" id="musicSourceBadge">Idle</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div class="filter-bar" id="playlistFilterBar">
+            <button class="f-chip active" data-filter="ALL">All</button>
+            <button class="f-chip" data-filter="POP">Pop</button>
+            <button class="f-chip" data-filter="PHONK">Phonk</button>
+            <button class="f-chip" data-filter="SYNTH">Synth</button>
+            <button class="f-chip" data-filter="MP3">MP3</button>
+            <button class="f-chip" id="btnRandomTrack" style="color:var(--gold); border-color:rgba(245,158,11,0.4);">Random</button>
+          </div>
+          <span style="font-size:11px; color:var(--cyan); font-family:var(--mono);" id="musicSourceBadge">Idle</span>
         </div>
         <div class="playlist-grid" id="playlistGrid"></div>
       </div>
@@ -585,39 +643,43 @@
 
   <script>
     // ========================
-    // RANKS & 11-GAME METADATA
+    // RANKS & 15-GAME METADATA
     // ========================
     const TIERS = [
       { id: 'radiant',   name: 'RADIANT',   color: '#ffe066', glow: '#00f2fe', top: 'Top 0.5%', desc: 'Level pro VCT / kecepatan di luar nalar!',
-        visual: 160, audio: 140, gonogo: 175, aim: 290, spidershot: 270, peeker: 330, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, chimp: 92 },
+        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, spidershot: 270, peeker: 330, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, chimp: 92, sequence: 92 },
       { id: 'immortal',  name: 'IMMORTAL',  color: '#ff385c', glow: '#ff1744', top: 'Top 2%',   desc: 'Sangat tajam — mekanik aim & refleks elit',
-        visual: 185, audio: 165, gonogo: 205, aim: 345, spidershot: 325, peeker: 390, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, chimp: 78 },
+        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, spidershot: 325, peeker: 390, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, chimp: 78, sequence: 78 },
       { id: 'ascendant', name: 'ASCENDANT', color: '#10b981', glow: '#00ff88', top: 'Top 10%',  desc: 'Reaksi cepat di atas rata-rata rank tinggi',
-        visual: 215, audio: 195, gonogo: 235, aim: 410, spidershot: 390, peeker: 460, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, chimp: 64 },
+        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, spidershot: 390, peeker: 460, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, chimp: 64, sequence: 64 },
       { id: 'platinum',  name: 'PLATINUM',  color: '#38bdf8', glow: '#00f2fe', top: 'Top 28%',  desc: 'Konsisten dan di atas rata-rata gamer FPS',
-        visual: 245, audio: 225, gonogo: 275, aim: 490, spidershot: 470, peeker: 540, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, chimp: 50 },
+        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, spidershot: 470, peeker: 540, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, chimp: 50, sequence: 50 },
       { id: 'gold',      name: 'GOLD',      color: '#fbbf24', glow: '#f59e0b', top: 'Top 52%',  desc: 'Standar bagus — naikkan kecepatan & akurasi',
-        visual: 280, audio: 260, gonogo: 315, aim: 580, spidershot: 560, peeker: 630, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, chimp: 36 },
+        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, spidershot: 560, peeker: 630, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, chimp: 36, sequence: 36 },
       { id: 'silver',    name: 'SILVER',    color: '#cbd5e1', glow: '#94a3b8', top: 'Top 74%',  desc: 'Cukup baik — kurangi ragu sebelum eksekusi',
-        visual: 320, audio: 300, gonogo: 365, aim: 680, spidershot: 660, peeker: 740, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, chimp: 24 },
+        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, spidershot: 660, peeker: 740, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, chimp: 24, sequence: 24 },
       { id: 'bronze',    name: 'BRONZE',    color: '#d97706', glow: '#b45309', top: 'Top 90%',  desc: 'Tahap pemanasan atau terlalu berhati-hati',
-        visual: 365, audio: 345, gonogo: 425, aim: 800, spidershot: 780, peeker: 880, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, chimp: 14 },
+        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, spidershot: 780, peeker: 880, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, chimp: 14, sequence: 14 },
       { id: 'iron',      name: 'IRON',      color: '#8c96a6', glow: '#52525b', top: 'Starter',  desc: 'Perlu pemanasan — fokus & ulangi!',
-        visual: 9999, audio: 9999, gonogo: 9999, aim: 9999, spidershot: 9999, peeker: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, chimp: 0 }
+        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, spidershot: 9999, peeker: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, chimp: 0, sequence: 0 }
     ];
 
     const GAME_MODES = [
-      { id: 'visual',     label: 'Visual Reflex',     higher: false, unit: 'ms',  diff: false },
-      { id: 'tracker',    label: 'Aim Tracker',       higher: true,  unit: 'pts', diff: true },
-      { id: 'gridshot',   label: 'Gridshot 30s',      higher: true,  unit: 'pts', diff: true },
-      { id: 'aim',        label: 'Aim Flick 20x',     higher: false, unit: 'ms',  diff: true },
-      { id: 'spidershot', label: 'Spidershot Reset',  higher: false, unit: 'ms',  diff: true },
-      { id: 'peeker',     label: 'Moving Peeker',     higher: false, unit: 'ms',  diff: true },
-      { id: 'gonogo',     label: 'Trigger Discipline',higher: false, unit: 'ms',  diff: false },
-      { id: 'audio',      label: 'Audio Reflex',      higher: false, unit: 'ms',  diff: false },
-      { id: 'keydash',    label: 'WASD Key Dash',     higher: false, unit: 'ms',  diff: true },
-      { id: 'stroop',     label: 'Stroop Color Trap', higher: false, unit: 'ms',  diff: false },
-      { id: 'chimp',      label: 'Chimp Memory',      higher: true,  unit: 'pts', diff: true }
+      { id: 'visual',       label: 'Visual Reflex',      higher: false, unit: 'ms',  diff: false },
+      { id: 'tracker',      label: 'Aim Tracker',        higher: true,  unit: 'pts', diff: true },
+      { id: 'gridshot',     label: 'Gridshot 30s',       higher: true,  unit: 'pts', diff: true },
+      { id: 'tilefrenzy',   label: 'Tile Frenzy 30s',    higher: true,  unit: 'pts', diff: true },
+      { id: 'targetswitch', label: 'Target Switch',      higher: true,  unit: 'pts', diff: true },
+      { id: 'aim',          label: 'Aim Flick 20x',      higher: false, unit: 'ms',  diff: true },
+      { id: 'spidershot',   label: 'Spidershot Reset',   higher: false, unit: 'ms',  diff: true },
+      { id: 'peeker',       label: 'Moving Peeker',      higher: false, unit: 'ms',  diff: true },
+      { id: 'gonogo',       label: 'Trigger Discipline', higher: false, unit: 'ms',  diff: false },
+      { id: 'audio',        label: 'Audio Reflex',       higher: false, unit: 'ms',  diff: false },
+      { id: 'peripheral',   label: 'Peripheral Ping',    higher: false, unit: 'ms',  diff: true },
+      { id: 'keydash',      label: 'WASD Key Dash',      higher: false, unit: 'ms',  diff: true },
+      { id: 'stroop',       label: 'Stroop Color Trap',  higher: false, unit: 'ms',  diff: false },
+      { id: 'chimp',        label: 'Chimp Memory',       higher: true,  unit: 'pts', diff: true },
+      { id: 'sequence',     label: 'Sequence Matrix',    higher: true,  unit: 'pts', diff: true }
     ];
 
     const DIFFS = {
@@ -626,30 +688,42 @@
         trackerSize: 24, trackerSpeed: 220, turnMin: 950, turnMax: 1950,
         aimSize: 42, driftAim: 0.65,
         gridSize: 54, gridMult: 0.75,
+        tileCols: 4, tileCellPx: 68,
+        switchSize: 34, switchHoldMs: 280, switchSpeed: 155,
+        periphSize: 18,
+        seqCols: 3, seqStages: 4, seqStartLen: 3,
         spiderSize: 38, peekerSize: 34, peekerDurMin: 850, peekerDurMax: 1350, peekerSpeed: 120,
         keyPool: ['W','A','S','D','SPACE'],
         chimpDigits: 5, chimpMult: 0.75,
-        tagTracker: '24px', tagGrid: '54px', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagKey: '5 Keys', tagChimp: '5 Angka'
+        tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagKey: '5 Keys', tagChimp: '5 Angka'
       },
       medium: {
         label: 'MEDIUM', mult: 1.0,
         trackerSize: 15, trackerSpeed: 355, turnMin: 420, turnMax: 1150,
         aimSize: 24, driftAim: 1.25,
         gridSize: 34, gridMult: 1.0,
+        tileCols: 4, tileCellPx: 58,
+        switchSize: 24, switchHoldMs: 360, switchSpeed: 240,
+        periphSize: 12,
+        seqCols: 4, seqStages: 5, seqStartLen: 3,
         spiderSize: 22, peekerSize: 22, peekerDurMin: 600, peekerDurMax: 980, peekerSpeed: 210,
         keyPool: ['W','A','S','D','Q','E','R','SPACE'],
         chimpDigits: 7, chimpMult: 1.0,
-        tagTracker: '15px', tagGrid: '34px', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagKey: '8 Keys', tagChimp: '7 Angka'
+        tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagKey: '8 Keys', tagChimp: '7 Angka'
       },
       hard: {
         label: 'HARD', mult: 1.4,
         trackerSize: 9, trackerSpeed: 510, turnMin: 160, turnMax: 580,
         aimSize: 11, driftAim: 2.15,
         gridSize: 19, gridMult: 1.38,
+        tileCols: 5, tileCellPx: 48,
+        switchSize: 15, switchHoldMs: 420, switchSpeed: 340,
+        periphSize: 8,
+        seqCols: 4, seqStages: 6, seqStartLen: 4,
         spiderSize: 12, peekerSize: 12, peekerDurMin: 410, peekerDurMax: 720, peekerSpeed: 330,
         keyPool: ['W','A','S','D','Q','E','R','F','SPACE','1','2','3','4'],
         chimpDigits: 10, chimpMult: 1.32,
-        tagTracker: '9px', tagGrid: '19px', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagKey: '13 Keys', tagChimp: '10 Angka'
+        tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagKey: '13 Keys', tagChimp: '10 Angka'
       }
     };
 
@@ -759,6 +833,21 @@
     const CHIMP_STAGES = 5;
     let chimpStage = 0, chimpErrors = 0, chimpStageScores = [], chimpNextNum = 1, chimpMaxNum = 5, chimpStageStart = 0;
 
+    // Tile Frenzy (30s)
+    const TILE_DURATION_S = 30;
+    let tileHits = 0, tileMisses = 0, tileTimeLeft = 30, tileLastHitAt = 0;
+
+    // Target Switch (25s hover-lock elims)
+    const SWITCH_DURATION_MS = 25000;
+    let switchState = null;
+
+    // Peripheral Ping (10 rounds)
+    const PERIPH_TOTAL = 10;
+    let periphDone = 0, periphMisses = 0, periphTimes = [], periphSpawnAt = 0;
+
+    // Sequence Matrix
+    let seqStage = 0, seqErrors = 0, seqScores = [], seqOrder = [], seqInputIdx = 0, seqLocked = true, seqStageStart = 0;
+
     const STORAGE_KEY = 'astra_reaction_lab_v2';
     let history = [];
     try { history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { history = []; }
@@ -845,13 +934,13 @@
       const overall = getOverallCareerRank();
       const topChip = document.getElementById('topCareerChip');
       if (overall) {
-        topChip.textContent = `Overall: ${overall.fullLabel} (${overall.count}/11 Mode)`;
+        topChip.textContent = `Overall: ${overall.fullLabel} (${overall.count}/${GAME_MODES.length} Mode)`;
         topChip.style.color = overall.tier.color;
         topChip.style.borderColor = overall.tier.color;
       } else {
-        topChip.textContent = 'Overall: Unranked (0/11 Mode)';
+        topChip.textContent = `Overall: Unranked (0/${GAME_MODES.length} Mode)`;
         topChip.style.color = 'var(--green)';
-        topChip.style.borderColor = 'rgba(0,255,136,0.35)';
+        topChip.style.borderColor = 'rgba(16,185,129,0.35)';
       }
       if (mode === 'ranks') renderRanksPage();
     }
@@ -864,7 +953,7 @@
           <div>
             <div style="font-size:10.5px; color:var(--muted); text-transform:uppercase; font-weight:700;">Overall Career Rank</div>
             <div style="font-size:18px; font-weight:900; color:${overall ? overall.tier.color : 'var(--gold)'};">${overall ? overall.fullLabel : 'UNRANKED'}</div>
-            <div style="font-size:11px; color:var(--muted);">${overall ? `${overall.count}/11 Mode terkalibrasi` : 'Mainkan mode apapun!'}</div>
+            <div style="font-size:11px; color:var(--muted);">${overall ? `${overall.count}/${GAME_MODES.length} Mode terkalibrasi` : 'Mainkan mode apapun!'}</div>
           </div>
         </div>
       `;
@@ -955,6 +1044,13 @@
         return addPill(state === 'tracking' ? `${cfg.label} (${cfg.trackerSize}px) · ${rem}s · Lock: ${acc}%` : `${cfg.label} · Target ${cfg.trackerSize}px · 20s`);
       }
       if (mode === 'gridshot') return addPill(`${cfg.label} (${cfg.gridSize}px) · ${gridTimeLeft}s · Hits: ${gridHits} · Miss: ${gridMisses}`);
+      if (mode === 'tilefrenzy') return addPill(`${cfg.label} (${cfg.tileCols}x${cfg.tileCols}) · ${tileTimeLeft}s · Hits: ${tileHits} · Miss: ${tileMisses}`);
+      if (mode === 'targetswitch') {
+        const rem = switchState ? Math.max(0, (SWITCH_DURATION_MS - switchState.elapsedMs) / 1000).toFixed(1) : '25.0';
+        return addPill(`${cfg.label} (${cfg.switchSize}px) · ${rem}s · Elims: ${switchState ? switchState.kills : 0}`);
+      }
+      if (mode === 'peripheral') return addPill(`${cfg.label} (${cfg.periphSize}px) · Ping: ${periphDone}/${PERIPH_TOTAL} · Miss: ${periphMisses}`);
+      if (mode === 'sequence') return addPill(`${cfg.label} (${cfg.seqCols}x${cfg.seqCols}) · Stage: ${seqStage}/${cfg.seqStages} · Errors: ${seqErrors}`);
       if (mode === 'spidershot') return addPill(`${cfg.label} (${cfg.spiderSize}px) · ${spiderHits}/${SPIDER_TOTAL} · Miss: ${spiderMisses}`);
       if (mode === 'peeker') return addPill(`${cfg.label} (${cfg.peekerSize}px) · Kill: ${peekKills}/${PEEKER_TOTAL} · Escaped: ${peekEscapes}`);
       if (mode === 'aim') return addPill(`${cfg.label} (${cfg.aimSize}px) · Target: ${aimHits}/${AIM_TOTAL} · Miss: ${aimMisses}`);
@@ -1026,7 +1122,7 @@
       if (trackRafId) { cancelAnimationFrame(trackRafId); trackRafId = null; }
     }
     function clearDynamicArenaNodes() {
-      arena.querySelectorAll('.target, .go-box, .result-badge-inline, .cover-pillar, .game-overlay, .chimp-node').forEach(n => n.remove());
+      arena.querySelectorAll('.target, .go-box, .result-badge-inline, .cover-pillar, .game-overlay, .chimp-node, .periph-cross').forEach(n => n.remove());
     }
     function resetArenaStyles() {
       arena.style.background = ''; arena.style.borderColor = '';
@@ -1038,7 +1134,7 @@
       const meta = GAME_MODES.find(g => g.id === mode);
       const showDiff = Boolean(meta && meta.diff);
       document.getElementById('diffBar').classList.toggle('show', showDiff);
-      const tagKey = { tracker:'tagTracker', gridshot:'tagGrid', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', keydash:'tagKey', chimp:'tagChimp' }[mode];
+      const tagKey = { tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', keydash:'tagKey', chimp:'tagChimp' }[mode];
       document.querySelectorAll('.diff-btn').forEach(b => {
         const d = b.dataset.diff;
         const dc = DIFFS[d];
@@ -1047,11 +1143,14 @@
       });
 
       const kpiText = {
-        tracker:  ['On-Target (%)', 'Weighted Score (pts)', 'Best Score (pts)', 'Avg Cursor Error (px)'],
-        gridshot: ['Speed (ms/hit)', 'Score (pts)', 'Best Score (pts)', 'Accuracy (%)'],
-        chimp:    ['Stage Score (pts)', 'Session Avg (pts)', 'Best Score (pts)', 'Mistakes'],
-        default:  ['Last (ms)', 'Session Avg (ms)', 'Personal Best (ms)', 'Spread (±ms)']
-      }[mode === 'tracker' || mode === 'gridshot' || mode === 'chimp' ? mode : 'default'];
+        tracker:      ['On-Target (%)', 'Weighted Score (pts)', 'Best Score (pts)', 'Avg Cursor Error (px)'],
+        gridshot:     ['Speed (ms/hit)', 'Score (pts)', 'Best Score (pts)', 'Accuracy (%)'],
+        tilefrenzy:   ['Speed (ms/tile)', 'Score (pts)', 'Best Score (pts)', 'Accuracy (%)'],
+        targetswitch: ['Time Left (s)', 'Score (pts)', 'Best Score (pts)', 'Total Elims'],
+        chimp:        ['Stage Score (pts)', 'Session Avg (pts)', 'Best Score (pts)', 'Mistakes'],
+        sequence:     ['Stage Score (pts)', 'Session Avg (pts)', 'Best Score (pts)', 'Mistakes'],
+        default:      ['Last (ms)', 'Session Avg (ms)', 'Personal Best (ms)', 'Spread (±ms)']
+      }[['tracker','gridshot','tilefrenzy','targetswitch','chimp','sequence'].includes(mode) ? mode : 'default'];
       ['lblLast', 'lblAvg', 'lblBest', 'lblSpread'].forEach((id, i) => {
         document.getElementById(id).textContent = kpiText[i];
       });
@@ -1070,6 +1169,7 @@
     function setIdleScreen() {
       clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
       trackState = null;
+      switchState = null;
       if (mode === 'ranks') {
         document.getElementById('playView').style.display = 'none';
         document.getElementById('ranksView').classList.add('active');
@@ -1085,6 +1185,9 @@
       rounds = []; aimTimes = []; aimHits = 0; aimMisses = 0; falseStarts = 0; lastTargetPos = null;
       goNoGoTrials = 0; goNoGoBaitsAvoided = 0; goNoGoBaitsClicked = 0;
       gridHits = 0; gridMisses = 0; gridTimeLeft = GRID_DURATION_S; gridTimes = [];
+      tileHits = 0; tileMisses = 0; tileTimeLeft = TILE_DURATION_S;
+      periphDone = 0; periphMisses = 0; periphTimes = [];
+      seqStage = 0; seqErrors = 0; seqScores = []; seqOrder = []; seqInputIdx = 0; seqLocked = true;
       spiderHits = 0; spiderMisses = 0; spiderNeedCenter = true; spiderTimes = [];
       peekKills = 0; peekEscapes = 0; peekMisses = 0; peekTimes = [];
       kdDone = 0; kdErrors = 0; kdTimes = [];
@@ -1092,17 +1195,21 @@
       chimpStage = 0; chimpErrors = 0; chimpStageScores = [];
 
       const introMap = {
-        visual:     ['VISUAL REFLEX (5x)', 'READY', 'Tunggu layar merah berubah <b>HIJAU</b> (jeda acak 0.65s–8.4s + pengecoh warna!), lalu klik/Space secepatnya.', 'KLIK / SPACE UNTUK MULAI'],
-        tracker:    [`AIM TRACKER · ${cfg.label} (${cfg.trackerSize}px)`, `TRACK ${cfg.trackerSize}px`, `Ikuti bola mikro <b>${cfg.trackerSize}px</b> dengan kursor mouse selama <b>20 detik</b>. Ubah <b>EZ / MEDIUM / HARD</b> di atas!`, 'KLIK AREA UNTUK MULAI TRACKING'],
-        gridshot:   [`GRIDSHOT FRENZY · ${cfg.label}`, `GRIDSHOT ${cfg.gridSize}px`, `3 target muncul bersamaan selama <b>30 detik</b>! Klik secepat &amp; seakurat mungkin (target ukuran <b>${cfg.gridSize}px</b>).`, 'KLIK AREA UNTUK MULAI 30s FRENZY'],
-        aim:        [`AIM FLICK · ${cfg.label} (${cfg.aimSize}px)`, `FLICK ${cfg.aimSize}px`, `Tembak 20 target berukuran <b>${cfg.aimSize}px</b> yang melompat &gt;180px dan terus bergerak drift!`, 'KLIK AREA UNTUK MULAI AIM FLICK'],
-        spidershot: [`SPIDERSHOT RESET · ${cfg.label}`, `SPIDERSHOT ${cfg.spiderSize}px`, `Klik bergantian <b>Anchor Emas Tengah</b> ⇄ <b>Target Mikro (${cfg.spiderSize}px)</b> di pinggir arena (20 kali)!`, 'KLIK AREA UNTUK MULAI SPIDERSHOT'],
-        peeker:     [`MOVING PEEKER · ${cfg.label}`, `PEEKER ${cfg.peekerSize}px`, `Target mikro <b>${cfg.peekerSize}px</b> akan mengintip dari balik tembok cover lalu bersembunyi cepat! Tembak 15 musuh sebelum kabur!`, 'KLIK AREA UNTUK MULAI PEEKER'],
-        gonogo:     ['TRIGGER DISCIPLINE (GO / BAIT)', 'HOLD FIRE', 'Klik HANYA saat <b>HIJAU GO!</b> Jika muncul layar <b>BAIT</b> (Oranye/Magenta/Kuning), tahan jari!', 'KLIK / SPACE UNTUK MULAI'],
-        audio:      ['AUDIO REFLEX (BEEP)', 'AUDIO CUE', 'Fokus ke bunyi <b>BEEP</b> berfrekuensi acak (520–1520Hz). Tekan seketika saat terdengar!', 'KLIK / SPACE UNTUK MULAI'],
-        keydash:    [`WASD KEY DASH · ${cfg.label}`, 'KEY DASH', `Tekan tombol keyboard yang muncul (<b>${cfg.keyPool.join(', ')}</b>) secepat kilat sebanyak 20 kali!`, 'KLIK / SPACE UNTUK MULAI'],
-        stroop:     ['STROOP COLOR TRAP (12x)', 'STROOP TRAP', 'Klik tombol sesuai <b>WARNA TINTA</b> tulisan (atau tombol <b>1 / 2 / 3 / 4</b>) — abaikan arti katanya!', 'KLIK / SPACE UNTUK MULAI'],
-        chimp:      [`CHIMP MEMORY BLITZ · ${cfg.label}`, `CHIMP ${cfg.chimpDigits}x`, `Ingat posisi angka <b>1..${cfg.chimpDigits}</b>! Begitu kamu klik <b>1</b>, semua angka tertutup menjadi kotak kosong!`, 'KLIK AREA UNTUK MULAI']
+        visual:       ['VISUAL REFLEX (5x)', 'READY', 'Tunggu layar merah berubah <b>HIJAU</b> (jeda acak 0.65s–8.4s + pengecoh warna!), lalu klik/Space secepatnya.', 'KLIK / SPACE UNTUK MULAI'],
+        tracker:      [`AIM TRACKER · ${cfg.label} (${cfg.trackerSize}px)`, `TRACK ${cfg.trackerSize}px`, `Ikuti bola mikro <b>${cfg.trackerSize}px</b> dengan kursor mouse selama <b>20 detik</b>. Ubah <b>EZ / MEDIUM / HARD</b> di atas!`, 'KLIK AREA UNTUK MULAI TRACKING'],
+        gridshot:     [`GRIDSHOT FRENZY · ${cfg.label}`, `GRIDSHOT ${cfg.gridSize}px`, `3 target muncul bersamaan selama <b>30 detik</b>! Klik secepat &amp; seakurat mungkin (target ukuran <b>${cfg.gridSize}px</b>).`, 'KLIK AREA UNTUK MULAI 30s FRENZY'],
+        tilefrenzy:   [`TILE FRENZY · ${cfg.label}`, `TILE ${cfg.tileCols}x${cfg.tileCols}`, `Matriks <b>${cfg.tileCols}×${cfg.tileCols}</b> (3 tile aktif bersamaan) selama <b>30 detik</b>! Klik cepat tanpa salah pencet kotak kosong.`, 'KLIK AREA UNTUK MULAI TILE FRENZY'],
+        targetswitch: [`TARGET SWITCH · ${cfg.label}`, `SWITCH ${cfg.switchSize}px`, `Arahkan crosshair ke salah satu dari <b>3 bot bergerak</b> (${cfg.switchHoldMs}ms lock kill) lalu langsung switch ke bot berikutnya selama <b>25 detik</b>!`, 'KLIK AREA UNTUK MULAI TARGET SWITCH'],
+        aim:          [`AIM FLICK · ${cfg.label} (${cfg.aimSize}px)`, `FLICK ${cfg.aimSize}px`, `Tembak 20 target berukuran <b>${cfg.aimSize}px</b> yang melompat &gt;180px dan terus bergerak drift!`, 'KLIK AREA UNTUK MULAI AIM FLICK'],
+        spidershot:   [`SPIDERSHOT RESET · ${cfg.label}`, `SPIDERSHOT ${cfg.spiderSize}px`, `Klik bergantian <b>Anchor Emas Tengah</b> ⇄ <b>Target Mikro (${cfg.spiderSize}px)</b> di pinggir arena (20 kali)!`, 'KLIK AREA UNTUK MULAI SPIDERSHOT'],
+        peeker:       [`MOVING PEEKER · ${cfg.label}`, `PEEKER ${cfg.peekerSize}px`, `Target mikro <b>${cfg.peekerSize}px</b> akan mengintip dari balik tembok cover lalu bersembunyi cepat! Tembak 15 musuh sebelum kabur!`, 'KLIK AREA UNTUK MULAI PEEKER'],
+        gonogo:       ['TRIGGER DISCIPLINE (GO / BAIT)', 'HOLD FIRE', 'Klik HANYA saat <b>HIJAU GO!</b> Jika muncul layar <b>BAIT</b> (Oranye/Magenta/Kuning), tahan jari!', 'KLIK / SPACE UNTUK MULAI'],
+        audio:        ['AUDIO REFLEX (BEEP)', 'AUDIO CUE', 'Fokus ke bunyi <b>BEEP</b> berfrekuensi acak (520–1520Hz). Tekan seketika saat terdengar!', 'KLIK / SPACE UNTUK MULAI'],
+        peripheral:   [`PERIPHERAL PING · ${cfg.label}`, `PERIPHERAL ${cfg.periphSize}px`, `Tahan pandangan ke tanda <b>+ tengah</b>, lalu segera klik titik ping <b>(${cfg.periphSize}px)</b> yang muncul di tepi radar (10 ronde)!`, 'KLIK AREA UNTUK MULAI'],
+        keydash:      [`WASD KEY DASH · ${cfg.label}`, 'KEY DASH', `Tekan tombol keyboard yang muncul (<b>${cfg.keyPool.join(', ')}</b>) secepat kilat sebanyak 20 kali!`, 'KLIK / SPACE UNTUK MULAI'],
+        stroop:       ['STROOP COLOR TRAP (12x)', 'STROOP TRAP', 'Klik tombol sesuai <b>WARNA TINTA</b> tulisan (atau tombol <b>1 / 2 / 3 / 4</b>) — abaikan arti katanya!', 'KLIK / SPACE UNTUK MULAI'],
+        chimp:        [`CHIMP MEMORY BLITZ · ${cfg.label}`, `CHIMP ${cfg.chimpDigits}x`, `Ingat posisi angka <b>1..${cfg.chimpDigits}</b>! Begitu kamu klik <b>1</b>, semua angka tertutup menjadi kotak kosong!`, 'KLIK AREA UNTUK MULAI'],
+        sequence:     [`SEQUENCE MATRIX · ${cfg.label}`, `SEQUENCE ${cfg.seqCols}x${cfg.seqCols}`, `Perhatikan urutan kotak yang menyala di grid <b>${cfg.seqCols}×${cfg.seqCols}</b>, lalu ulangi secara persis (${cfg.seqStages} stage)!`, 'KLIK AREA UNTUK MULAI']
       };
       const [mLbl, big, sub, cta] = introMap[mode];
       document.getElementById('modeLabel').textContent = mLbl;
@@ -1304,9 +1411,10 @@
         tctx.strokeStyle = locked ? 'rgba(0, 255, 136, 0.75)' : 'rgba(255, 23, 68, 0.45)'; tctx.lineWidth = 1.5; tctx.stroke();
 
         const grad = tctx.createRadialGradient(trackState.x, trackState.y, 0.5, trackState.x, trackState.y, trackState.radius);
+        const tt = getTargetThemeObj();
         grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.55, locked ? '#00ff88' : '#ff4655');
-        grad.addColorStop(1, locked ? '#00f2fe' : '#991b1b');
+        grad.addColorStop(0.55, locked ? '#10b981' : (tt ? tt.mid : '#ff4655'));
+        grad.addColorStop(1, locked ? '#059669' : (tt ? tt.edge : '#991b1b'));
         tctx.beginPath(); tctx.arc(trackState.x, trackState.y, trackState.radius, 0, Math.PI * 2); tctx.fillStyle = grad; tctx.fill();
 
         tctx.strokeStyle = locked ? '#00ff88' : '#ffffff'; tctx.lineWidth = 1.5;
@@ -1362,7 +1470,7 @@
         t.className = 'target';
         t.style.width = `${cfg.gridSize}px`; t.style.height = `${cfg.gridSize}px`;
         t.style.left = `${x}px`; t.style.top = `${y}px`;
-        t.style.background = randPick([
+        t.style.background = getTargetGradient([
           'radial-gradient(circle, #ffffff 0%, #00f2fe 45%, #2563eb 100%)',
           'radial-gradient(circle, #ffffff 0%, #00ff88 45%, #059669 100%)'
         ]);
@@ -1432,7 +1540,7 @@
       t.className = 'target' + (spiderNeedCenter ? ' center-anchor' : '');
       t.style.width = `${size}px`; t.style.height = `${size}px`;
       t.style.left = `${x}px`; t.style.top = `${y}px`;
-      t.style.background = 'radial-gradient(circle, #ffffff 0%, #f472b6 45%, #9333ea 100%)';
+      t.style.background = getTargetGradient(['radial-gradient(circle, #ffffff 0%, #f472b6 45%, #9333ea 100%)']);
       t.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         if (state !== 'spidershot') return;
@@ -1510,7 +1618,7 @@
           t.className = 'target';
           t.style.width = `${cfg.peekerSize}px`; t.style.height = `${cfg.peekerSize}px`;
           t.style.left = `${hiddenX}px`; t.style.top = `${peakY}px`;
-          t.style.background = 'radial-gradient(circle, #ffffff 0%, #ff4655 45%, #991b1b 100%)';
+          t.style.background = getTargetGradient(['radial-gradient(circle, #ffffff 0%, #ff4655 45%, #991b1b 100%)']);
           t.style.boxShadow = '0 0 18px rgba(255,70,85,0.9)';
 
           let alive = true;
@@ -1592,7 +1700,7 @@
       t.className = 'target';
       t.style.width = `${size}px`; t.style.height = `${size}px`;
       t.style.left = `${x}px`; t.style.top = `${y}px`;
-      t.style.background = randPick([
+      t.style.background = getTargetGradient([
         'radial-gradient(circle, #ffffff 0%, #00f2fe 40%, #2563eb 100%)',
         'radial-gradient(circle, #ffffff 0%, #00ff88 40%, #059669 100%)',
         'radial-gradient(circle, #ffffff 0%, #ffb800 40%, #ea580c 100%)'
@@ -1869,6 +1977,380 @@
     }
 
     // ========================
+    // MODE 10: TILE FRENZY (30s MATRIX TAP)
+    // ========================
+    function startTileFrenzy() {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const cfg = DIFFS[diffLevel];
+      const cols = cfg.tileCols, totalCells = cols * cols;
+      tileHits = 0; tileMisses = 0; tileTimeLeft = TILE_DURATION_S; tileLastHitAt = performance.now();
+      state = 'tilefrenzy'; arena.className = 'state-aim';
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'game-overlay';
+      const grid = document.createElement('div');
+      grid.className = 'tile-grid';
+      grid.style.gridTemplateColumns = `repeat(${cols}, ${cfg.tileCellPx}px)`;
+      wrap.appendChild(grid);
+      arena.appendChild(wrap);
+
+      const litIndices = new Set();
+      const cells = [];
+      const lightRandomCell = () => {
+        const pool = [];
+        for (let i = 0; i < totalCells; i++) if (!litIndices.has(i)) pool.push(i);
+        if (!pool.length) return;
+        const pick = randPick(pool);
+        litIndices.add(pick);
+        cells[pick].classList.add('lit');
+      };
+
+      for (let i = 0; i < totalCells; i++) {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'tile-cell';
+        c.style.width = `${cfg.tileCellPx}px`;
+        c.style.height = `${cfg.tileCellPx}px`;
+        c.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (state !== 'tilefrenzy') return;
+          if (litIndices.has(i)) {
+            const now = performance.now();
+            const dt = now - tileLastHitAt; tileLastHitAt = now;
+            tileHits++;
+            litIndices.delete(i);
+            c.classList.remove('lit');
+            lightRandomCell();
+            playBeep(Math.round(randRange(760, 1080)), 28, 'triangle', 0.1);
+            const acc = tileHits / Math.max(1, tileHits + tileMisses);
+            const score = Math.round(tileHits * cfg.gridMult * acc);
+            document.getElementById('kLast').textContent = Math.round(dt);
+            document.getElementById('kAvg').textContent = score;
+            document.getElementById('kSpread').textContent = `${Math.round(acc * 100)}%`;
+            updateRankSidebar(score, 'tilefrenzy');
+          } else {
+            tileMisses++;
+            c.classList.add('bad');
+            setTimeout(() => c.classList.remove('bad'), 140);
+            playBeep(180, 40, 'sawtooth', 0.08);
+          }
+          renderPills();
+        });
+        cells.push(c);
+        grid.appendChild(c);
+      }
+      for (let k = 0; k < 3; k++) lightRandomCell();
+      renderPills();
+
+      intervalId = setInterval(() => {
+        if (state !== 'tilefrenzy') return;
+        tileTimeLeft--;
+        renderPills();
+        if (tileTimeLeft <= 0) {
+          clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+          state = 'done'; arena.className = '';
+          const acc = tileHits / Math.max(1, tileHits + tileMisses);
+          const score = Math.round(tileHits * cfg.gridMult * acc);
+          const evalRes = evaluateRank('tilefrenzy', score);
+          heroBig.textContent = `${score} PTS (${tileHits} HITS)`;
+          heroSub.innerHTML = `Tile Frenzy (${cfg.label} ${cols}x${cols}) · Akurasi: <b>${Math.round(acc * 100)}%</b> · Salah: <b>${tileMisses}</b>`;
+          showInlineRankBadge(evalRes, score);
+          heroCta.textContent = 'KLIK AREA UNTUK MAIN TILE FRENZY LAGI';
+          saveRun('tilefrenzy', score, score, score, `${cfg.label} ${tileHits}h · ${Math.round(acc * 100)}%`);
+          updateRankSidebar(score, 'tilefrenzy'); renderPills(); renderHistory();
+        }
+      }, 1000);
+    }
+
+    // ========================
+    // MODE 11: TARGET SWITCH (25s MULTI-BOT LOCK)
+    // ========================
+    function startTargetSwitch(startX, startY) {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const cfg = DIFFS[diffLevel];
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim'; state = 'targetswitch';
+      const W = trackCanvas.width, H = trackCanvas.height;
+      const rad = cfg.switchSize / 2;
+
+      const makeBot = () => {
+        const margin = Math.max(34, rad + 22);
+        const ang = randRange(0, Math.PI * 2);
+        const spd = cfg.switchSpeed * randRange(0.85, 1.18);
+        return {
+          x: randRange(margin, W - margin), y: randRange(margin, H - margin),
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, hpMs: 0
+        };
+      };
+
+      switchState = {
+        mx: typeof startX === 'number' ? startX : W / 2,
+        my: typeof startY === 'number' ? startY : H / 2,
+        bots: [makeBot(), makeBot(), makeBot()],
+        kills: 0, elapsedMs: 0, lastTime: performance.now(), lastUiAt: 0
+      };
+
+      function finishSwitch() {
+        clearTimers(); trackCanvas.classList.remove('active');
+        state = 'done'; arena.className = ''; resetArenaStyles();
+        const score = Math.round(switchState.kills * cfg.mult);
+        const evalRes = evaluateRank('targetswitch', score);
+        heroBig.textContent = `${score} PTS (${switchState.kills} ELIMS)`;
+        heroSub.innerHTML = `Target Switch (${cfg.label} ${cfg.switchSize}px · Hold ${cfg.switchHoldMs}ms) · Total Kill: <b>${switchState.kills} bot</b>`;
+        showInlineRankBadge(evalRes, score);
+        heroCta.textContent = 'KLIK AREA UNTUK MAIN TARGET SWITCH LAGI';
+        saveRun('targetswitch', score, score, score, `${cfg.label} ${switchState.kills}k`);
+        updateRankSidebar(score, 'targetswitch'); renderPills(); renderHistory();
+      }
+
+      function step(now) {
+        if (state !== 'targetswitch' || !switchState) return;
+        const dt = Math.min(50, Math.max(1, now - switchState.lastTime));
+        switchState.lastTime = now;
+        switchState.elapsedMs += dt;
+        const dtSec = dt / 1000, margin = Math.max(30, rad + 18);
+
+        tctx.clearRect(0, 0, W, H);
+        tctx.strokeStyle = 'rgba(33, 42, 61, 0.35)'; tctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 48) { tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx, H); tctx.stroke(); }
+        for (let gy = 0; gy < H; gy += 48) { tctx.beginPath(); tctx.moveTo(0, gy); tctx.lineTo(W, gy); tctx.stroke(); }
+
+        const tt = getTargetThemeObj();
+        let anyLock = false;
+        for (let i = 0; i < switchState.bots.length; i++) {
+          const b = switchState.bots[i];
+          b.x += b.vx * dtSec; b.y += b.vy * dtSec;
+          if (b.x < margin) { b.x = margin; b.vx = Math.abs(b.vx); }
+          if (b.x > W - margin) { b.x = W - margin; b.vx = -Math.abs(b.vx); }
+          if (b.y < margin) { b.y = margin; b.vy = Math.abs(b.vy); }
+          if (b.y > H - margin) { b.y = H - margin; b.vy = -Math.abs(b.vy); }
+
+          const locked = Math.hypot(switchState.mx - b.x, switchState.my - b.y) <= rad + 4;
+          if (locked) {
+            anyLock = true;
+            b.hpMs += dt;
+            if (b.hpMs >= cfg.switchHoldMs) {
+              switchState.kills++;
+              playBeep(Math.round(randRange(820, 1180)), 40, 'triangle', 0.13);
+              switchState.bots[i] = makeBot();
+              continue;
+            }
+          } else {
+            b.hpMs = Math.max(0, b.hpMs - dt * 0.45);
+          }
+
+          const pct = Math.min(1, b.hpMs / cfg.switchHoldMs);
+          if (pct > 0) {
+            tctx.beginPath();
+            tctx.arc(b.x, b.y, rad + 6, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
+            tctx.strokeStyle = '#10b981'; tctx.lineWidth = 3; tctx.stroke();
+          }
+          const g = tctx.createRadialGradient(b.x, b.y, 0.5, b.x, b.y, rad);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.55, locked ? '#10b981' : (tt ? tt.mid : '#ff4655'));
+          g.addColorStop(1, locked ? '#047857' : (tt ? tt.edge : '#991b1b'));
+          tctx.beginPath(); tctx.arc(b.x, b.y, rad, 0, Math.PI * 2); tctx.fillStyle = g; tctx.fill();
+        }
+
+        tctx.strokeStyle = anyLock ? '#10b981' : '#ffffff'; tctx.lineWidth = 1.5;
+        tctx.beginPath();
+        tctx.moveTo(switchState.mx - 9, switchState.my); tctx.lineTo(switchState.mx - 2, switchState.my);
+        tctx.moveTo(switchState.mx + 2, switchState.my); tctx.lineTo(switchState.mx + 9, switchState.my);
+        tctx.moveTo(switchState.mx, switchState.my - 9); tctx.lineTo(switchState.mx, switchState.my - 2);
+        tctx.moveTo(switchState.mx, switchState.my + 2); tctx.lineTo(switchState.mx, switchState.my + 9);
+        tctx.stroke();
+
+        const rem = Math.max(0, (SWITCH_DURATION_MS - switchState.elapsedMs) / 1000).toFixed(1);
+        tctx.fillStyle = '#eef0f3'; tctx.font = '700 13px "JetBrains Mono", monospace';
+        tctx.fillText(`TIME: ${rem}s   |   ELIMS: ${switchState.kills}   |   ${cfg.label} (${cfg.switchSize}px)`, 16, 24);
+
+        if (now - switchState.lastUiAt > 120) {
+          switchState.lastUiAt = now;
+          const liveScore = Math.round(switchState.kills * cfg.mult);
+          document.getElementById('kLast').textContent = `${rem}s`;
+          document.getElementById('kAvg').textContent = `${liveScore}`;
+          document.getElementById('kSpread').textContent = `${switchState.kills}`;
+          updateRankSidebar(liveScore, 'targetswitch'); renderPills();
+        }
+        if (switchState.elapsedMs >= SWITCH_DURATION_MS) finishSwitch();
+        else trackRafId = requestAnimationFrame(step);
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    // ========================
+    // MODE 12: PERIPHERAL PING RADAR (10 ROUNDS)
+    // ========================
+    function scheduleNextPeripheralPing() {
+      clearTimers(); clearDynamicArenaNodes();
+      state = 'peripheral_wait'; arena.className = 'state-aim';
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      const cross = document.createElement('div');
+      cross.className = 'periph-cross';
+      arena.appendChild(cross);
+      renderPills();
+
+      timerId = setTimeout(() => {
+        if (state !== 'peripheral_wait') return;
+        state = 'peripheral_ping';
+        const rect = arena.getBoundingClientRect();
+        const cfg = DIFFS[diffLevel];
+        const pad = Math.max(28, cfg.periphSize + 14);
+        const cx = rect.width / 2, cy = rect.height / 2;
+        const minR = Math.min(rect.width, rect.height) * 0.34;
+        let x = pad, y = pad;
+        for (let k = 0; k < 20; k++) {
+          x = randRange(pad, Math.max(pad + 40, rect.width - pad));
+          y = randRange(pad, Math.max(pad + 40, rect.height - pad));
+          if (Math.hypot(x - cx, y - cy) >= minR) break;
+        }
+        const t = document.createElement('div');
+        t.className = 'target';
+        t.style.width = `${cfg.periphSize}px`; t.style.height = `${cfg.periphSize}px`;
+        t.style.left = `${x}px`; t.style.top = `${y}px`;
+        t.style.background = getTargetGradient(['radial-gradient(circle, #ffffff 0%, #38bdf8 50%, #0284c7 100%)']);
+        t.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (state !== 'peripheral_ping') return;
+          const dt = performance.now() - periphSpawnAt;
+          periphDone++; periphTimes.push(dt);
+          playBeep(Math.round(randRange(760, 1080)), 36, 'triangle', 0.11);
+          updateKPIs(dt, periphTimes, periphMisses * 30);
+          renderPills();
+          if (periphDone >= PERIPH_TOTAL) {
+            clearDynamicArenaNodes(); state = 'done'; arena.className = ''; resetArenaStyles();
+            const avg = periphTimes.reduce((a, b) => a + b, 0) / periphTimes.length;
+            const best = Math.min(...periphTimes);
+            const effAvg = avg + periphMisses * 30;
+            const evalRes = evaluateRank('peripheral', effAvg);
+            heroBig.textContent = `${Math.round(avg)} ms / ping`;
+            heroSub.innerHTML = `10 Radar Ping (${cfg.label} ${cfg.periphSize}px) · Best: <b>${Math.round(best)} ms</b> · Miss: <b>${periphMisses}</b>`;
+            showInlineRankBadge(evalRes, effAvg);
+            heroCta.textContent = 'KLIK AREA UNTUK MAIN PERIPHERAL LAGI';
+            saveRun('peripheral', avg, effAvg, best, `${cfg.label} · Miss:${periphMisses}`);
+            updateRankSidebar(effAvg, 'peripheral'); renderHistory();
+          } else {
+            scheduleNextPeripheralPing();
+          }
+        });
+        arena.appendChild(t);
+        requestAnimationFrame(() => { periphSpawnAt = performance.now(); });
+      }, computeChaosDelay() * 0.6);
+    }
+
+    // ========================
+    // MODE 13: SEQUENCE MATRIX
+    // ========================
+    function startSequenceSession() {
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      seqStage = 0; seqErrors = 0; seqScores = [];
+      spawnSequenceStage();
+    }
+
+    function spawnSequenceStage() {
+      clearTimers(); clearDynamicArenaNodes();
+      const cfg = DIFFS[diffLevel];
+      const cols = cfg.seqCols, total = cols * cols;
+      const len = cfg.seqStartLen + seqStage;
+      state = 'sequence'; arena.className = 'state-aim';
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'game-overlay';
+      const statusTxt = document.createElement('div');
+      statusTxt.style.cssText = 'font-size:12px; font-weight:700; font-family:var(--mono); color:var(--cyan); text-transform:uppercase;';
+      statusTxt.textContent = `Stage ${seqStage + 1}/${cfg.seqStages} · Hafalkan ${len} kotak...`;
+      const grid = document.createElement('div');
+      grid.className = 'seq-grid';
+      grid.style.gridTemplateColumns = `repeat(${cols}, 70px)`;
+      wrap.appendChild(statusTxt); wrap.appendChild(grid);
+      arena.appendChild(wrap);
+
+      seqOrder = [];
+      for (let i = 0; i < len; i++) seqOrder.push(Math.floor(csprng() * total));
+      seqInputIdx = 0; seqLocked = true;
+      const pads = [];
+
+      for (let i = 0; i < total; i++) {
+        const p = document.createElement('button');
+        p.type = 'button'; p.className = 'seq-pad';
+        p.style.width = '70px'; p.style.height = '70px';
+        p.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (state !== 'sequence' || seqLocked) return;
+          if (i === seqOrder[seqInputIdx]) {
+            playBeep(520 + seqInputIdx * 65, 45, 'triangle', 0.11);
+            p.classList.add('ok');
+            setTimeout(() => p.classList.remove('ok'), 160);
+            seqInputIdx++;
+            if (seqInputIdx >= seqOrder.length) {
+              const sec = Math.max(0.8, (performance.now() - seqStageStart) / 1000);
+              const pts = Math.min(125, Math.round((len * 11 * cfg.mult) / Math.pow(sec / 2.2, 0.25)));
+              seqScores.push(pts);
+              seqStage++;
+              updateKPIs(pts, seqScores, seqErrors * 8);
+              renderPills();
+              if (seqStage >= cfg.seqStages) {
+                clearDynamicArenaNodes(); state = 'done'; arena.className = ''; resetArenaStyles();
+                const avgPts = Math.round(seqScores.reduce((a, b) => a + b, 0) / seqScores.length);
+                const effPts = Math.max(0, avgPts - seqErrors * 8);
+                const best = Math.max(...seqScores);
+                const evalRes = evaluateRank('sequence', effPts);
+                heroBig.textContent = `${effPts} PTS`;
+                heroSub.innerHTML = `${cfg.seqStages} Stage Sequence (${cfg.label}) Tuntas · Avg Stage: <b>${avgPts} pts</b> · Salah: <b>${seqErrors}</b>`;
+                showInlineRankBadge(evalRes, effPts);
+                heroCta.textContent = 'KLIK AREA UNTUK MAIN SEQUENCE LAGI';
+                saveRun('sequence', avgPts, effPts, best, `${cfg.label} · Err:${seqErrors}`);
+                updateRankSidebar(effPts, 'sequence'); renderHistory();
+              } else {
+                seqLocked = true;
+                setTimeout(() => { if (state === 'sequence') spawnSequenceStage(); }, 380);
+              }
+            }
+          } else {
+            seqErrors++;
+            seqLocked = true;
+            p.classList.add('err');
+            playBeep(170, 120, 'sawtooth', 0.15);
+            statusTxt.textContent = 'Urutan salah! Mengulang stage...';
+            statusTxt.style.color = '#ff4655';
+            renderPills();
+            setTimeout(() => { if (state === 'sequence') spawnSequenceStage(); }, 650);
+          }
+        });
+        pads.push(p);
+        grid.appendChild(p);
+      }
+
+      renderPills();
+      let stepIdx = 0;
+      const playStep = () => {
+        if (state !== 'sequence') return;
+        if (stepIdx >= seqOrder.length) {
+          seqLocked = false;
+          seqStageStart = performance.now();
+          statusTxt.textContent = `Giliran kamu! Klik ${len} kotak sesuai urutan`;
+          statusTxt.style.color = '#10b981';
+          return;
+        }
+        const padIdx = seqOrder[stepIdx];
+        pads[padIdx].classList.add('lit');
+        playBeep(480 + stepIdx * 70, 75, 'sine', 0.12);
+        timerId = setTimeout(() => {
+          pads[padIdx].classList.remove('lit');
+          stepIdx++;
+          timerId = setTimeout(playStep, diffLevel === 'hard' ? 140 : 190);
+        }, diffLevel === 'hard' ? 250 : 340);
+      };
+      timerId = setTimeout(playStep, 450);
+    }
+
+    // ========================
     // INPUT DISPATCHER
     // ========================
     function handleTrigger(source, coords) {
@@ -1881,6 +2363,29 @@
         if (source !== 'mouse') return;
         if (state === 'idle' || state === 'done') startGridshotSession();
         else if (state === 'gridshot') { gridMisses++; playBeep(190, 40, 'sawtooth', 0.08); renderPills(); }
+        return;
+      }
+      if (mode === 'tilefrenzy') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') startTileFrenzy();
+        return;
+      }
+      if (mode === 'targetswitch') {
+        if (source === 'mouse' && (state === 'idle' || state === 'done')) startTargetSwitch(coords?.x, coords?.y);
+        return;
+      }
+      if (mode === 'peripheral') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') {
+          periphDone = 0; periphMisses = 0; periphTimes = [];
+          scheduleNextPeripheralPing();
+        } else if (state === 'peripheral_wait' || state === 'peripheral_ping') {
+          periphMisses++; playBeep(190, 45, 'sawtooth', 0.09); renderPills();
+        }
+        return;
+      }
+      if (mode === 'sequence') {
+        if (source === 'mouse' && (state === 'idle' || state === 'done')) startSequenceSession();
         return;
       }
       if (mode === 'spidershot') {
@@ -1978,9 +2483,10 @@
     }
 
     const onTrackPtr = (e) => {
-      if (state !== 'tracking' || !trackState) return;
       const r = trackCanvas.getBoundingClientRect();
-      trackState.mx = e.clientX - r.left; trackState.my = e.clientY - r.top;
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      if (state === 'tracking' && trackState) { trackState.mx = px; trackState.my = py; }
+      if (state === 'targetswitch' && switchState) { switchState.mx = px; switchState.my = py; }
     };
     trackCanvas.addEventListener('pointermove', onTrackPtr);
     if ('onpointerrawupdate' in window) trackCanvas.addEventListener('pointerrawupdate', onTrackPtr);
@@ -2023,7 +2529,63 @@
       diffLevel = btn.dataset.diff;
       setIdleScreen();
     });
+    const TARGET_THEMES = [
+      { id: 'auto',    label: 'Target: Auto',    mid: '#ff4655', edge: '#991b1b', grad: null },
+      { id: 'crimson', label: 'Target: Crimson', mid: '#ff4655', edge: '#991b1b', grad: 'radial-gradient(circle, #ffffff 0%, #ff4655 45%, #991b1b 100%)' },
+      { id: 'cyan',    label: 'Target: Cyan',    mid: '#38bdf8', edge: '#0369a1', grad: 'radial-gradient(circle, #ffffff 0%, #38bdf8 45%, #0369a1 100%)' },
+      { id: 'green',   label: 'Target: Emerald', mid: '#10b981', edge: '#047857', grad: 'radial-gradient(circle, #ffffff 0%, #10b981 45%, #047857 100%)' },
+      { id: 'gold',    label: 'Target: Amber',   mid: '#f59e0b', edge: '#b45309', grad: 'radial-gradient(circle, #ffffff 0%, #f59e0b 45%, #b45309 100%)' }
+    ];
+    let targetThemeIdx = 0;
+    function getTargetThemeObj() { return TARGET_THEMES[targetThemeIdx]; }
+    function getTargetGradient(fallbacks) {
+      const tt = getTargetThemeObj();
+      return tt.grad || randPick(fallbacks);
+    }
+
+    document.getElementById('topCareerChip').onclick = () => switchMode('ranks');
     document.getElementById('btnOpenLadder').onclick = () => switchMode('ranks');
+    document.getElementById('btnTargetTheme').onclick = (e) => {
+      targetThemeIdx = (targetThemeIdx + 1) % TARGET_THEMES.length;
+      const tt = TARGET_THEMES[targetThemeIdx];
+      e.target.textContent = tt.label;
+      e.target.classList.toggle('active', targetThemeIdx > 0);
+    };
+    document.getElementById('btnStartRun').onclick = () => {
+      ensureAudio();
+      if (mode === 'ranks') switchMode('visual');
+      setIdleScreen();
+      const r = arena.getBoundingClientRect();
+      handleTrigger('mouse', { x: r.width / 2, y: r.height / 2 });
+    };
+    document.getElementById('btnFullscreen').onclick = async (e) => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+          e.target.textContent = 'Exit FS';
+        } else {
+          await document.exitFullscreen();
+          e.target.textContent = 'Fullscreen';
+        }
+      } catch {}
+    };
+    document.addEventListener('fullscreenchange', () => {
+      document.getElementById('btnFullscreen').textContent = document.fullscreenElement ? 'Exit FS' : 'Fullscreen';
+    });
+    document.getElementById('btnExportStats').onclick = () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        overallRank: getOverallCareerRank()?.fullLabel || 'UNRANKED',
+        totalRuns: history.length,
+        runs: history
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `astra-telemetry-${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
     document.getElementById('chaosToggle').onclick = (e) => {
       chaosMax = !chaosMax;
       e.target.textContent = `Chaos: ${chaosMax ? 'MAX' : 'CLASSIC'}`;
@@ -2087,6 +2649,9 @@
     let currentTrackIdx = 0;
     let isMusicPlaying = false;
     let isTrackLoop = false;
+    let isTrackShuffle = false;
+    let isMuted = false;
+    let playlistFilter = 'ALL';
     let isSeekingAudio = false;
     let synthIntervalId = null;
     let synthStep = 0;
@@ -2230,14 +2795,21 @@
     function renderPlaylistUI() {
       const grid = document.getElementById('playlistGrid');
       const cur = MUSIC_LIBRARY[currentTrackIdx];
-      grid.innerHTML = MUSIC_LIBRARY.map((t, idx) => `
+      const filtered = MUSIC_LIBRARY
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => {
+          if (playlistFilter === 'ALL') return true;
+          return t.tag === playlistFilter || (playlistFilter === 'POP' && (t.tag === 'POP' || t.tag === 'APPLE')) || (playlistFilter === 'PHONK' && (t.tag === 'PHONK' || t.tag === 'FULL'));
+        });
+
+      grid.innerHTML = filtered.length ? filtered.map(({ t, idx }) => `
         <button class="pl-item ${idx === currentTrackIdx ? 'active' : ''}" data-idx="${idx}">
           <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
             <b>${escapeHtml(t.title)}</b><br/><span style="font-size:10.5px; color:var(--muted);">${escapeHtml(t.artist)}</span>
           </div>
           <span class="pl-tag ${escapeHtml(t.cls)}">${escapeHtml(t.tag)}</span>
         </button>
-      `).join('');
+      `).join('') : '<div style="grid-column:1/-1; font-size:11px; color:var(--muted); padding:8px;">Belum ada track di kategori ini.</div>';
 
       document.querySelectorAll('.m-chip').forEach(ch => {
         ch.classList.toggle('active', cur && ch.dataset.track === cur.id && isMusicPlaying);
@@ -2370,9 +2942,64 @@
       }
     });
 
+    function applyAudioVolume() {
+      const v = isMuted ? 0 : Number(musicVol.value) / 100;
+      localAudioEl.volume = v;
+      localAudioEl.muted = isMuted;
+      if (masterMusicGain) masterMusicGain.gain.value = v * 0.45;
+    }
+
+    function stopMusicCompletely() {
+      isMusicPlaying = false;
+      musicDeck.classList.remove('playing');
+      document.getElementById('btnMusicPlay').textContent = 'Play';
+      stopAllMusicSources();
+      localAudioEl.currentTime = 0;
+      audioSeek.value = 0;
+      audioTimeEl.textContent = '0:00 / 0:00';
+      document.getElementById('musicSourceBadge').textContent = 'Stopped';
+      renderPlaylistUI();
+    }
+
+    function playNextSmartTrack(step = 1) {
+      if (isTrackShuffle && MUSIC_LIBRARY.length > 1) {
+        let nextIdx = currentTrackIdx;
+        for (let k = 0; k < 6 && nextIdx === currentTrackIdx; k++) {
+          nextIdx = Math.floor(csprng() * MUSIC_LIBRARY.length);
+        }
+        playTrackByIndex(nextIdx);
+      } else {
+        playTrackByIndex(currentTrackIdx + step);
+      }
+    }
+
     document.getElementById('btnMusicPlay').onclick = toggleMusicPlay;
-    document.getElementById('btnMusicPrev').onclick = () => playTrackByIndex(currentTrackIdx - 1);
-    document.getElementById('btnMusicNext').onclick = () => playTrackByIndex(currentTrackIdx + 1);
+    document.getElementById('btnMusicStop').onclick = stopMusicCompletely;
+    document.getElementById('btnMusicPrev').onclick = () => playNextSmartTrack(-1);
+    document.getElementById('btnMusicNext').onclick = () => playNextSmartTrack(1);
+    document.getElementById('btnShuffleTrack').onclick = (e) => {
+      isTrackShuffle = !isTrackShuffle;
+      e.target.textContent = isTrackShuffle ? 'Shuffle On' : 'Shuffle Off';
+      e.target.classList.toggle('active', isTrackShuffle);
+    };
+    document.getElementById('btnMuteAudio').onclick = (e) => {
+      isMuted = !isMuted;
+      e.target.textContent = isMuted ? 'Muted' : 'Mute Off';
+      e.target.classList.toggle('active', isMuted);
+      applyAudioVolume();
+    };
+    document.getElementById('playlistFilterBar').addEventListener('click', (e) => {
+      const fBtn = e.target.closest('[data-filter]');
+      if (!fBtn) return;
+      playlistFilter = fBtn.dataset.filter;
+      document.querySelectorAll('#playlistFilterBar [data-filter]').forEach(b => b.classList.toggle('active', b === fBtn));
+      renderPlaylistUI();
+    });
+    document.getElementById('btnRandomTrack').onclick = () => {
+      if (!MUSIC_LIBRARY.length) return;
+      const rIdx = Math.floor(csprng() * MUSIC_LIBRARY.length);
+      playTrackByIndex(rIdx);
+    };
     btnLoopTrack.onclick = () => {
       isTrackLoop = !isTrackLoop;
       localAudioEl.loop = isTrackLoop;
@@ -2384,11 +3011,7 @@
       e.target.textContent = open ? 'Close Library' : 'Library & Search';
     };
 
-    musicVol.oninput = () => {
-      const v = Number(musicVol.value) / 100;
-      localAudioEl.volume = v;
-      if (masterMusicGain) masterMusicGain.gain.value = v * 0.45;
-    };
+    musicVol.oninput = applyAudioVolume;
 
     audioSeek.oninput = () => {
       isSeekingAudio = true;
@@ -2448,7 +3071,7 @@
     };
 
     localAudioEl.onended = () => {
-      if (!isTrackLoop) playTrackByIndex(currentTrackIdx + 1);
+      if (!isTrackLoop) playNextSmartTrack(1);
     };
     renderPlaylistUI();
 
