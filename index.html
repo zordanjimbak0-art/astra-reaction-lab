@@ -304,6 +304,68 @@
       border-radius: 4px; padding: 5px 8px; font-size: 11.5px; font-weight: 600;
     }
 
+    /* Custom FPS Crosshair Overlay & Studio */
+    #arena[data-xhair="on"], #arena[data-xhair="on"] * { cursor: none !important; }
+    .xhair-overlay {
+      position: absolute; left: 0; top: 0; pointer-events: none; z-index: 25;
+      transform: translate(-50%, -50%); display: none; overflow: visible;
+    }
+    .xh-modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 120;
+      background: rgba(4, 6, 9, 0.78); align-items: center; justify-content: center; padding: 16px;
+    }
+    .xh-modal-backdrop.open { display: flex; }
+    .xh-modal {
+      width: min(680px, 100%); background: var(--panel); border: 1px solid var(--border-hi);
+      border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 54px rgba(0,0,0,0.8);
+    }
+    .xh-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .xh-head b { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; font-family: var(--mono); }
+    .xh-body { display: grid; grid-template-columns: 230px 1fr; gap: 12px; }
+    @media (max-width: 680px) { .xh-body { grid-template-columns: 1fr; } }
+    .xh-preview-wrap {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .xh-preview-box {
+      height: 185px; border-radius: 4px; position: relative; overflow: hidden;
+      border: 1px solid var(--border-hi); background-color: #090b0e;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .xh-preview-orb {
+      position: absolute; width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ff4655 55%, #991b1b 100%);
+      border: 1.5px solid #fff; opacity: 0.85;
+    }
+    .xh-controls { display: flex; flex-direction: column; gap: 8px; }
+    .xh-row {
+      display: grid; grid-template-columns: 120px 1fr 44px; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--muted); font-family: var(--mono);
+    }
+    .xh-row input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    .xh-row .xh-val { text-align: right; color: var(--text); font-weight: 700; }
+    .xh-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .xh-swatches { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .xh-swatch {
+      width: 22px; height: 22px; border-radius: 4px; border: 2px solid transparent; cursor: pointer;
+    }
+    .xh-swatch.active { border-color: #ffffff; transform: scale(1.08); }
+    .xh-code-row {
+      display: flex; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); align-items: center;
+    }
+    .xh-code-row input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 4px;
+      padding: 6px 8px; color: var(--cyan); font-size: 11px; font-family: var(--mono); outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+
     /* Rank Ladder View */
     #ranksView { display: none; flex-direction: column; gap: 10px; flex: 1; }
     #ranksView.active { display: flex; }
@@ -468,6 +530,7 @@
           </div>
           <button class="btn chaos-on" id="chaosToggle" title="Acak total posisi, jeda non-linear, dan gerak acak">Chaos: MAX</button>
           <button class="btn sec" id="btnTargetTheme" title="Ganti warna target aim">Target: Auto</button>
+          <button class="btn sec active" id="btnCrosshairStudio" title="Buka editor & preset Custom Crosshair FPS">Crosshair</button>
           <select class="sel" id="inputPref" title="Input trigger visual/audio mode">
             <option value="both">Input: Mouse LMB + Space / W</option>
             <option value="mouse">Input: Mouse Only</option>
@@ -481,6 +544,7 @@
 
       <div id="arena" tabindex="0">
         <canvas id="trackCanvas"></canvas>
+        <svg id="customCrosshair" class="xhair-overlay" width="90" height="90" viewBox="-45 -45 90 90"></svg>
         <div class="hero-big" id="heroBig">READY</div>
         <div class="hero-sub" id="heroSub">Pilih dari <b>11 Game</b> di bar atas, lalu raih <b>Rank Iron I – Radiant</b>!</div>
         <div class="arena-cta" id="heroCta">KLIK / SPACE UNTUK MULAI</div>
@@ -639,6 +703,94 @@
       </div>
     </div>
     <audio id="localAudioEl" style="display:none;"></audio>
+  </div>
+
+  <!-- CUSTOM CROSSHAIR STUDIO MODAL -->
+  <div class="xh-modal-backdrop" id="xhModal">
+    <div class="xh-modal">
+      <div class="xh-head">
+        <b>Crosshair Studio · Custom FPS Reticle</b>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn sec" id="xhBtnEnabled">Status: ON</button>
+          <button type="button" class="btn sec" id="xhBtnReset">Reset</button>
+          <button type="button" class="btn" id="xhBtnClose">Selesai</button>
+        </div>
+      </div>
+
+      <div class="xh-body">
+        <div class="xh-preview-wrap">
+          <div class="xh-preview-box" id="xhPreviewBox">
+            <div class="xh-preview-orb" id="xhPreviewOrb"></div>
+            <svg id="xhPreviewSvg" width="90" height="90" viewBox="-45 -45 90 90" style="position:relative; z-index:2; overflow:visible;"></svg>
+          </div>
+          <div class="filter-bar" id="xhPresetBar">
+            <button type="button" class="f-chip" data-xhpreset="tenz">TenZ Cyan</button>
+            <button type="button" class="f-chip" data-xhpreset="valo">Valo Pro</button>
+            <button type="button" class="f-chip" data-xhpreset="dot">Micro Dot</button>
+            <button type="button" class="f-chip" data-xhpreset="tcross">T-Cross</button>
+            <button type="button" class="f-chip" data-xhpreset="tactical">Crimson +</button>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted); line-height:1.4; font-family:var(--mono);">
+            Aktif otomatis di seluruh mode Aim, Tracker, Target Switch, &amp; Arena (nol delay).
+          </div>
+        </div>
+
+        <div class="xh-controls">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <div class="xh-swatches" id="xhSwatches">
+              <button type="button" class="xh-swatch" data-color="#00ff88" style="background:#00ff88" title="Green"></button>
+              <button type="button" class="xh-swatch" data-color="#38bdf8" style="background:#38bdf8" title="Cyan"></button>
+              <button type="button" class="xh-swatch" data-color="#ff4655" style="background:#ff4655" title="Crimson"></button>
+              <button type="button" class="xh-swatch" data-color="#f59e0b" style="background:#f59e0b" title="Amber"></button>
+              <button type="button" class="xh-swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+              <button type="button" class="xh-swatch" data-color="#a855f7" style="background:#a855f7" title="Purple"></button>
+              <input type="color" id="xhColorPicker" value="#00ff88" title="Pilih warna custom hex" style="width:26px; height:24px; padding:0; border:1px solid var(--border-hi); border-radius:4px; background:none; cursor:pointer;" />
+            </div>
+            <button type="button" class="f-chip" id="xhToggleOrb">Sample Target: ON</button>
+          </div>
+
+          <div class="xh-row">
+            <span>Line Length</span>
+            <input type="range" id="xhLength" min="0" max="24" step="1" />
+            <span class="xh-val" id="xhLengthVal">6px</span>
+          </div>
+          <div class="xh-row">
+            <span>Thickness</span>
+            <input type="range" id="xhThick" min="1" max="6" step="1" />
+            <span class="xh-val" id="xhThickVal">2px</span>
+          </div>
+          <div class="xh-row">
+            <span>Center Gap</span>
+            <input type="range" id="xhGap" min="0" max="18" step="1" />
+            <span class="xh-val" id="xhGapVal">3px</span>
+          </div>
+          <div class="xh-row">
+            <span>Dot Size</span>
+            <input type="range" id="xhDotSize" min="0" max="8" step="1" />
+            <span class="xh-val" id="xhDotSizeVal">2px</span>
+          </div>
+          <div class="xh-row">
+            <span>Opacity</span>
+            <input type="range" id="xhOpacity" min="25" max="100" step="5" />
+            <span class="xh-val" id="xhOpacityVal">100%</span>
+          </div>
+
+          <div class="xh-toggles">
+            <button type="button" class="f-chip" id="xhBtnOutline">Outline: ON</button>
+            <button type="button" class="f-chip" id="xhBtnTShape">T-Shape: OFF</button>
+            <button type="button" class="f-chip" id="xhBtnLockFlash">Lock Flash: ON</button>
+            <button type="button" class="f-chip" id="xhBtnScope">Scope: All Arena</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="xh-code-row">
+        <span style="font-size:10.5px; color:var(--muted); font-family:var(--mono); font-weight:700;">CODE:</span>
+        <input type="text" id="xhProfileCode" spellcheck="false" />
+        <button type="button" class="btn sec" id="xhBtnCopyCode">Copy</button>
+        <button type="button" class="btn sec" id="xhBtnApplyCode">Import</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1417,13 +1569,7 @@
         grad.addColorStop(1, locked ? '#059669' : (tt ? tt.edge : '#991b1b'));
         tctx.beginPath(); tctx.arc(trackState.x, trackState.y, trackState.radius, 0, Math.PI * 2); tctx.fillStyle = grad; tctx.fill();
 
-        tctx.strokeStyle = locked ? '#00ff88' : '#ffffff'; tctx.lineWidth = 1.5;
-        tctx.beginPath();
-        tctx.moveTo(trackState.mx - 9, trackState.my); tctx.lineTo(trackState.mx - 2, trackState.my);
-        tctx.moveTo(trackState.mx + 2, trackState.my); tctx.lineTo(trackState.mx + 9, trackState.my);
-        tctx.moveTo(trackState.mx, trackState.my - 9); tctx.lineTo(trackState.mx, trackState.my - 2);
-        tctx.moveTo(trackState.mx, trackState.my + 2); tctx.lineTo(trackState.mx, trackState.my + 9);
-        tctx.stroke();
+        drawCustomCrosshairCanvas(tctx, trackState.mx, trackState.my, locked);
 
         const pct = Math.round((trackState.onTargetMs / Math.max(1, trackState.totalMs)) * 100);
         const rem = Math.max(0, (TRACK_DURATION_MS - trackState.totalMs) / 1000).toFixed(1);
@@ -2157,13 +2303,7 @@
           tctx.beginPath(); tctx.arc(b.x, b.y, rad, 0, Math.PI * 2); tctx.fillStyle = g; tctx.fill();
         }
 
-        tctx.strokeStyle = anyLock ? '#10b981' : '#ffffff'; tctx.lineWidth = 1.5;
-        tctx.beginPath();
-        tctx.moveTo(switchState.mx - 9, switchState.my); tctx.lineTo(switchState.mx - 2, switchState.my);
-        tctx.moveTo(switchState.mx + 2, switchState.my); tctx.lineTo(switchState.mx + 9, switchState.my);
-        tctx.moveTo(switchState.mx, switchState.my - 9); tctx.lineTo(switchState.mx, switchState.my - 2);
-        tctx.moveTo(switchState.mx, switchState.my + 2); tctx.lineTo(switchState.mx, switchState.my + 9);
-        tctx.stroke();
+        drawCustomCrosshairCanvas(tctx, switchState.mx, switchState.my, anyLock);
 
         const rem = Math.max(0, (SWITCH_DURATION_MS - switchState.elapsedMs) / 1000).toFixed(1);
         tctx.fillStyle = '#eef0f3'; tctx.font = '700 13px "JetBrains Mono", monospace';
@@ -2482,6 +2622,178 @@
       }
     }
 
+    // ========================
+    // CUSTOM FPS CROSSHAIR ENGINE (DOM SVG + CANVAS UNIFIED)
+    // ========================
+    const XHAIR_STORAGE_KEY = 'astra_crosshair_v1';
+    const XHAIR_PRESETS = {
+      tenz:     { enabled: true, color: '#38bdf8', len: 4,  thick: 2, gap: 2, dot: 0, outline: true,  tShape: false, opacity: 100, lockFlash: true, scope: 'all' },
+      valo:     { enabled: true, color: '#00ff88', len: 6,  thick: 2, gap: 3, dot: 2, outline: true,  tShape: false, opacity: 100, lockFlash: true, scope: 'all' },
+      dot:      { enabled: true, color: '#00ff88', len: 0,  thick: 2, gap: 0, dot: 4, outline: true,  tShape: false, opacity: 100, lockFlash: true, scope: 'all' },
+      tcross:   { enabled: true, color: '#f59e0b', len: 7,  thick: 2, gap: 3, dot: 1, outline: true,  tShape: true,  opacity: 95,  lockFlash: true, scope: 'all' },
+      tactical: { enabled: true, color: '#ff4655', len: 8,  thick: 2, gap: 4, dot: 2, outline: true,  tShape: false, opacity: 100, lockFlash: true, scope: 'all' }
+    };
+    let xhairCfg = { ...XHAIR_PRESETS.valo };
+    try {
+      const savedXh = JSON.parse(localStorage.getItem(XHAIR_STORAGE_KEY) || 'null');
+      if (savedXh && typeof savedXh === 'object') xhairCfg = { ...xhairCfg, ...savedXh };
+    } catch {}
+
+    const customCrosshairSvg = document.getElementById('customCrosshair');
+    const xhPreviewSvg = document.getElementById('xhPreviewSvg');
+    const xhModal = document.getElementById('xhModal');
+    const AIM_XHAIR_MODES = new Set(['tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'peripheral']);
+
+    function isSvgCrosshairAllowedHere() {
+      if (!xhairCfg.enabled || mode === 'ranks') return false;
+      if (state === 'tracking' || state === 'targetswitch') return false; // canvas draws it natively
+      if (xhairCfg.scope === 'aim' && !AIM_XHAIR_MODES.has(mode)) return false;
+      return true;
+    }
+
+    function buildCrosshairSvgMarkup(c) {
+      const op = (c.opacity / 100).toFixed(2);
+      const col = /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : '#00ff88';
+      const parts = [];
+      const addRect = (x, y, w, h) => {
+        if (c.outline) {
+          parts.push(`<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="#000000" opacity="0.85"/>`);
+        }
+        parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>`);
+      };
+
+      if (c.len > 0) {
+        const halfT = c.thick / 2;
+        if (!c.tShape) addRect(-halfT, -(c.gap + c.len), c.thick, c.len); // Top
+        addRect(-halfT, c.gap, c.thick, c.len);                              // Bottom
+        addRect(-(c.gap + c.len), -halfT, c.len, c.thick);                   // Left
+        addRect(c.gap, -halfT, c.len, c.thick);                              // Right
+      }
+      if (c.dot > 0) {
+        const halfD = c.dot / 2;
+        if (c.outline) {
+          parts.push(`<circle cx="0" cy="0" r="${halfD + 1}" fill="#000000" opacity="0.85"/>`);
+        }
+        parts.push(`<circle cx="0" cy="0" r="${halfD}" fill="${col}"/>`);
+      }
+      return `<g opacity="${op}">${parts.join('')}</g>`;
+    }
+
+    function drawCustomCrosshairCanvas(ctx, x, y, locked) {
+      if (!xhairCfg.enabled) {
+        ctx.strokeStyle = locked ? '#10b981' : '#ffffff'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 9, y); ctx.lineTo(x - 2, y);
+        ctx.moveTo(x + 2, y); ctx.lineTo(x + 9, y);
+        ctx.moveTo(x, y - 9); ctx.lineTo(x, y - 2);
+        ctx.moveTo(x, y + 2); ctx.lineTo(x, y + 9);
+        ctx.stroke();
+        return;
+      }
+      const c = xhairCfg;
+      const col = (c.lockFlash && locked) ? '#10b981' : (/^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : '#00ff88');
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.2, Math.min(1, c.opacity / 100));
+
+      const drawSeg = (rx, ry, rw, rh) => {
+        if (c.outline) {
+          ctx.fillStyle = 'rgba(0,0,0,0.88)';
+          ctx.fillRect(rx - 1, ry - 1, rw + 2, rh + 2);
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(rx, ry, rw, rh);
+      };
+
+      if (c.len > 0) {
+        const ht = c.thick / 2;
+        if (!c.tShape) drawSeg(x - ht, y - c.gap - c.len, c.thick, c.len);
+        drawSeg(x - ht, y + c.gap, c.thick, c.len);
+        drawSeg(x - c.gap - c.len, y - ht, c.len, c.thick);
+        drawSeg(x + c.gap, y - ht, c.len, c.thick);
+      }
+      if (c.dot > 0) {
+        const r = c.dot / 2;
+        if (c.outline) {
+          ctx.beginPath(); ctx.arc(x, y, r + 1, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.88)'; ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function encodeXhairProfile(c) {
+      return `ASTRA;c:${c.color.slice(1)};l:${c.len};t:${c.thick};g:${c.gap};d:${c.dot};o:${c.outline?1:0};ts:${c.tShape?1:0};op:${c.opacity};lf:${c.lockFlash?1:0};sc:${c.scope==='aim'?'aim':'all'}`;
+    }
+
+    function syncCrosshairUI(save = true) {
+      if (save) { try { localStorage.setItem(XHAIR_STORAGE_KEY, JSON.stringify(xhairCfg)); } catch {} }
+      const markup = buildCrosshairSvgMarkup(xhairCfg);
+      customCrosshairSvg.innerHTML = markup;
+      xhPreviewSvg.innerHTML = markup;
+
+      arena.dataset.xhair = (xhairCfg.enabled && (xhairCfg.scope === 'all' || AIM_XHAIR_MODES.has(mode))) ? 'on' : 'off';
+      if (!isSvgCrosshairAllowedHere()) customCrosshairSvg.style.display = 'none';
+
+      const studioBtn = document.getElementById('btnCrosshairStudio');
+      studioBtn.textContent = xhairCfg.enabled ? 'Crosshair: ON' : 'Crosshair: OFF';
+      studioBtn.classList.toggle('active', xhairCfg.enabled);
+
+      document.getElementById('xhLength').value = xhairCfg.len;
+      document.getElementById('xhLengthVal').textContent = `${xhairCfg.len}px`;
+      document.getElementById('xhThick').value = xhairCfg.thick;
+      document.getElementById('xhThickVal').textContent = `${xhairCfg.thick}px`;
+      document.getElementById('xhGap').value = xhairCfg.gap;
+      document.getElementById('xhGapVal').textContent = `${xhairCfg.gap}px`;
+      document.getElementById('xhDotSize').value = xhairCfg.dot;
+      document.getElementById('xhDotSizeVal').textContent = `${xhairCfg.dot}px`;
+      document.getElementById('xhOpacity').value = xhairCfg.opacity;
+      document.getElementById('xhOpacityVal').textContent = `${xhairCfg.opacity}%`;
+      document.getElementById('xhColorPicker').value = xhairCfg.color;
+
+      document.querySelectorAll('#xhSwatches .xh-swatch').forEach(s => {
+        s.classList.toggle('active', s.dataset.color.toLowerCase() === xhairCfg.color.toLowerCase());
+      });
+
+      const enBtn = document.getElementById('xhBtnEnabled');
+      enBtn.textContent = xhairCfg.enabled ? 'Status: ON' : 'Status: OFF';
+      enBtn.classList.toggle('active', xhairCfg.enabled);
+
+      const outBtn = document.getElementById('xhBtnOutline');
+      outBtn.textContent = `Outline: ${xhairCfg.outline ? 'ON' : 'OFF'}`;
+      outBtn.classList.toggle('active', xhairCfg.outline);
+
+      const tsBtn = document.getElementById('xhBtnTShape');
+      tsBtn.textContent = `T-Shape: ${xhairCfg.tShape ? 'ON' : 'OFF'}`;
+      tsBtn.classList.toggle('active', xhairCfg.tShape);
+
+      const lfBtn = document.getElementById('xhBtnLockFlash');
+      lfBtn.textContent = `Lock Flash: ${xhairCfg.lockFlash ? 'ON' : 'OFF'}`;
+      lfBtn.classList.toggle('active', xhairCfg.lockFlash);
+
+      const scBtn = document.getElementById('xhBtnScope');
+      scBtn.textContent = `Scope: ${xhairCfg.scope === 'aim' ? 'Aim Modes Only' : 'All Arena'}`;
+      scBtn.classList.toggle('active', xhairCfg.scope === 'all');
+
+      document.getElementById('xhProfileCode').value = encodeXhairProfile(xhairCfg);
+    }
+
+    const moveArenaCrosshair = (e) => {
+      if (!isSvgCrosshairAllowedHere()) {
+        customCrosshairSvg.style.display = 'none';
+        return;
+      }
+      const r = arena.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      customCrosshairSvg.style.left = `${px}px`;
+      customCrosshairSvg.style.top = `${py}px`;
+      customCrosshairSvg.style.display = 'block';
+    };
+    arena.addEventListener('pointermove', moveArenaCrosshair);
+    if ('onpointerrawupdate' in window) arena.addEventListener('pointerrawupdate', moveArenaCrosshair);
+    arena.addEventListener('pointerleave', () => { customCrosshairSvg.style.display = 'none'; });
+
     const onTrackPtr = (e) => {
       const r = trackCanvas.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
@@ -2490,6 +2802,74 @@
     };
     trackCanvas.addEventListener('pointermove', onTrackPtr);
     if ('onpointerrawupdate' in window) trackCanvas.addEventListener('pointerrawupdate', onTrackPtr);
+
+    document.getElementById('btnCrosshairStudio').onclick = () => { xhModal.classList.add('open'); syncCrosshairUI(false); };
+    document.getElementById('xhBtnClose').onclick = () => xhModal.classList.remove('open');
+    xhModal.addEventListener('click', (e) => { if (e.target === xhModal) xhModal.classList.remove('open'); });
+
+    document.getElementById('xhBtnEnabled').onclick = () => { xhairCfg.enabled = !xhairCfg.enabled; syncCrosshairUI(); };
+    document.getElementById('xhBtnReset').onclick = () => { xhairCfg = { ...XHAIR_PRESETS.valo }; syncCrosshairUI(); };
+    document.getElementById('xhToggleOrb').onclick = (e) => {
+      const orb = document.getElementById('xhPreviewOrb');
+      const show = orb.style.display === 'none';
+      orb.style.display = show ? 'block' : 'none';
+      e.target.textContent = `Sample Target: ${show ? 'ON' : 'OFF'}`;
+    };
+
+    document.getElementById('xhPresetBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-xhpreset]');
+      if (!btn || !XHAIR_PRESETS[btn.dataset.xhpreset]) return;
+      xhairCfg = { ...XHAIR_PRESETS[btn.dataset.xhpreset] };
+      syncCrosshairUI();
+    });
+    document.getElementById('xhSwatches').addEventListener('click', (e) => {
+      const sw = e.target.closest('.xh-swatch');
+      if (!sw) return;
+      xhairCfg.color = sw.dataset.color;
+      syncCrosshairUI();
+    });
+    document.getElementById('xhColorPicker').oninput = (e) => { xhairCfg.color = e.target.value; syncCrosshairUI(); };
+
+    [
+      ['xhLength', 'len'], ['xhThick', 'thick'], ['xhGap', 'gap'], ['xhDotSize', 'dot'], ['xhOpacity', 'opacity']
+    ].forEach(([elId, key]) => {
+      document.getElementById(elId).oninput = (e) => {
+        xhairCfg[key] = Number(e.target.value);
+        syncCrosshairUI();
+      };
+    });
+
+    document.getElementById('xhBtnOutline').onclick = () => { xhairCfg.outline = !xhairCfg.outline; syncCrosshairUI(); };
+    document.getElementById('xhBtnTShape').onclick = () => { xhairCfg.tShape = !xhairCfg.tShape; syncCrosshairUI(); };
+    document.getElementById('xhBtnLockFlash').onclick = () => { xhairCfg.lockFlash = !xhairCfg.lockFlash; syncCrosshairUI(); };
+    document.getElementById('xhBtnScope').onclick = () => { xhairCfg.scope = xhairCfg.scope === 'all' ? 'aim' : 'all'; syncCrosshairUI(); };
+
+    document.getElementById('xhBtnCopyCode').onclick = async (e) => {
+      const inp = document.getElementById('xhProfileCode');
+      inp.select();
+      try { await navigator.clipboard.writeText(inp.value); } catch {}
+      e.target.textContent = 'Copied!';
+      setTimeout(() => { e.target.textContent = 'Copy'; }, 1100);
+    };
+    document.getElementById('xhBtnApplyCode').onclick = () => {
+      const raw = (document.getElementById('xhProfileCode').value || '').trim();
+      if (!raw.startsWith('ASTRA;')) return;
+      const map = Object.fromEntries(raw.slice(6).split(';').map(kv => kv.split(':')).filter(p => p.length === 2));
+      if (map.c && /^[0-9a-fA-F]{6}$/.test(map.c)) xhairCfg.color = '#' + map.c;
+      const clamp = (v, min, max, cur) => Number.isFinite(Number(v)) ? Math.max(min, Math.min(max, Math.round(Number(v)))) : cur;
+      xhairCfg.len = clamp(map.l, 0, 24, xhairCfg.len);
+      xhairCfg.thick = clamp(map.t, 1, 6, xhairCfg.thick);
+      xhairCfg.gap = clamp(map.g, 0, 18, xhairCfg.gap);
+      xhairCfg.dot = clamp(map.d, 0, 8, xhairCfg.dot);
+      xhairCfg.opacity = clamp(map.op, 25, 100, xhairCfg.opacity);
+      if (map.o === '0' || map.o === '1') xhairCfg.outline = map.o === '1';
+      if (map.ts === '0' || map.ts === '1') xhairCfg.tShape = map.ts === '1';
+      if (map.lf === '0' || map.lf === '1') xhairCfg.lockFlash = map.lf === '1';
+      if (map.sc === 'aim' || map.sc === 'all') xhairCfg.scope = map.sc;
+      xhairCfg.enabled = true;
+      syncCrosshairUI();
+    };
+    syncCrosshairUI(false);
 
     arena.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
@@ -2517,6 +2897,7 @@
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.mode === nextMode));
       mode = nextMode;
       setIdleScreen();
+      if (typeof syncCrosshairUI === 'function') syncCrosshairUI(false);
     }
 
     document.getElementById('modeTabs').addEventListener('click', (e) => {

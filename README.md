@@ -24,6 +24,7 @@ High-precision browser training & benchmark suite powered by `requestAnimationFr
 
 ## Rank System, Telemetry & Audio Deck
 - **22 Transparent Division Badges:** `Iron I–III` → `Bronze I–III` → `Silver I–III` → `Gold I–III` → `Platinum I–III` → `Ascendant I–III` → `Immortal I–III` → `Radiant`.
+- **Custom FPS Crosshair Studio:** Unified zero-latency SVG/Canvas crosshair across all aim modes & arena with 5 pro presets, custom hex color, length/thickness/gap/dot/opacity sliders, outline, T-shape mode, lock flash, and shareable import/export codes.
 - **Full Utility Controls:** Fullscreen toggle, Target color switcher, Export JSON telemetry, Stop / Shuffle / Loop / Mute audio transport, and genre filter pills.
 - **ASTRA Music Deck:** Built-in Web Audio Phonk/Synth Beats (126–150 BPM), direct HTML5 `<audio>` Pop & Phonk streaming with live Audius/Apple song search, and local `.mp3`/`.wav` drop-in playback.
 - **Live Online Player Counter:** Zero-PII real-time online count & mode/rank presence powered by MQTT-over-WebSockets (`EMQX` + `HiveMQ` automatic failover) with tab synchronization.
