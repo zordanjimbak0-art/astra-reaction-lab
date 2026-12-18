@@ -18,6 +18,7 @@ High-precision browser training & benchmark suite powered by `requestAnimationFr
 - **Stroop Color Trap:** Click the ink color (`1–4` or mouse) while ignoring mismatched text traps.
 - **Chimp Memory Blitz:** Flash-memorize `1..N` (`5 / 7 / 10` starting digits) across 5 stages before numbers vanish.
 
-## Rank System
+## Rank System & Music Deck
 - **22 Transparent Division Badges:** `Iron I–III` → `Bronze I–III` → `Silver I–III` → `Gold I–III` → `Platinum I–III` → `Ascendant I–III` → `Immortal I–III` → `Radiant`.
+- **ASTRA Music Deck:** Built-in Web Audio Phonk/Synth Beats (126–150 BPM), direct HTML5 `<audio>` Pop & Phonk streaming with live Audius/Apple song search, and local `.mp3`/`.wav` drop-in playback.
 - **100% Client-Side & Privacy-Safe:** Zero tracking, zero analytics, and zero backend dependencies; scores stay strictly in browser `localStorage`.

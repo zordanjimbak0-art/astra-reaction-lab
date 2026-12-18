@@ -258,6 +258,71 @@
       background: var(--panel2); border: 1px solid var(--border); border-radius: 9px;
       padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
     }
+
+    /* ASTRA Persistent Music Deck */
+    .music-deck {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .music-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .music-now { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+    .eq-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 18px; width: 20px; }
+    .eq-bars span {
+      width: 3px; height: 4px; border-radius: 2px; background: var(--cyan); transition: height 0.12s ease;
+    }
+    .music-deck.playing .eq-bars span:nth-child(1) { animation: eq 0.55s infinite alternate; }
+    .music-deck.playing .eq-bars span:nth-child(2) { animation: eq 0.38s 0.1s infinite alternate; }
+    .music-deck.playing .eq-bars span:nth-child(3) { animation: eq 0.48s 0.2s infinite alternate; }
+    .music-deck.playing .eq-bars span:nth-child(4) { animation: eq 0.32s 0.05s infinite alternate; }
+    @keyframes eq { from { height: 4px; } to { height: 18px; } }
+    .music-quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .m-chip {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .m-chip:hover { color: var(--text); border-color: var(--cyan); }
+    .m-chip.active {
+      background: rgba(168,85,247,0.22); border-color: #a855f7; color: #f3e8ff;
+    }
+    .music-drawer {
+      display: none; grid-template-columns: 1.45fr 1fr; gap: 12px; padding-top: 8px;
+      border-top: 1px solid rgba(33,42,61,0.75);
+    }
+    .music-drawer.open { display: grid; }
+    .playlist-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 220px; overflow: auto;
+    }
+    .pl-item {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      cursor: pointer; font-size: 12px; text-align: left; color: var(--text);
+    }
+    .pl-item:hover { border-color: var(--cyan); }
+    .pl-item.active { border-color: var(--green); background: rgba(0,255,136,0.1); }
+    .pl-tag {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+      background: rgba(0,242,254,0.12); color: var(--cyan);
+    }
+    .pl-tag.phonk { background: rgba(255,23,68,0.18); color: #ff6b81; }
+    .pl-tag.pop { background: rgba(255,184,0,0.18); color: var(--gold); }
+    .pl-tag.synth { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+    .stream-box {
+      background: #070a0f; border: 1px solid var(--border); border-radius: 10px;
+      display: flex; flex-direction: column; gap: 7px; padding: 9px;
+    }
+    .seek-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .seek-row input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+    .url-row { display: flex; gap: 6px; }
+    .url-row input {
+      flex: 1; background: var(--panel2); border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 9px; color: var(--text); font-size: 12px; outline: none;
+    }
+    .url-row input:focus { border-color: var(--cyan); }
+    .search-results {
+      display: flex; flex-direction: column; gap: 4px; max-height: 124px; overflow-y: auto; padding-right: 2px;
+    }
   </style>
 </head>
 <body>
@@ -396,6 +461,69 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- PERSISTENT ASTRA MUSIC DECK (ALWAYS MOUNTED ACROSS ALL 11 MODES) -->
+  <div class="music-deck" id="musicDeck">
+    <div class="music-bar">
+      <div class="music-now">
+        <div class="eq-bars"><span></span><span></span><span></span><span></span></div>
+        <div>
+          <div style="font-size:12.5px; font-weight:800; color:var(--text);" id="musicTitle">ASTRA Music Deck · Siap Diputar</div>
+          <div style="font-size:11px; color:var(--muted);" id="musicArtist">Pilih Katy Perry, Phonk, Beat Synth, atau MP3 sendiri</div>
+        </div>
+      </div>
+
+      <div class="music-quick" id="musicQuickBar">
+        <button class="m-chip" data-track="kp_ll_remix">✨ Katy Perry - Legendary Lovers (Remix Full)</button>
+        <button class="m-chip" data-track="kp_ll_orig">🎵 Legendary Lovers (Official Studio)</button>
+        <button class="m-chip" data-track="kp_dh">🖤 Katy Perry - Dark Horse</button>
+        <button class="m-chip" data-track="ph_murder">🔥 Kordhell - Murder In My Mind</button>
+        <button class="m-chip" data-track="ph_close">🏎️ DVRST - Close Eyes</button>
+        <button class="m-chip" data-track="ph_meta">⚡ INTERWORLD - METAMORPHOSIS</button>
+        <button class="m-chip" data-track="ph_rave">🔊 Dxrk - RAVE</button>
+        <button class="m-chip" data-track="ph_br_passo">🇧🇷 Brazilian Phonk</button>
+        <button class="m-chip" data-track="synth_phonk">🎛️ Phonk 808 Beat (Offline)</button>
+      </div>
+
+      <div class="controls">
+        <button class="btn sec" id="btnMusicPrev" title="Track Sebelumnya">⏮</button>
+        <button class="btn" id="btnMusicPlay">▶ Play</button>
+        <button class="btn sec" id="btnMusicNext" title="Track Berikutnya">⏭</button>
+        <button class="btn sec" id="btnLoopTrack" title="Ulang Lagu (Loop)">🔁 Off</button>
+        <input type="range" id="musicVol" min="0" max="100" value="55" style="width:72px; accent-color:#00f2fe;" title="Volume Musik" />
+        <label class="btn sec" style="cursor:pointer;">
+          📁 + MP3 Lokal
+          <input type="file" id="localAudioFiles" accept="audio/*" multiple style="display:none;" />
+        </label>
+        <button class="btn sec" id="btnToggleMusicDrawer">Cari Lagu &amp; Playlist ▾</button>
+      </div>
+    </div>
+
+    <div class="music-drawer" id="musicDrawer">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11.5px; font-weight:800; color:var(--muted); text-transform:uppercase;">Playlist Lengkap (Pop · Phonk · Built-in Beat · MP3 Lokal)</span>
+          <span style="font-size:11px; color:var(--cyan);" id="musicSourceBadge">Idle</span>
+        </div>
+        <div class="playlist-grid" id="playlistGrid"></div>
+      </div>
+
+      <div class="stream-box">
+        <div class="seek-row">
+          <span id="audioTime">0:00 / 0:00</span>
+          <input type="range" id="audioSeek" min="0" max="1000" value="0" title="Geser durasi lagu" />
+        </div>
+        <div class="url-row">
+          <input type="text" id="songSearchInput" placeholder="Cari lagu bebas (Katy Perry, Phonk, Remix, Pop, dll)..." />
+          <button class="btn" id="btnSongSearch">Cari</button>
+        </div>
+        <div class="search-results" id="searchResults">
+          <div style="font-size:11px; color:var(--muted); padding:6px;">Ketik judul lagu/artis lalu klik Cari (Audius Full + Apple Audio).</div>
+        </div>
+      </div>
+    </div>
+    <audio id="localAudioEl" style="display:none;"></audio>
   </div>
 
   <script>
@@ -1807,6 +1935,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       if (e.repeat) return;
       if (mode === 'keydash' && state === 'keydash') {
         e.preventDefault(); ensureAudio(); onKeyDashInput(e.code, e.key); return;
@@ -1855,6 +1984,416 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       setIdleScreen();
     };
+
+    // ========================
+    // ASTRA MUSIC DECK (AUDIUS FULL STREAMS, APPLE STUDIO, SYNTH ENGINE & LOCAL MP3)
+    // ========================
+    const AUDIUS_STREAM = (id) => `https://api.audius.co/v1/tracks/${id}/stream?app_name=astra_reaction_lab`;
+
+    const MUSIC_LIBRARY = [
+      { id: 'kp_ll_remix', title: 'Legendary Lovers (Krewlex Remix)', artist: 'Katy Perry · Full 2:55', tag: 'POP', cls: 'pop', kind: 'stream',
+        url: AUDIUS_STREAM('9bJVprw'), sourceLabel: 'Audius Full HD' },
+      { id: 'kp_ll_orig',  title: 'Legendary Lovers (Official Studio)', artist: 'Katy Perry · Studio Preview', tag: 'POP', cls: 'pop', kind: 'stream',
+        url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/18/c1/a8/18c1a8e3-a59e-cf93-f39a-3a69ad1a48d0/mzaf_15041925356192754079.plus.aac.p.m4a',
+        sourceLabel: 'Official M4A' },
+      { id: 'kp_dh',       title: 'Dark Horse (ft. Juicy J)', artist: 'Katy Perry · Studio Preview', tag: 'POP', cls: 'pop', kind: 'stream',
+        url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c7/80/b7/c780b757-f2e8-9e40-c5b9-dd28b5fe1296/mzaf_9911645771464051186.plus.aac.p.m4a',
+        sourceLabel: 'Official M4A' },
+      { id: 'ph_murder',   title: 'Murder In My Mind', artist: 'KORDHELL · Full 2:25', tag: 'PHONK', cls: 'phonk', kind: 'stream',
+        url: AUDIUS_STREAM('xlEPXz'), sourceLabel: 'Audius Full HD' },
+      { id: 'ph_close',    title: 'Close Eyes', artist: 'DVRST · Full 2:11', tag: 'PHONK', cls: 'phonk', kind: 'stream',
+        url: AUDIUS_STREAM('z2AA0Rj'), sourceLabel: 'Audius Full HD' },
+      { id: 'ph_meta',     title: 'METAMORPHOSIS', artist: 'INTERWORLD · Full 2:23', tag: 'PHONK', cls: 'phonk', kind: 'stream',
+        url: AUDIUS_STREAM('AM1xAp3'), sourceLabel: 'Audius Full HD' },
+      { id: 'ph_rave',     title: 'RAVE (Remix)', artist: 'Dxrk ダーク · Full 3:43', tag: 'PHONK', cls: 'phonk', kind: 'stream',
+        url: AUDIUS_STREAM('V6O6r'), sourceLabel: 'Audius Full HD' },
+      { id: 'ph_br_passo', title: 'Passo Bem Solto (Brazilian Phonk)', artist: 'Brazilian Phonk · Full 2:08', tag: 'PHONK', cls: 'phonk', kind: 'stream',
+        url: AUDIUS_STREAM('oWGzR35'), sourceLabel: 'Audius Full HD' },
+      { id: 'ph_br_luta',  title: 'BRAZILIAN PHONK LUTA DIFICIL', artist: 'Brazilian Phonk · Full 2:06', tag: 'PHONK', cls: 'phonk', kind: 'stream',
+        url: AUDIUS_STREAM('P6jM2Xp'), sourceLabel: 'Audius Full HD' },
+      { id: 'synth_phonk', title: 'ASTRA Drift Phonk 808', artist: 'Built-in 136 BPM Synth', tag: 'SYNTH', cls: 'synth', kind: 'synth', preset: 'phonk',  bpm: 136 },
+      { id: 'synth_br',    title: 'Brazilian Rage Phonk',  artist: 'Built-in 150 BPM Synth', tag: 'SYNTH', cls: 'synth', kind: 'synth', preset: 'brazil', bpm: 150 },
+      { id: 'synth_pop',   title: 'Mystic Bhangra Pop',    artist: 'Built-in 126 BPM Synth', tag: 'SYNTH', cls: 'synth', kind: 'synth', preset: 'mystic', bpm: 126 },
+      { id: 'synth_cyber', title: 'Valorant Clutch Synth', artist: 'Built-in 128 BPM Synth', tag: 'SYNTH', cls: 'synth', kind: 'synth', preset: 'cyber',  bpm: 128 }
+    ];
+
+    const musicDeck = document.getElementById('musicDeck');
+    const musicDrawer = document.getElementById('musicDrawer');
+    const localAudioEl = document.getElementById('localAudioEl');
+    const musicVol = document.getElementById('musicVol');
+    const audioSeek = document.getElementById('audioSeek');
+    const audioTimeEl = document.getElementById('audioTime');
+    const btnLoopTrack = document.getElementById('btnLoopTrack');
+    const songSearchInput = document.getElementById('songSearchInput');
+    const searchResultsEl = document.getElementById('searchResults');
+
+    let currentTrackIdx = 0;
+    let isMusicPlaying = false;
+    let isTrackLoop = false;
+    let isSeekingAudio = false;
+    let synthIntervalId = null;
+    let synthStep = 0;
+    let masterMusicGain = null;
+    let cachedSearchTracks = [];
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getMusicGain() {
+      ensureAudio();
+      if (!masterMusicGain) {
+        masterMusicGain = audioCtx.createGain();
+        masterMusicGain.gain.value = (Number(musicVol.value) / 100) * 0.45;
+        masterMusicGain.connect(audioCtx.destination);
+      }
+      return masterMusicGain;
+    }
+
+    function stopSynthBeat() {
+      if (synthIntervalId) { clearInterval(synthIntervalId); synthIntervalId = null; }
+    }
+
+    function triggerDrum(type, gainNode, time, distortion = false) {
+      if (type === 'kick') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = distortion ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(distortion ? 155 : 130, time);
+        osc.frequency.exponentialRampToValueAtTime(34, time + 0.14);
+        g.gain.setValueAtTime(distortion ? 0.9 : 0.75, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+        osc.connect(g); g.connect(gainNode);
+        osc.start(time); osc.stop(time + 0.19);
+      } else if (type === 'snare') {
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.12, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'highpass'; filt.frequency.value = 950;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.32, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+        src.connect(filt); filt.connect(g); g.connect(gainNode);
+        src.start(time);
+      } else if (type === 'hat') {
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.04, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'highpass'; filt.frequency.value = 6500;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.14, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.038);
+        src.connect(filt); filt.connect(g); g.connect(gainNode);
+        src.start(time);
+      }
+    }
+
+    function triggerLead(freq, gainNode, time, dur = 0.14, wave = 'square', vol = 0.18) {
+      if (!freq) return;
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      osc.type = wave; osc2.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 1.498, time); // characteristic metallic 808 cowbell fifth
+      filt.type = 'bandpass'; filt.frequency.value = Math.min(4200, freq * 2.2); filt.Q.value = 1.6;
+      g.gain.setValueAtTime(vol, time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(filt); osc2.connect(filt); filt.connect(g); g.connect(gainNode);
+      osc.start(time); osc2.start(time);
+      osc.stop(time + dur + 0.01); osc2.stop(time + dur + 0.01);
+    }
+
+    function startSynthBeat(track) {
+      stopSynthBeat();
+      const out = getMusicGain();
+      synthStep = 0;
+      const stepMs = (60 / track.bpm / 4) * 1000;
+
+      const patterns = {
+        phonk: {
+          kicks:  [1,0,0,1, 0,0,1,0, 1,0,0,0, 0,1,0,0],
+          snares: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          melody: [523,0,622,0, 698,0,523,622, 0,784,0,698, 622,0,466,0],
+          wave: 'square', dist: true
+        },
+        brazil: {
+          kicks:  [1,0,1,0, 0,1,1,0, 1,0,1,0, 0,1,0,1],
+          snares: [0,0,0,1, 0,0,1,0, 0,0,0,1, 0,1,0,0],
+          melody: [392,392,0,466, 523,0,392,0, 587,0,523,466, 392,0,311,0],
+          wave: 'sawtooth', dist: true
+        },
+        mystic: {
+          kicks:  [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,0,1],
+          snares: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          melody: [440,554,587,0, 659,587,554,440, 0,554,587,659, 698,659,587,554],
+          wave: 'triangle', dist: false
+        },
+        cyber: {
+          kicks:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+          snares: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          melody: [220,0,261,293, 329,0,261,0, 246,0,293,329, 392,0,329,293],
+          wave: 'sawtooth', dist: false
+        }
+      };
+      const pat = patterns[track.preset] || patterns.phonk;
+      synthIntervalId = setInterval(() => {
+        if (!isMusicPlaying) return;
+        const t = audioCtx.currentTime;
+        const s = synthStep % 16;
+        if (pat.kicks[s]) triggerDrum('kick', out, t, pat.dist);
+        if (pat.snares[s]) triggerDrum('snare', out, t, pat.dist);
+        if (s % 2 === 1 || pat.kicks[s]) triggerDrum('hat', out, t, false);
+        if (pat.melody[s]) triggerLead(pat.melody[s], out, t, 0.14, pat.wave, pat.dist ? 0.17 : 0.22);
+        synthStep++;
+      }, stepMs);
+    }
+
+    function stopAllMusicSources() {
+      stopSynthBeat();
+      localAudioEl.pause();
+    }
+
+    function renderPlaylistUI() {
+      const grid = document.getElementById('playlistGrid');
+      const cur = MUSIC_LIBRARY[currentTrackIdx];
+      grid.innerHTML = MUSIC_LIBRARY.map((t, idx) => `
+        <button class="pl-item ${idx === currentTrackIdx ? 'active' : ''}" data-idx="${idx}">
+          <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <b>${escapeHtml(t.title)}</b><br/><span style="font-size:10.5px; color:var(--muted);">${escapeHtml(t.artist)}</span>
+          </div>
+          <span class="pl-tag ${escapeHtml(t.cls)}">${escapeHtml(t.tag)}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.m-chip').forEach(ch => {
+        ch.classList.toggle('active', cur && ch.dataset.track === cur.id && isMusicPlaying);
+      });
+    }
+
+    function playTrackByIndex(idx) {
+      if (idx < 0) idx = MUSIC_LIBRARY.length - 1;
+      if (idx >= MUSIC_LIBRARY.length) idx = 0;
+      currentTrackIdx = idx;
+      const track = MUSIC_LIBRARY[idx];
+      stopAllMusicSources();
+      isMusicPlaying = true;
+      musicDeck.classList.add('playing');
+      document.getElementById('btnMusicPlay').textContent = '⏸ Pause';
+      document.getElementById('musicTitle').textContent = track.title;
+      document.getElementById('musicArtist').textContent = `${track.artist} · [${track.tag}]`;
+
+      if (track.kind === 'synth') {
+        document.getElementById('musicSourceBadge').textContent = `Offline Synth · ${track.bpm} BPM`;
+        audioSeek.value = 0;
+        audioTimeEl.textContent = 'LIVE SYNTH';
+        startSynthBeat(track);
+      } else {
+        document.getElementById('musicSourceBadge').textContent = track.sourceLabel || (track.kind === 'local' ? 'Local MP3' : 'Live Stream');
+        localAudioEl.loop = isTrackLoop;
+        localAudioEl.src = track.url;
+        localAudioEl.volume = Number(musicVol.value) / 100;
+        audioTimeEl.textContent = 'Loading...';
+        const p = localAudioEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            document.getElementById('musicSourceBadge').textContent = 'Klik Play untuk memulai audio';
+          });
+        }
+      }
+      renderPlaylistUI();
+    }
+
+    function toggleMusicPlay() {
+      if (!isMusicPlaying) {
+        playTrackByIndex(currentTrackIdx);
+      } else {
+        isMusicPlaying = false;
+        musicDeck.classList.remove('playing');
+        document.getElementById('btnMusicPlay').textContent = '▶ Play';
+        stopAllMusicSources();
+        renderPlaylistUI();
+      }
+    }
+
+    async function searchOnlineTracks() {
+      const q = (songSearchInput.value || '').trim();
+      if (!q) return;
+      searchResultsEl.innerHTML = '<div style="font-size:11px; color:var(--cyan); padding:6px;">Mencari di Audius &amp; Apple Audio...</div>';
+
+      const enc = encodeURIComponent(q);
+      const audiusReq = fetch(`https://api.audius.co/v1/tracks/search?query=${enc}&app_name=astra_reaction_lab&limit=6`)
+        .then(r => r.json())
+        .then(d => (d.data || []).filter(t => t.is_streamable && t.id).map(t => ({
+          id: 'aud_' + t.id,
+          title: t.title || 'Untitled',
+          artist: `${(t.user && t.user.name) || 'Artist'} · Full ${formatTime(t.duration)}`,
+          tag: 'FULL',
+          cls: 'phonk',
+          kind: 'stream',
+          url: AUDIUS_STREAM(t.id),
+          sourceLabel: 'Audius Full HD'
+        })));
+
+      const itunesReq = fetch(`https://itunes.apple.com/search?term=${enc}&entity=song&limit=4`)
+        .then(r => r.json())
+        .then(d => (d.results || []).filter(t => t.previewUrl).map(t => ({
+          id: 'itu_' + t.trackId,
+          title: t.trackName || 'Track',
+          artist: `${t.artistName || 'Artist'} · Studio Preview`,
+          tag: 'APPLE',
+          cls: 'pop',
+          kind: 'stream',
+          url: t.previewUrl,
+          sourceLabel: 'Official M4A'
+        })));
+
+      const [audRes, ituRes] = await Promise.allSettled([audiusReq, itunesReq]);
+      const combined = [
+        ...(ituRes.status === 'fulfilled' ? ituRes.value : []),
+        ...(audRes.status === 'fulfilled' ? audRes.value : [])
+      ];
+      cachedSearchTracks = combined;
+
+      if (!combined.length) {
+        searchResultsEl.innerHTML = '<div style="font-size:11px; color:var(--red); padding:6px;">Tidak ada stream ditemukan. Coba kata kunci lain atau pakai MP3 Lokal.</div>';
+        return;
+      }
+
+      searchResultsEl.innerHTML = combined.map((t, i) => `
+        <button class="pl-item" data-sidx="${i}">
+          <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <b>${escapeHtml(t.title)}</b><br/><span style="font-size:10.5px; color:var(--muted);">${escapeHtml(t.artist)}</span>
+          </div>
+          <span class="pl-tag ${escapeHtml(t.cls)}">${escapeHtml(t.tag)}</span>
+        </button>
+      `).join('');
+    }
+
+    document.getElementById('musicQuickBar').addEventListener('click', (e) => {
+      const chip = e.target.closest('.m-chip');
+      if (!chip) return;
+      const idx = MUSIC_LIBRARY.findIndex(t => t.id === chip.dataset.track);
+      if (idx !== -1) playTrackByIndex(idx);
+    });
+
+    document.getElementById('playlistGrid').addEventListener('click', (e) => {
+      const item = e.target.closest('.pl-item');
+      if (!item) return;
+      playTrackByIndex(Number(item.dataset.idx));
+    });
+
+    searchResultsEl.addEventListener('click', (e) => {
+      const item = e.target.closest('.pl-item');
+      if (!item) return;
+      const picked = cachedSearchTracks[Number(item.dataset.sidx)];
+      if (!picked) return;
+      const existing = MUSIC_LIBRARY.findIndex(t => t.id === picked.id);
+      if (existing !== -1) {
+        playTrackByIndex(existing);
+      } else {
+        MUSIC_LIBRARY.unshift(picked);
+        playTrackByIndex(0);
+      }
+    });
+
+    document.getElementById('btnMusicPlay').onclick = toggleMusicPlay;
+    document.getElementById('btnMusicPrev').onclick = () => playTrackByIndex(currentTrackIdx - 1);
+    document.getElementById('btnMusicNext').onclick = () => playTrackByIndex(currentTrackIdx + 1);
+    btnLoopTrack.onclick = () => {
+      isTrackLoop = !isTrackLoop;
+      localAudioEl.loop = isTrackLoop;
+      btnLoopTrack.textContent = isTrackLoop ? '🔁 On' : '🔁 Off';
+      btnLoopTrack.classList.toggle('active', isTrackLoop);
+    };
+    document.getElementById('btnToggleMusicDrawer').onclick = (e) => {
+      const open = musicDrawer.classList.toggle('open');
+      e.target.textContent = open ? 'Tutup Player ▴' : 'Cari Lagu & Playlist ▾';
+    };
+
+    musicVol.oninput = () => {
+      const v = Number(musicVol.value) / 100;
+      localAudioEl.volume = v;
+      if (masterMusicGain) masterMusicGain.gain.value = v * 0.45;
+    };
+
+    audioSeek.oninput = () => {
+      isSeekingAudio = true;
+      if (Number.isFinite(localAudioEl.duration) && localAudioEl.duration > 0) {
+        const target = (Number(audioSeek.value) / 1000) * localAudioEl.duration;
+        audioTimeEl.textContent = `${formatTime(target)} / ${formatTime(localAudioEl.duration)}`;
+      }
+    };
+    audioSeek.onchange = () => {
+      if (Number.isFinite(localAudioEl.duration) && localAudioEl.duration > 0) {
+        localAudioEl.currentTime = (Number(audioSeek.value) / 1000) * localAudioEl.duration;
+      }
+      isSeekingAudio = false;
+    };
+
+    localAudioEl.ontimeupdate = () => {
+      if (MUSIC_LIBRARY[currentTrackIdx]?.kind === 'synth') return;
+      const cur = localAudioEl.currentTime || 0;
+      const dur = localAudioEl.duration;
+      if (Number.isFinite(dur) && dur > 0) {
+        if (!isSeekingAudio) audioSeek.value = Math.round((cur / dur) * 1000);
+        audioTimeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      } else {
+        audioTimeEl.textContent = `${formatTime(cur)} / Live`;
+      }
+    };
+    localAudioEl.onerror = () => {
+      if (MUSIC_LIBRARY[currentTrackIdx]?.kind !== 'synth') {
+        document.getElementById('musicSourceBadge').textContent = 'Stream gagal, coba track lain / MP3';
+      }
+    };
+
+    document.getElementById('btnSongSearch').onclick = searchOnlineTracks;
+    songSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchOnlineTracks();
+    });
+
+    document.getElementById('localAudioFiles').onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let firstIdx = -1;
+      for (const f of files) {
+        const cleanName = f.name.replace(/\.[^/.]+$/, '');
+        MUSIC_LIBRARY.unshift({
+          id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: cleanName,
+          artist: 'File Lokal Browser',
+          tag: 'MP3',
+          cls: 'synth',
+          kind: 'local',
+          url: URL.createObjectURL(f),
+          sourceLabel: 'Local MP3'
+        });
+        firstIdx = 0;
+      }
+      if (firstIdx !== -1) playTrackByIndex(0);
+    };
+
+    localAudioEl.onended = () => {
+      if (!isTrackLoop) playTrackByIndex(currentTrackIdx + 1);
+    };
+    renderPlaylistUI();
 
     setIdleScreen();
   </script>
