@@ -1,4 +1,4 @@
-const CACHE_NAME = 'astra-rxlab-v6';
+const CACHE_NAME = 'astra-rxlab-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,9 +8,24 @@ const CORE_ASSETS = [
   './assets/icon-512.png'
 ];
 
+const RANK_ASSETS = [
+  './assets/ranks/iron_1.png', './assets/ranks/iron_2.png', './assets/ranks/iron_3.png',
+  './assets/ranks/bronze_1.png', './assets/ranks/bronze_2.png', './assets/ranks/bronze_3.png',
+  './assets/ranks/silver_1.png', './assets/ranks/silver_2.png', './assets/ranks/silver_3.png',
+  './assets/ranks/gold_1.png', './assets/ranks/gold_2.png', './assets/ranks/gold_3.png',
+  './assets/ranks/platinum_1.png', './assets/ranks/platinum_2.png', './assets/ranks/platinum_3.png',
+  './assets/ranks/ascendant_1.png', './assets/ranks/ascendant_2.png', './assets/ranks/ascendant_3.png',
+  './assets/ranks/immortal_1.png', './assets/ranks/immortal_2.png', './assets/ranks/immortal_3.png',
+  './assets/ranks/radiant.png'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      // Best-effort precache of 22 rank emblems so full Rank Ladder works 100% offline
+      await Promise.allSettled(RANK_ASSETS.map((u) => cache.add(u)));
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -26,8 +41,26 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Offline cache-first for Google Fonts stylesheets & font binaries
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
-  // Strip query parameters to prevent cache bloat from arbitrary query strings
+  // Strip query parameters on same-origin assets to prevent cache bloat
   const cacheKey = url.origin + url.pathname;
   event.respondWith(
     fetch(req)

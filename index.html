@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#08090b" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: https:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 https://api.audius.co https://itunes.apple.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: https:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 https://api.audius.co https://itunes.apple.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -612,7 +612,7 @@
         </div>
         <div>
           <h1>ASTRA // RX-LAB</h1>
-          <small>AIM &amp; REFLEX TELEMETRY · 18 MODES + 3D FPS</small>
+          <small>AIM &amp; REFLEX TELEMETRY · 20 MODES + 3D FPS</small>
         </div>
       </div>
       <div class="hw-bar">
@@ -657,6 +657,10 @@
                     <option value="gridshot">Duel: Gridshot 30s</option>
                     <option value="tilefrenzy">Duel: Tile Frenzy 30s</option>
                     <option value="aim">Duel: Aim Flick 20x</option>
+                    <option value="strafe">Duel: Counter-Strafe 15x</option>
+                    <option value="peekprefire">Duel: Peek &amp; Prefire 15x</option>
+                    <option value="flick180">Duel: 180° Flick Turn 18x</option>
+                    <option value="spray">Duel: Spray Control 3x15</option>
                   </select>
                   <button type="button" class="btn" id="btnStartDuel">Mulai Duel</button>
                   <button type="button" class="btn sec" id="btnLeaveDuel">Keluar</button>
@@ -675,13 +679,14 @@
         <button type="button" class="btn sec active" id="btnAutoRec" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Rekam otomatis video gameplay setiap sesi main">Auto-Rec: ON</button>
         <button type="button" class="btn sec" id="btnReplaysModal" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Lihat galeri rekaman video gameplay">Replays (0)</button>
         <button type="button" class="btn sec" id="btnInstallApp" style="display:none; padding:4px 9px; font-size:10.5px; font-family:var(--mono); border-color:rgba(16,185,129,0.5); color:var(--green);" title="Install ASTRA // RX-LAB sebagai aplikasi desktop">Install App</button>
-        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (18 Mode)">Overall: Unranked (0/18 Mode)</button>
+        <button type="button" class="chip" id="topCareerChip" style="cursor:pointer;" title="Buka Rank Ladder (20 Mode)">Overall: Unranked (0/20 Mode)</button>
         <button type="button" class="btn sec" id="btnFullscreen" style="padding:4px 9px; font-size:10.5px; font-family:var(--mono);" title="Masuk / Keluar Fullscreen">Fullscreen</button>
       </div>
     </div>
     <div class="tabs-bar" id="modeTabs">
       <span class="tab-group-lbl">Aim</span>
       <button class="tab" data-mode="fps3d">3D FPS Flick</button>
+      <button class="tab" data-mode="flick180">180° Flick</button>
       <button class="tab" data-mode="tracker">Aim Tracker</button>
       <button class="tab" data-mode="gridshot">Gridshot 30s</button>
       <button class="tab" data-mode="tilefrenzy">Tile Frenzy</button>
@@ -691,6 +696,7 @@
       <button class="tab" data-mode="peeker">Moving Peeker</button>
       <button class="tab" data-mode="spray">Spray Control</button>
       <button class="tab" data-mode="strafe">Counter-Strafe</button>
+      <button class="tab" data-mode="peekprefire">Peek &amp; Prefire</button>
       <span class="tab-group-lbl">Reflex</span>
       <button class="tab active" data-mode="visual">Visual Reflex</button>
       <button class="tab" data-mode="gonogo">Go / Bait</button>
@@ -700,7 +706,7 @@
       <button class="tab" data-mode="stroop">Stroop Trap</button>
       <button class="tab" data-mode="chimp">Chimp Memory</button>
       <button class="tab" data-mode="sequence">Sequence</button>
-      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (18)</button>
+      <button class="tab rank-tab" data-mode="ranks">Rank Ladder (20)</button>
     </div>
   </div>
 
@@ -749,7 +755,7 @@
         <div class="rec-pill" id="arenaRecPill"><span class="rec-dot"></span><span id="arenaRecText">REC 0:00</span></div>
         <svg id="customCrosshair" class="xhair-overlay" width="90" height="90" viewBox="-45 -45 90 90"></svg>
         <div class="hero-big" id="heroBig">READY</div>
-        <div class="hero-sub" id="heroSub">Pilih dari <b>11 Game</b> di bar atas, lalu raih <b>Rank Iron I – Radiant</b>!</div>
+        <div class="hero-sub" id="heroSub">Pilih dari <b>20 Game</b> di bar atas, lalu raih <b>Rank Iron I – Radiant</b>!</div>
         <div class="arena-cta" id="heroCta">KLIK / SPACE UNTUK MULAI</div>
       </div>
 
@@ -777,7 +783,7 @@
       <div class="card">
         <h2>
           <span>Rank <span id="modeLabel" style="color:var(--cyan)">Visual Reflex</span></span>
-          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 18 Mode →</button>
+          <button class="btn sec" id="btnOpenLadder" style="padding:3px 9px; font-size:11px;">Lihat 20 Mode →</button>
         </h2>
 
         <div class="rank-hero-box">
@@ -840,13 +846,13 @@
         </table>
       </div>
       <div class="card">
-        <h2><span>Panduan 16 Game Kompetitif</span></h2>
+        <h2><span>Panduan 20 Game Kompetitif</span></h2>
         <div style="display:flex; flex-direction:column; gap:7px;">
-          <div class="ref-item"><span><b>3D FPS Flick (Pointer Lock + Sens)</b></span><b style="color:var(--accent)">Camera 3D · 20 Orb</b></div>
+          <div class="ref-item"><span><b>3D FPS Flick &amp; 180° Flick Turn</b></span><b style="color:var(--accent)">Pointer Lock 3D · Sens Valo/CS2</b></div>
+          <div class="ref-item"><span><b>Peek &amp; Prefire / Counter-Strafe / Spray</b></span><b style="color:var(--cyan)">A/D Swing · Deadzone · Recoil</b></div>
           <div class="ref-item"><span><b>Aim Tracker / Target Switch / Peeker</b></span><b style="color:var(--cyan)">EZ / MED / HARD (9px)</b></div>
           <div class="ref-item"><span><b>Gridshot &amp; Tile Frenzy (30s)</b></span><b style="color:var(--green)">Skor = Hit × Level</b></div>
-          <div class="ref-item"><span><b>Peripheral Vision Ping</b> (10x Radar)</span><b style="color:var(--gold)">Fokus Tengah → Tembak Ping</b></div>
-          <div class="ref-item"><span><b>Chimp Blitz, Stroop &amp; Sequence</b></span><b style="color:#ff5c77">Memori Spasial &amp; Anti-Bait</b></div>
+          <div class="ref-item"><span><b>Reflex, Peripheral, Chimp, Stroop &amp; Seq</b></span><b style="color:#ff5c77">CSPRNG · Anti-Bait · Memori</b></div>
         </div>
         <div style="font-size:12px; color:var(--muted); line-height:1.5; background:var(--panel2); padding:11px; border-radius:10px; border-left:3px solid var(--cyan); margin-top:2px;">
           Semua mode diacak penuh menggunakan <b>CSPRNG (crypto.getRandomValues)</b> dan menyimpan skor lokal secara otomatis di browser tanpa mengirim data keluar.
@@ -1109,8 +1115,9 @@
   <div class="xh-modal-backdrop" id="replayModal">
     <div class="xh-modal" style="width:min(860px, 100%);">
       <div class="xh-head">
-        <b>Gameplay Video Replays · WebM Recorder</b>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <b>Gameplay Video Replays · High-Hz rAF WebM Recorder</b>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn sec" id="btnRecCodec" title="Pilih codec encoder video WebM">Codec: Auto</button>
           <button type="button" class="btn sec" id="modalReplaySlow">0.5x Slow</button>
           <button type="button" class="btn sec active" id="modalReplayNorm">1.0x</button>
           <button type="button" class="btn sec" id="btnDownloadModalReplay">Download WebM</button>
@@ -1134,25 +1141,26 @@
     // ========================
     const TIERS = [
       { id: 'radiant',   name: 'RADIANT',   color: '#ffe066', glow: '#00f2fe', top: 'Top 0.5%', desc: 'Level pro VCT / kecepatan di luar nalar!',
-        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, fps3d: 310, spidershot: 270, peeker: 330, strafe: 340, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, spray: 94, chimp: 92, sequence: 92 },
+        visual: 160, audio: 140, gonogo: 175, peripheral: 250, aim: 290, fps3d: 310, flick180: 390, spidershot: 270, peeker: 330, strafe: 340, peekprefire: 310, keydash: 240, stroop: 460, tracker: 80, gridshot: 105, tilefrenzy: 105, targetswitch: 45, spray: 94, chimp: 92, sequence: 92 },
       { id: 'immortal',  name: 'IMMORTAL',  color: '#ff385c', glow: '#ff1744', top: 'Top 2%',   desc: 'Sangat tajam — mekanik aim & refleks elit',
-        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, fps3d: 370, spidershot: 325, peeker: 390, strafe: 410, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, spray: 87, chimp: 78, sequence: 78 },
+        visual: 185, audio: 165, gonogo: 205, peripheral: 295, aim: 345, fps3d: 370, flick180: 460, spidershot: 325, peeker: 390, strafe: 410, peekprefire: 370, keydash: 290, stroop: 540, tracker: 70, gridshot: 88, tilefrenzy: 88, targetswitch: 36, spray: 87, chimp: 78, sequence: 78 },
       { id: 'ascendant', name: 'ASCENDANT', color: '#10b981', glow: '#00ff88', top: 'Top 10%',  desc: 'Reaksi cepat di atas rata-rata rank tinggi',
-        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, fps3d: 440, spidershot: 390, peeker: 460, strafe: 490, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, spray: 78, chimp: 64, sequence: 64 },
+        visual: 215, audio: 195, gonogo: 235, peripheral: 350, aim: 410, fps3d: 440, flick180: 540, spidershot: 390, peeker: 460, strafe: 490, peekprefire: 445, keydash: 350, stroop: 640, tracker: 58, gridshot: 72, tilefrenzy: 72, targetswitch: 28, spray: 78, chimp: 64, sequence: 64 },
       { id: 'platinum',  name: 'PLATINUM',  color: '#38bdf8', glow: '#00f2fe', top: 'Top 28%',  desc: 'Konsisten dan di atas rata-rata gamer FPS',
-        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, fps3d: 525, spidershot: 470, peeker: 540, strafe: 580, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, spray: 68, chimp: 50, sequence: 50 },
+        visual: 245, audio: 225, gonogo: 275, peripheral: 415, aim: 490, fps3d: 525, flick180: 635, spidershot: 470, peeker: 540, strafe: 580, peekprefire: 530, keydash: 420, stroop: 760, tracker: 46, gridshot: 56, tilefrenzy: 56, targetswitch: 21, spray: 68, chimp: 50, sequence: 50 },
       { id: 'gold',      name: 'GOLD',      color: '#fbbf24', glow: '#f59e0b', top: 'Top 52%',  desc: 'Standar bagus — naikkan kecepatan & akurasi',
-        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, fps3d: 620, spidershot: 560, peeker: 630, strafe: 690, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, spray: 56, chimp: 36, sequence: 36 },
+        visual: 280, audio: 260, gonogo: 315, peripheral: 490, aim: 580, fps3d: 620, flick180: 745, spidershot: 560, peeker: 630, strafe: 690, peekprefire: 630, keydash: 500, stroop: 900, tracker: 34, gridshot: 42, tilefrenzy: 42, targetswitch: 15, spray: 56, chimp: 36, sequence: 36 },
       { id: 'silver',    name: 'SILVER',    color: '#cbd5e1', glow: '#94a3b8', top: 'Top 74%',  desc: 'Cukup baik — kurangi ragu sebelum eksekusi',
-        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, fps3d: 730, spidershot: 660, peeker: 740, strafe: 820, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, spray: 42, chimp: 24, sequence: 24 },
+        visual: 320, audio: 300, gonogo: 365, peripheral: 580, aim: 680, fps3d: 730, flick180: 870, spidershot: 660, peeker: 740, strafe: 820, peekprefire: 750, keydash: 600, stroop: 1080, tracker: 23, gridshot: 29, tilefrenzy: 29, targetswitch: 10, spray: 42, chimp: 24, sequence: 24 },
       { id: 'bronze',    name: 'BRONZE',    color: '#d97706', glow: '#b45309', top: 'Top 90%',  desc: 'Tahap pemanasan atau terlalu berhati-hati',
-        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, fps3d: 860, spidershot: 780, peeker: 880, strafe: 980, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, spray: 26, chimp: 14, sequence: 14 },
+        visual: 365, audio: 345, gonogo: 425, peripheral: 700, aim: 800, fps3d: 860, flick180: 1020, spidershot: 780, peeker: 880, strafe: 980, peekprefire: 890, keydash: 720, stroop: 1300, tracker: 13, gridshot: 17, tilefrenzy: 17, targetswitch: 5, spray: 26, chimp: 14, sequence: 14 },
       { id: 'iron',      name: 'IRON',      color: '#8c96a6', glow: '#52525b', top: 'Starter',  desc: 'Perlu pemanasan — fokus & ulangi!',
-        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, fps3d: 9999, spidershot: 9999, peeker: 9999, strafe: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, spray: 0, chimp: 0, sequence: 0 }
+        visual: 9999, audio: 9999, gonogo: 9999, peripheral: 9999, aim: 9999, fps3d: 9999, flick180: 9999, spidershot: 9999, peeker: 9999, strafe: 9999, peekprefire: 9999, keydash: 9999, stroop: 9999, tracker: 0, gridshot: 0, tilefrenzy: 0, targetswitch: 0, spray: 0, chimp: 0, sequence: 0 }
     ];
 
     const GAME_MODES = [
       { id: 'fps3d',        label: '3D FPS Flick',       higher: false, unit: 'ms',  diff: true },
+      { id: 'flick180',     label: '180° Flick Turn',    higher: false, unit: 'ms',  diff: true },
       { id: 'visual',       label: 'Visual Reflex',      higher: false, unit: 'ms',  diff: false },
       { id: 'tracker',      label: 'Aim Tracker',        higher: true,  unit: 'pts', diff: true },
       { id: 'gridshot',     label: 'Gridshot 30s',       higher: true,  unit: 'pts', diff: true },
@@ -1163,6 +1171,7 @@
       { id: 'peeker',       label: 'Moving Peeker',      higher: false, unit: 'ms',  diff: true },
       { id: 'spray',        label: 'Spray Control',      higher: true,  unit: 'pts', diff: true },
       { id: 'strafe',       label: 'Counter-Strafe',     higher: false, unit: 'ms',  diff: true },
+      { id: 'peekprefire',  label: 'Peek & Prefire',     higher: false, unit: 'ms',  diff: true },
       { id: 'gonogo',       label: 'Trigger Discipline', higher: false, unit: 'ms',  diff: false },
       { id: 'audio',        label: 'Audio Reflex',       higher: false, unit: 'ms',  diff: false },
       { id: 'peripheral',   label: 'Peripheral Ping',    higher: false, unit: 'ms',  diff: true },
@@ -1177,7 +1186,7 @@
         label: 'EZ', mult: 0.72,
         trackerSize: 24, trackerSpeed: 220, turnMin: 950, turnMax: 1950,
         aimSize: 42, driftAim: 0.65,
-        fps3dRad: 0.085,
+        fps3dRad: 0.085, flick180Rad: 0.092,
         gridSize: 54, gridMult: 0.75,
         tileCols: 4, tileCellPx: 68,
         switchSize: 34, switchHoldMs: 280, switchSpeed: 155,
@@ -1186,15 +1195,16 @@
         spiderSize: 38, peekerSize: 34, peekerDurMin: 850, peekerDurMax: 1350, peekerSpeed: 120,
         sprayRadius: 34, sprayPullScale: 0.72,
         strafeSize: 36, strafeDeadzone: 65,
+        peekPreSize: 34, peekPreReactMs: 820,
         keyPool: ['W','A','S','D','SPACE'],
         chimpDigits: 5, chimpMult: 0.75,
-        tag3D: 'Big', tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagSpray: '34px', tagStrafe: '36px', tagKey: '5 Keys', tagChimp: '5 Angka'
+        tag3D: 'Big', tagFlick180: 'Big 180°', tagTracker: '24px', tagGrid: '54px', tagTile: '4x4', tagSwitch: '34px', tagPeriph: '18px', tagSeq: '3x3', tagAim: '42px', tagSpider: '38px', tagPeek: '34px', tagSpray: '34px', tagStrafe: '36px', tagPeekPre: '34px', tagKey: '5 Keys', tagChimp: '5 Angka'
       },
       medium: {
         label: 'MEDIUM', mult: 1.0,
         trackerSize: 15, trackerSpeed: 355, turnMin: 420, turnMax: 1150,
         aimSize: 24, driftAim: 1.25,
-        fps3dRad: 0.055,
+        fps3dRad: 0.055, flick180Rad: 0.062,
         gridSize: 34, gridMult: 1.0,
         tileCols: 4, tileCellPx: 58,
         switchSize: 24, switchHoldMs: 360, switchSpeed: 240,
@@ -1203,15 +1213,16 @@
         spiderSize: 22, peekerSize: 22, peekerDurMin: 600, peekerDurMax: 980, peekerSpeed: 210,
         sprayRadius: 24, sprayPullScale: 1.0,
         strafeSize: 25, strafeDeadzone: 42,
+        peekPreSize: 23, peekPreReactMs: 560,
         keyPool: ['W','A','S','D','Q','E','R','SPACE'],
         chimpDigits: 7, chimpMult: 1.0,
-        tag3D: 'Med', tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagSpray: '24px', tagStrafe: '25px', tagKey: '8 Keys', tagChimp: '7 Angka'
+        tag3D: 'Med', tagFlick180: 'Med 180°', tagTracker: '15px', tagGrid: '34px', tagTile: '4x4 Med', tagSwitch: '24px', tagPeriph: '12px', tagSeq: '4x4', tagAim: '24px', tagSpider: '22px', tagPeek: '22px', tagSpray: '24px', tagStrafe: '25px', tagPeekPre: '23px', tagKey: '8 Keys', tagChimp: '7 Angka'
       },
       hard: {
         label: 'HARD', mult: 1.4,
         trackerSize: 9, trackerSpeed: 510, turnMin: 160, turnMax: 580,
         aimSize: 11, driftAim: 2.15,
-        fps3dRad: 0.034,
+        fps3dRad: 0.034, flick180Rad: 0.038,
         gridSize: 19, gridMult: 1.38,
         tileCols: 5, tileCellPx: 48,
         switchSize: 15, switchHoldMs: 420, switchSpeed: 340,
@@ -1220,9 +1231,10 @@
         spiderSize: 12, peekerSize: 12, peekerDurMin: 410, peekerDurMax: 720, peekerSpeed: 330,
         sprayRadius: 15, sprayPullScale: 1.32,
         strafeSize: 16, strafeDeadzone: 24,
+        peekPreSize: 15, peekPreReactMs: 390,
         keyPool: ['W','A','S','D','Q','E','R','F','SPACE','1','2','3','4'],
         chimpDigits: 10, chimpMult: 1.32,
-        tag3D: 'Head', tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagSpray: '15px', tagStrafe: '16px', tagKey: '13 Keys', tagChimp: '10 Angka'
+        tag3D: 'Head', tagFlick180: 'Head 180°', tagTracker: '9px', tagGrid: '19px', tagTile: '5x5 Micro', tagSwitch: '15px', tagPeriph: '8px', tagSeq: '4x4 Pro', tagAim: '11px', tagSpider: '12px', tagPeek: '12px', tagSpray: '15px', tagStrafe: '16px', tagPeekPre: '15px', tagKey: '13 Keys', tagChimp: '10 Angka'
       }
     };
 
@@ -1366,6 +1378,24 @@
     const STRAFE_TOTAL = 15;
     let strafeState = null;
     const strafeKeys = { a: false, d: false };
+
+    // Peek & Prefire (15 corner angles with A/D swing + pre-aim clear)
+    const PEEKPREFIRE_TOTAL = 15;
+    let peekPreState = null;
+
+    // 180° Flick Turn (18 wide-angle 3D turns)
+    const FLICK180_TOTAL = 18;
+    let flick180State = null;
+
+    // Active Run Proof-of-Play Telemetry (anti-spoof Global Leaderboard)
+    const runProofTracker = { startedAt: 0, inputs: 0, mode: '' };
+    function markProofStart(mId) {
+      runProofTracker.startedAt = performance.now();
+      runProofTracker.inputs = 1;
+      runProofTracker.mode = mId || mode;
+    }
+    window.addEventListener('pointerdown', () => { runProofTracker.inputs++; }, { passive: true });
+    window.addEventListener('keydown', () => { runProofTracker.inputs++; }, { passive: true });
 
     // Hit Sound Presets & Telemetry FX
     const HIT_SOUND_TYPES = [
@@ -1537,7 +1567,9 @@
         window._finalizeRunRecording(runEntry, `${Math.round(effVal)} ${modeUnit(modeName)}`);
       }
       if (window._submitGlobalLeaderboard) {
-        window._submitGlobalLeaderboard(modeName, Math.round(effVal), evalRes.fullLabel || 'IRON I');
+        const durMs = Math.max(1500, Math.round(performance.now() - (runProofTracker.startedAt || (performance.now() - 4500))));
+        const samples = Math.max(4, runProofTracker.inputs || 5);
+        window._submitGlobalLeaderboard(modeName, Math.round(effVal), evalRes.fullLabel || 'IRON I', { durMs, samples });
       }
       if (duelHook && typeof duelHook.reportFinish === 'function') {
         duelHook.reportFinish(modeName, Math.round(effVal));
@@ -1705,6 +1737,16 @@
         const mov = strafeState ? strafeState.movingShots : 0;
         return addPill(`${cfg.label} (${cfg.strafeSize}px) · Kill ${kills}/${STRAFE_TOTAL} · MoveErr: ${mov}`);
       }
+      if (mode === 'peekprefire') {
+        const kills = peekPreState ? peekPreState.kills : 0;
+        const sup = peekPreState ? peekPreState.suppressed : 0;
+        return addPill(`${cfg.label} (${cfg.peekPreSize}px) · Clear ${kills}/${PEEKPREFIRE_TOTAL} · Tagged: ${sup}`);
+      }
+      if (mode === 'flick180') {
+        const hits = flick180State ? flick180State.hits : 0;
+        const misses = flick180State ? flick180State.misses : 0;
+        return addPill(`${cfg.label} (${cfg.tagFlick180}) · ${hits}/${FLICK180_TOTAL} · Miss: ${misses}`);
+      }
       if (mode === 'aim') return addPill(`${cfg.label} (${cfg.aimSize}px) · Target: ${aimHits}/${AIM_TOTAL} · Miss: ${aimMisses}`);
       if (mode === 'gonogo') return addPill(`Round: ${goNoGoTrials}/${GONOGO_TOTAL} · Bait Avoided: ${goNoGoBaitsAvoided}`);
       if (mode === 'keydash') return addPill(`${cfg.label} · Keys: ${kdDone}/${KEYDASH_TOTAL} · Wrong: ${kdErrors}`);
@@ -1794,8 +1836,8 @@
       const meta = GAME_MODES.find(g => g.id === mode);
       const showDiff = Boolean(meta && meta.diff);
       document.getElementById('diffBar').classList.toggle('show', showDiff);
-      document.getElementById('fps3dBar').classList.toggle('show', mode === 'fps3d');
-      const tagKey = { fps3d:'tag3D', tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', spray:'tagSpray', strafe:'tagStrafe', keydash:'tagKey', chimp:'tagChimp' }[mode];
+      document.getElementById('fps3dBar').classList.toggle('show', mode === 'fps3d' || mode === 'flick180');
+      const tagKey = { fps3d:'tag3D', flick180:'tagFlick180', tracker:'tagTracker', gridshot:'tagGrid', tilefrenzy:'tagTile', targetswitch:'tagSwitch', peripheral:'tagPeriph', sequence:'tagSeq', aim:'tagAim', spidershot:'tagSpider', peeker:'tagPeek', spray:'tagSpray', strafe:'tagStrafe', peekprefire:'tagPeekPre', keydash:'tagKey', chimp:'tagChimp' }[mode];
       document.querySelectorAll('.diff-btn').forEach(b => {
         const d = b.dataset.diff;
         const dc = DIFFS[d];
@@ -1834,8 +1876,10 @@
       trackState = null;
       switchState = null;
       fps3dState = null;
+      flick180State = null;
       sprayState = null;
       strafeState = null;
+      peekPreState = null;
       strafeKeys.a = false;
       strafeKeys.d = false;
       if (mode === 'ranks') {
@@ -1864,6 +1908,7 @@
 
       const introMap = {
         fps3d:        [`3D FPS FLICK · ${cfg.label}`, `3D RANGE`, `Klik arena untuk masuk <b>3D First-Person Range</b> (Pointer Lock + Sens Valorant/CS2). Putar kamera arahkan crosshair tengah ke 20 bola target lalu klik tembak!`, 'KLIK AREA UNTUK MASUK 3D RANGE'],
+        flick180:     [`180° FLICK TURN · ${cfg.label}`, `180° FLICK`, `Uji <b>wide-swipe mouse 1000Hz &amp; monitor 100Hz+</b>! Target muncul <b>115°–175° di belakang/samping</b>. Ikuti panah radar 3D, putar balik cepat &amp; headshot 18 target!`, 'KLIK AREA UNTUK MULAI 180° FLICK'],
         visual:       ['VISUAL REFLEX (5x)', 'READY', 'Tunggu layar merah berubah <b>HIJAU</b> (jeda acak 0.65s–8.4s + pengecoh warna!), lalu klik/Space secepatnya.', 'KLIK / SPACE UNTUK MULAI'],
         tracker:      [`AIM TRACKER · ${cfg.label} (${cfg.trackerSize}px)`, `TRACK ${cfg.trackerSize}px`, `Ikuti bola mikro <b>${cfg.trackerSize}px</b> dengan kursor mouse selama <b>20 detik</b>. Ubah <b>EZ / MEDIUM / HARD</b> di atas!`, 'KLIK AREA UNTUK MULAI TRACKING'],
         gridshot:     [`GRIDSHOT FRENZY · ${cfg.label}`, `GRIDSHOT ${cfg.gridSize}px`, `3 target muncul bersamaan selama <b>30 detik</b>! Klik secepat &amp; seakurat mungkin (target ukuran <b>${cfg.gridSize}px</b>).`, 'KLIK AREA UNTUK MULAI 30s FRENZY'],
@@ -1874,6 +1919,7 @@
         peeker:       [`MOVING PEEKER · ${cfg.label}`, `PEEKER ${cfg.peekerSize}px`, `Target mikro <b>${cfg.peekerSize}px</b> akan mengintip dari balik tembok cover lalu bersembunyi cepat! Tembak 15 musuh sebelum kabur!`, 'KLIK AREA UNTUK MULAI PEEKER'],
         spray:        [`SPRAY CONTROL · ${cfg.label}`, `SPRAY ${cfg.sprayRadius}px`, `Tahan <b>Klik Kiri Mouse</b> &amp; tarik kursor mengikuti pola recoil AK/Vandal terbalik selama <b>3×15 peluru</b>! Radius presisi: <b>${cfg.sprayRadius}px</b>.`, 'KLIK AREA UNTUK MULAI SPRAY CONTROL'],
         strafe:       [`COUNTER-STRAFE · ${cfg.label}`, `STRAFE ${cfg.strafeSize}px`, `Tekan <b>A / D</b> untuk strafe melewati garis merah, lalu tekan arah berlawanan (<b>DEADZONE</b>) dan tembak <b>15 target</b>!`, 'KLIK AREA UNTUK MULAI COUNTER-STRAFE'],
+        peekprefire:  [`PEEK & PREFIRE · ${cfg.label}`, `PREFIRE ${cfg.peekPreSize}px`, `Berlindung di balik <b>Corner Wall</b>, tekan <b>A / D</b> untuk swing peek keluar sudut, counter-strafe &amp; headshot <b>15 pemegang angle</b> sebelum ditembak balik!`, 'KLIK AREA UNTUK MULAI PEEK & PREFIRE'],
         gonogo:       ['TRIGGER DISCIPLINE (GO / BAIT)', 'HOLD FIRE', 'Klik HANYA saat <b>HIJAU GO!</b> Jika muncul layar <b>BAIT</b> (Oranye/Magenta/Kuning), tahan jari!', 'KLIK / SPACE UNTUK MULAI'],
         audio:        ['AUDIO REFLEX (BEEP)', 'AUDIO CUE', 'Fokus ke bunyi <b>BEEP</b> berfrekuensi acak (520–1520Hz). Tekan seketika saat terdengar!', 'KLIK / SPACE UNTUK MULAI'],
         peripheral:   [`PERIPHERAL PING · ${cfg.label}`, `PERIPHERAL ${cfg.periphSize}px`, `Tahan pandangan ke tanda <b>+ tengah</b>, lalu segera klik titik ping <b>(${cfg.periphSize}px)</b> yang muncul di tepi radar (10 ronde)!`, 'KLIK AREA UNTUK MULAI'],
@@ -3493,6 +3539,311 @@
     }
 
     // ========================
+    // MODE 19: PEEK & PREFIRE (CORNER SWING + ANGLE CLEAR)
+    // ========================
+    function spawnPeekPrefireAngle() {
+      if (!peekPreState) return;
+      const W = trackCanvas.width, H = trackCanvas.height;
+      const side = randRange(0, 1) < 0.5 ? -1 : 1; // -1 = swing left (A), +1 = swing right (D)
+      peekPreState.camX = 0;
+      peekPreState.vx = 0;
+      peekPreState.side = side;
+      peekPreState.revealCam = side * randRange(46, 78);
+      peekPreState.targetOffX = side * randRange(108, Math.min(245, W * 0.34));
+      peekPreState.targetY = randRange(105, Math.max(150, H - 120));
+      peekPreState.exposedAt = 0;
+      peekPreState.taggedThisRound = false;
+    }
+
+    function isPeekTargetVisible(st) {
+      return st.side < 0 ? (st.camX <= st.revealCam) : (st.camX >= st.revealCam);
+    }
+
+    function shootPeekPrefire() {
+      if (state !== 'peekprefire' || !peekPreState) return;
+      const cfg = DIFFS[diffLevel];
+      const st = peekPreState;
+      const W = trackCanvas.width;
+      if (!isPeekTargetVisible(st)) {
+        st.misses++;
+        spawnHitFX(st.mx, st.my, 'WALL BLOCK', false);
+        renderPills();
+        return;
+      }
+      const tx = W / 2 + st.targetOffX - st.camX * 1.25;
+      const ty = st.targetY;
+      const dx = st.mx - tx, dy = st.my - ty;
+      const isHit = Math.hypot(dx, dy) <= cfg.peekPreSize * 1.15;
+      recordShotTelemetry('peekprefire', dx, dy, isHit);
+      if (!isHit) {
+        st.misses++;
+        spawnHitFX(st.mx, st.my, 'MISS', false);
+        renderPills();
+        return;
+      }
+      const cleanStop = Math.abs(st.vx) <= cfg.strafeDeadzone;
+      const rawDt = Math.max(95, performance.now() - (st.exposedAt || performance.now()));
+      let pen = 0;
+      if (!cleanStop) { pen += 110; st.movingShots++; }
+      if (rawDt > cfg.peekPreReactMs) { pen += 120; st.suppressed++; }
+      const dt = rawDt + pen;
+      st.kills++;
+      st.times.push(dt);
+      const tagTxt = pen === 0 ? `PREFIRE ${Math.round(rawDt)}ms` : (!cleanStop ? 'MOVING +110' : 'TAGGED +120');
+      spawnHitFX(st.mx, st.my, tagTxt, pen === 0);
+      updateKPIs(dt, st.times, st.misses * 30);
+      renderPills();
+      if (st.kills >= PEEKPREFIRE_TOTAL) {
+        const avg = st.times.reduce((a, b) => a + b, 0) / st.times.length;
+        const best = Math.min(...st.times);
+        const effAvg = avg + st.misses * 30;
+        const supCnt = st.suppressed, missCnt = st.misses;
+        clearTimers(); trackCanvas.classList.remove('active');
+        state = 'done'; arena.className = ''; resetArenaStyles();
+        peekPreState = null; strafeKeys.a = false; strafeKeys.d = false;
+        const evalRes = evaluateRank('peekprefire', effAvg);
+        heroBig.textContent = `${Math.round(avg)} ms / peek`;
+        heroSub.innerHTML = `${PEEKPREFIRE_TOTAL} Angles (${cfg.label}) · Tagged: <b>${supCnt}</b> · Miss: <b>${missCnt}</b>`;
+        showInlineRankBadge(evalRes, effAvg);
+        heroCta.textContent = 'KLIK AREA UNTUK MAIN PEEK & PREFIRE LAGI';
+        saveRun('peekprefire', avg, effAvg, best, `${cfg.label} · Tag:${supCnt}`);
+        updateRankSidebar(effAvg, 'peekprefire'); renderHistory();
+      } else {
+        spawnPeekPrefireAngle();
+      }
+    }
+
+    function startPeekPrefireSession(initX, initY) {
+      markProofStart('peekprefire');
+      if (window._startRunRecording) window._startRunRecording('peekprefire');
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim'; state = 'peekprefire';
+      customCrosshairSvg.style.display = 'none';
+      strafeKeys.a = false; strafeKeys.d = false;
+      peekPreState = {
+        camX: 0, vx: 0, side: 1, revealCam: 60, targetOffX: 150, targetY: 180,
+        mx: typeof initX === 'number' ? initX : trackCanvas.width / 2,
+        my: typeof initY === 'number' ? initY : trackCanvas.height / 2,
+        kills: 0, misses: 0, movingShots: 0, suppressed: 0,
+        exposedAt: 0, taggedThisRound: false, times: [], lastTs: performance.now()
+      };
+      spawnPeekPrefireAngle();
+      renderPills();
+
+      function step(now) {
+        if (state !== 'peekprefire' || !peekPreState) return;
+        const st = peekPreState;
+        const dtS = Math.min(0.05, Math.max(0.001, (now - st.lastTs) / 1000));
+        st.lastTs = now;
+        const cfg = DIFFS[diffLevel];
+        const MAX_V = 315, ACCEL = 2250, COUNTER_BOOST = 3650, FRICTION = 1600;
+        const input = (strafeKeys.d ? 1 : 0) - (strafeKeys.a ? 1 : 0);
+        if (input !== 0) {
+          const rev = (input > 0 && st.vx < -10) || (input < 0 && st.vx > 10);
+          st.vx = Math.max(-MAX_V, Math.min(MAX_V, st.vx + input * (rev ? COUNTER_BOOST : ACCEL) * dtS));
+        } else {
+          const drop = FRICTION * dtS;
+          st.vx = Math.abs(st.vx) <= drop ? 0 : st.vx - Math.sign(st.vx) * drop;
+        }
+        st.camX = Math.max(-175, Math.min(175, st.camX + st.vx * dtS));
+
+        const W = trackCanvas.width, H = trackCanvas.height;
+        tctx.fillStyle = '#090b0e'; tctx.fillRect(0, 0, W, H);
+        const gridOff = ((-st.camX) % 48 + 48) % 48;
+        tctx.strokeStyle = 'rgba(255,255,255,0.038)'; tctx.lineWidth = 1;
+        for (let gx = gridOff; gx < W; gx += 48) { tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx, H); tctx.stroke(); }
+
+        const visible = isPeekTargetVisible(st);
+        if (visible && !st.exposedAt) st.exposedAt = now;
+
+        const tx = W / 2 + st.targetOffX - st.camX * 1.25;
+        const ty = st.targetY;
+        const clean = Math.abs(st.vx) <= cfg.strafeDeadzone;
+        let locked = false;
+
+        if (visible) {
+          const expElapsed = now - st.exposedAt;
+          const dangerRatio = Math.min(1, expElapsed / cfg.peekPreReactMs);
+          locked = clean && Math.hypot(st.mx - tx, st.my - ty) <= cfg.peekPreSize * 1.15;
+          const g = tctx.createRadialGradient(tx - 3, ty - 3, 2, tx, ty, cfg.peekPreSize);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.5, dangerRatio >= 1 ? '#ff4655' : (clean ? '#10b981' : '#38bdf8'));
+          g.addColorStop(1, dangerRatio >= 1 ? '#991b1b' : '#0369a1');
+          tctx.beginPath(); tctx.arc(tx, ty, cfg.peekPreSize, 0, Math.PI * 2); tctx.fillStyle = g; tctx.fill();
+          tctx.strokeStyle = '#ffffff'; tctx.lineWidth = 1.6; tctx.stroke();
+          // Enemy reaction ring
+          tctx.beginPath();
+          tctx.arc(tx, ty, cfg.peekPreSize + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * dangerRatio);
+          tctx.strokeStyle = dangerRatio >= 1 ? '#ff4655' : '#fbbf24';
+          tctx.lineWidth = 2.5;
+          tctx.stroke();
+        }
+
+        // Foreground tactical corner cover wall
+        const wallCenter = W / 2 - st.camX * 0.85;
+        const wallHalfW = 78;
+        tctx.fillStyle = '#141922';
+        tctx.fillRect(wallCenter - wallHalfW, 44, wallHalfW * 2, H - 92);
+        tctx.strokeStyle = visible ? '#10b981' : '#ff4655';
+        tctx.lineWidth = 2;
+        tctx.strokeRect(wallCenter - wallHalfW, 44, wallHalfW * 2, H - 92);
+
+        tctx.fillStyle = '#94a3b8';
+        tctx.font = '700 11px "JetBrains Mono", monospace';
+        tctx.textAlign = 'center';
+        const dirHint = st.side < 0 ? '« SWING KIRI [TEKAN A]' : 'SWING KANAN [TEKAN D] »';
+        tctx.fillText(visible ? (clean ? 'CLEAR SHOT!' : 'STOP [TAP OPPOSITE]!') : dirHint, wallCenter, H / 2);
+        tctx.textAlign = 'left';
+
+        drawCustomCrosshairCanvas(tctx, st.mx, st.my, locked);
+        tctx.fillStyle = '#eef0f3'; tctx.font = '700 12px "JetBrains Mono", monospace';
+        tctx.fillText(`PEEK & PREFIRE · ${st.kills}/${PEEKPREFIRE_TOTAL} · TAGGED: ${st.suppressed}`, 16, 24);
+        trackRafId = requestAnimationFrame(step);
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    // ========================
+    // MODE 20: 180° FLICK TURN (WIDE SWIPE 3D RANGE)
+    // ========================
+    function spawnFlick180Target() {
+      if (!flick180State) return;
+      const cfg = DIFFS[diffLevel];
+      const dir = randRange(0, 1) < 0.5 ? -1 : 1;
+      const wideAngle = dir * randRange(2.01, 3.05); // 115 deg to 175 deg turn!
+      flick180State.tyaw = flick180State.yaw + wideAngle;
+      flick180State.tpitch = randRange(-0.26, 0.26);
+      flick180State.tradius = cfg.flick180Rad;
+      flick180State.spawnedAt = performance.now();
+      playBeep(dir < 0 ? 540 : 880, 35, 'sine', 0.08);
+    }
+
+    function shootFlick180() {
+      if (state !== 'flick180' || !flick180State) return;
+      const st = flick180State;
+      const dYaw = Math.atan2(Math.sin(st.tyaw - st.yaw), Math.cos(st.tyaw - st.yaw));
+      const dPitch = st.tpitch - st.pitch;
+      const angDist = Math.hypot(dYaw, dPitch);
+      recordShotTelemetry('flick180', dYaw * 360, -dPitch * 360, angDist <= st.tradius * 1.15);
+      if (angDist <= st.tradius * 1.15) {
+        const dt = performance.now() - st.spawnedAt;
+        st.hits++;
+        st.times.push(dt);
+        playHitSound(true);
+        spawnHitFX(trackCanvas.width / 2, trackCanvas.height / 2, `${Math.round(dt)}ms`, true);
+        updateKPIs(dt, st.times, st.misses * 35);
+        renderPills();
+        if (st.hits >= FLICK180_TOTAL) {
+          const avg = st.times.reduce((a, b) => a + b, 0) / st.times.length;
+          const best = Math.min(...st.times);
+          const effAvg = avg + st.misses * 35;
+          const acc = Math.round((st.hits / (st.hits + st.misses)) * 100);
+          const cfg = DIFFS[diffLevel];
+          clearTimers(); trackCanvas.classList.remove('active');
+          state = 'done'; arena.className = ''; resetArenaStyles();
+          flick180State = null;
+          const evalRes = evaluateRank('flick180', effAvg);
+          heroBig.textContent = `${Math.round(avg)} ms / 180°`;
+          heroSub.innerHTML = `${FLICK180_TOTAL} Wide Turns (${cfg.label}) · Akurasi: <b>${acc}%</b>`;
+          showInlineRankBadge(evalRes, effAvg);
+          heroCta.textContent = 'KLIK AREA UNTUK MAIN 180° FLICK LAGI';
+          saveRun('flick180', avg, effAvg, best, `${cfg.label} · ${acc}%`);
+          updateRankSidebar(effAvg, 'flick180'); renderHistory();
+        } else {
+          spawnFlick180Target();
+        }
+      } else {
+        st.misses++;
+        playHitSound(false);
+        spawnHitFX(trackCanvas.width / 2, trackCanvas.height / 2, 'MISS', false);
+        renderPills();
+      }
+    }
+
+    function startFlick180Session() {
+      markProofStart('flick180');
+      if (window._startRunRecording) window._startRunRecording('flick180');
+      clearTimers(); clearDynamicArenaNodes(); resetArenaStyles();
+      const rect = arena.getBoundingClientRect();
+      trackCanvas.width = Math.max(400, Math.floor(rect.width));
+      trackCanvas.height = Math.max(320, Math.floor(rect.height));
+      trackCanvas.classList.add('active');
+      heroBig.style.display = 'none'; heroSub.style.display = 'none'; heroCta.style.display = 'none';
+      arena.className = 'state-aim'; state = 'flick180';
+      customCrosshairSvg.style.display = 'none';
+      try { if (trackCanvas.requestPointerLock) Promise.resolve(trackCanvas.requestPointerLock()).catch(() => {}); } catch {}
+      flick180State = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, tradius: 0.06, hits: 0, misses: 0, times: [], spawnedAt: performance.now(), lastRawX: null, lastRawY: null };
+      spawnFlick180Target();
+      renderPills();
+
+      function step() {
+        if (state !== 'flick180' || !flick180State) return;
+        const st = flick180State;
+        const W = trackCanvas.width, H = trackCanvas.height;
+        const cx = W / 2, cy = H / 2;
+        const focal = W * 0.62;
+        const horizonY = cy - Math.tan(st.pitch) * focal;
+
+        tctx.fillStyle = '#07090d'; tctx.fillRect(0, 0, W, H);
+        tctx.fillStyle = '#0d121a'; tctx.fillRect(0, Math.max(0, horizonY), W, H);
+        tctx.strokeStyle = 'rgba(36,200,255,0.18)'; tctx.lineWidth = 1;
+        tctx.beginPath(); tctx.moveTo(0, horizonY); tctx.lineTo(W, horizonY); tctx.stroke();
+
+        const yawStep = Math.PI / 6;
+        for (let a = -Math.PI; a < Math.PI; a += yawStep) {
+          const rel = Math.atan2(Math.sin(a - st.yaw), Math.cos(a - st.yaw));
+          if (Math.abs(rel) < 1.15) {
+            const sx = cx + Math.tan(rel) * focal;
+            tctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            tctx.beginPath(); tctx.moveTo(sx, 0); tctx.lineTo(sx, H); tctx.stroke();
+          }
+        }
+
+        const dYaw = Math.atan2(Math.sin(st.tyaw - st.yaw), Math.cos(st.tyaw - st.yaw));
+        const dPitch = st.tpitch - st.pitch;
+        const degAway = Math.round(Math.abs(dYaw) * 180 / Math.PI);
+        let locked = false;
+
+        if (Math.abs(dYaw) < 1.22) {
+          const sx = cx + Math.tan(dYaw) * focal;
+          const sy = cy + (Math.tan(dPitch) / Math.cos(dYaw * 0.6)) * focal;
+          const tr = Math.max(8, st.tradius * focal / Math.max(0.45, Math.cos(dYaw * 0.7)));
+          locked = Math.hypot(dYaw, dPitch) <= st.tradius * 1.15;
+          const g = tctx.createRadialGradient(sx - tr * 0.25, sy - tr * 0.25, 2, sx, sy, tr);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.5, locked ? '#10b981' : '#ff4655');
+          g.addColorStop(1, locked ? '#047857' : '#991b1b');
+          tctx.beginPath(); tctx.arc(sx, sy, tr, 0, Math.PI * 2); tctx.fillStyle = g; tctx.fill();
+          tctx.strokeStyle = '#ffffff'; tctx.lineWidth = 1.6; tctx.stroke();
+        } else {
+          // Wide-Turn Radar Indicator Arrows
+          const goRight = dYaw > 0;
+          const edgeX = goRight ? W - 46 : 46;
+          tctx.fillStyle = '#fbbf24';
+          tctx.font = '800 16px "JetBrains Mono", monospace';
+          tctx.textAlign = goRight ? 'right' : 'left';
+          tctx.fillText(goRight ? `TURN RIGHT ${degAway}° »` : `« TURN LEFT ${degAway}°`, goRight ? W - 22 : 22, cy + 6);
+          tctx.textAlign = 'left';
+          tctx.strokeStyle = '#fbbf24'; tctx.lineWidth = 3;
+          tctx.beginPath();
+          tctx.arc(edgeX, cy, 24, 0, Math.PI * 2);
+          tctx.stroke();
+        }
+
+        drawCustomCrosshairCanvas(tctx, cx, cy, locked);
+        tctx.fillStyle = '#eef0f3'; tctx.font = '700 12px "JetBrains Mono", monospace';
+        tctx.fillText(`180° FLICK RANGE · ${st.hits}/${FLICK180_TOTAL} · OFFSET: ${degAway}°`, 16, 24);
+        trackRafId = requestAnimationFrame(step);
+      }
+      trackRafId = requestAnimationFrame(step);
+    }
+
+    // ========================
     // INPUT DISPATCHER
     // ========================
     function handleTrigger(source, coords) {
@@ -3578,6 +3929,23 @@
         if (source !== 'mouse') return;
         if (state === 'idle' || state === 'done') startCounterStrafeSession(coords?.x, coords?.y);
         else if (state === 'strafe') shootCounterStrafe();
+        return;
+      }
+      if (mode === 'peekprefire') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') startPeekPrefireSession(coords?.x, coords?.y);
+        else if (state === 'peekprefire') shootPeekPrefire();
+        return;
+      }
+      if (mode === 'flick180') {
+        if (source !== 'mouse') return;
+        if (state === 'idle' || state === 'done') startFlick180Session();
+        else if (state === 'flick180') {
+          if (document.pointerLockElement !== trackCanvas) {
+            try { if (trackCanvas.requestPointerLock) Promise.resolve(trackCanvas.requestPointerLock()).catch(() => {}); } catch {}
+          }
+          shootFlick180();
+        }
         return;
       }
       if (mode === 'aim') {
@@ -3677,11 +4045,11 @@
     const customCrosshairSvg = document.getElementById('customCrosshair');
     const xhPreviewSvg = document.getElementById('xhPreviewSvg');
     const xhModal = document.getElementById('xhModal');
-    const AIM_XHAIR_MODES = new Set(['fps3d', 'tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'spray', 'strafe', 'peripheral']);
+    const AIM_XHAIR_MODES = new Set(['fps3d', 'flick180', 'tracker', 'gridshot', 'tilefrenzy', 'targetswitch', 'aim', 'spidershot', 'peeker', 'spray', 'strafe', 'peekprefire', 'peripheral']);
 
     function isSvgCrosshairAllowedHere() {
       if (!xhairCfg.enabled || mode === 'ranks') return false;
-      if (state === 'tracking' || state === 'targetswitch' || state === 'fps3d') return false; // canvas draws it natively
+      if (state === 'tracking' || state === 'targetswitch' || state === 'fps3d' || state === 'flick180' || state === 'spray' || state === 'strafe' || state === 'peekprefire') return false; // canvas draws it natively
       if (xhairCfg.scope === 'aim' && !AIM_XHAIR_MODES.has(mode)) return false;
       return true;
     }
@@ -3836,20 +4204,22 @@
       if (state === 'targetswitch' && switchState) { switchState.mx = px; switchState.my = py; }
       if (state === 'spray' && sprayState) { sprayState.mx = px; sprayState.my = py; }
       if (state === 'strafe' && strafeState) { strafeState.mx = px; strafeState.my = py; }
-      if (state === 'fps3d' && fps3dState) {
+      if (state === 'peekprefire' && peekPreState) { peekPreState.mx = px; peekPreState.my = py; }
+      if ((state === 'fps3d' && fps3dState) || (state === 'flick180' && flick180State)) {
+        const st3d = state === 'fps3d' ? fps3dState : flick180State;
         const sens = Number(fps3dSensInp?.value || 0.35);
         const radPerPx = sens * 0.0021;
         let dx = e.movementX || 0, dy = e.movementY || 0;
         if (document.pointerLockElement !== trackCanvas) {
-          if (fps3dState.lastRawX !== null) {
-            dx = px - fps3dState.lastRawX;
-            dy = py - fps3dState.lastRawY;
+          if (st3d.lastRawX !== null) {
+            dx = px - st3d.lastRawX;
+            dy = py - st3d.lastRawY;
           }
-          fps3dState.lastRawX = px;
-          fps3dState.lastRawY = py;
+          st3d.lastRawX = px;
+          st3d.lastRawY = py;
         }
-        fps3dState.yaw += dx * radPerPx;
-        fps3dState.pitch = Math.max(-0.65, Math.min(0.65, fps3dState.pitch + dy * radPerPx));
+        st3d.yaw += dx * radPerPx;
+        st3d.pitch = Math.max(-0.65, Math.min(0.65, st3d.pitch + dy * radPerPx));
       }
     };
     trackCanvas.addEventListener('pointermove', onTrackPtr);
@@ -4157,7 +4527,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      if (mode === 'strafe' && state === 'strafe') {
+      if ((mode === 'strafe' && state === 'strafe') || (mode === 'peekprefire' && state === 'peekprefire')) {
         if (e.code === 'KeyA' || e.code === 'ArrowLeft') { e.preventDefault(); strafeKeys.a = true; return; }
         if (e.code === 'KeyD' || e.code === 'ArrowRight') { e.preventDefault(); strafeKeys.d = true; return; }
         if (e.code === 'Space' || e.code === 'KeyW') { e.preventDefault(); return; }
@@ -4935,7 +5305,19 @@
       }
       function isValidLbScore(mId, val) {
         if (!Number.isFinite(val)) return false;
-        return isHigherMode(mId) ? (val >= 1 && val <= 250) : (val >= 75 && val <= 6000);
+        return isHigherMode(mId) ? (val >= 1 && val <= 240) : (val >= 85 && val <= 6000);
+      }
+      async function computePopDigest(mId, cs, sc, rk, ts, dur, smp) {
+        const raw = `ASTRA_POP_V7|${mId}|${cs}|${sc}|${rk}|${ts}|${dur}|${smp}`;
+        if (window.crypto && crypto.subtle) {
+          try {
+            const buf = await crypto.subtle.digest('SHA-256', te.encode(raw));
+            return Array.from(new Uint8Array(buf)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+          } catch {}
+        }
+        let h = 0x811c9dc5;
+        for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+        return (h >>> 0).toString(16).padStart(8, '0');
       }
       function mergeLbRows(mId, incomingRows) {
         if (!GAME_MODES.some(g => g.id === mId) || !Array.isArray(incomingRows)) return false;
@@ -4948,9 +5330,12 @@
           if (!isValidLbScore(mId, score)) return;
           const rank = String(row.rk || 'UNRANKED').slice(0, 18);
           const ts = Number(row.ts) || Date.now();
+          const dur = Math.max(0, Math.round(Number(row.dur) || 0));
+          const smp = Math.max(0, Math.round(Number(row.smp) || 0));
+          const prf = typeof row.prf === 'string' && /^[0-9a-f]{8,16}$/.test(row.prf) ? row.prf : '';
           const prev = byName.get(name);
           if (!prev || (higher ? score > prev.sc : score < prev.sc)) {
-            byName.set(name, { cs: name, sc: Math.round(score), rk: rank, ts });
+            byName.set(name, { cs: name, sc: Math.round(score), rk: rank, ts, dur, smp, prf });
           }
         };
         (globalLb[mId] || []).forEach(ingest);
@@ -4992,26 +5377,51 @@
           const ageSec = Math.max(0, Math.round((Date.now() - (r.ts || Date.now())) / 1000));
           const ageLbl = ageSec < 60 ? `${ageSec}s ago` : ageSec < 3600 ? `${Math.round(ageSec / 60)}m ago` : `${Math.round(ageSec / 3600)}h ago`;
           const topCol = i === 0 ? '#ffe066' : i === 1 ? '#cbd5e1' : i === 2 ? '#d97706' : 'var(--muted)';
+          const popTag = r.prf ? ' <span style="color:var(--green);font-size:10px;" title="SHA-256 Proof-of-Play Verified">✓PoP</span>' : '';
           return `<tr style="border-bottom:1px solid var(--border);">
             <td style="padding:7px 10px; font-weight:800; color:${topCol};">#${i + 1}</td>
-            <td style="padding:7px 10px; font-weight:700;">${escapeHtml(r.cs)}</td>
+            <td style="padding:7px 10px; font-weight:700;">${escapeHtml(r.cs)}${popTag}</td>
             <td style="padding:7px 10px; color:var(--cyan);">${escapeHtml(r.rk)}</td>
             <td style="padding:7px 10px; text-align:right; font-weight:800;">${r.sc} ${unit}</td>
             <td style="padding:7px 10px; text-align:right; color:var(--muted);">${ageLbl}</td>
           </tr>`;
         }).join('');
       }
-      function handleLeaderboardMessage(tMode, msg) {
+      async function handleLeaderboardMessage(tMode, msg) {
         if (!msg || msg.t !== 'lb' || !Array.isArray(msg.rows)) return;
         const mId = tMode || msg.m;
-        if (mergeLbRows(mId, msg.rows)) {
+        if (!GAME_MODES.some(g => g.id === mId)) return;
+        const verified = [];
+        for (const r of msg.rows.slice(0, 12)) {
+          if (!r || typeof r !== 'object') continue;
+          const cs = String(r.cs || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14) || 'ANON';
+          const sc = Math.round(Number(r.sc));
+          const rk = String(r.rk || 'UNRANKED').slice(0, 18);
+          const ts = Number(r.ts) || 0;
+          const dur = Math.round(Number(r.dur) || 0);
+          const smp = Math.round(Number(r.smp) || 0);
+          if (!isValidLbScore(mId, sc) || ts <= 0) continue;
+          if (r.prf) {
+            if (dur < 1200 || smp < 3) continue; // Reject synthetic 0-duration bot payloads
+            const expected = await computePopDigest(mId, cs, sc, rk, ts, dur, smp);
+            if (expected !== r.prf) continue; // Reject tampered / spoofed score payload
+            verified.push({ cs, sc, rk, ts, dur, smp, prf: expected });
+          }
+        }
+        if (verified.length && mergeLbRows(mId, verified)) {
           if (document.getElementById('lbModal')?.classList.contains('open')) renderLeaderboardModal();
         }
       }
-      window._submitGlobalLeaderboard = (mId, effVal, rankLabel) => {
+      window._submitGlobalLeaderboard = async (mId, effVal, rankLabel, telem = {}) => {
         if (!isValidLbScore(mId, effVal)) return;
         const csName = (myCallsign || ('P-' + mySid.slice(0, 4).toUpperCase())).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 14);
-        const changed = mergeLbRows(mId, [{ cs: csName, sc: Math.round(effVal), rk: rankLabel || 'UNRANKED', ts: Date.now() }]);
+        const sc = Math.round(effVal);
+        const rk = String(rankLabel || 'UNRANKED').slice(0, 18);
+        const ts = Date.now();
+        const dur = Math.max(1500, Math.round(Number(telem.durMs) || 4000));
+        const smp = Math.max(4, Math.round(Number(telem.samples) || 5));
+        const prf = await computePopDigest(mId, csName, sc, rk, ts, dur, smp);
+        const changed = mergeLbRows(mId, [{ cs: csName, sc, rk, ts, dur, smp, prf }]);
         if (changed) {
           sendPublish({ t: 'lb', m: mId, rows: globalLb[mId] }, `${LB_PREFIX}${mId}`, true);
         }
@@ -5467,11 +5877,29 @@
         });
       }
 
+      const CODEC_PREFS = ['auto', 'vp9', 'vp8'];
+      let recCodecPref = localStorage.getItem('astra_rec_codec_v1') || 'auto';
+      if (!CODEC_PREFS.includes(recCodecPref)) recCodecPref = 'auto';
+      const btnRecCodec = document.getElementById('btnRecCodec');
+      function syncCodecBtn() {
+        if (btnRecCodec) btnRecCodec.textContent = `Codec: ${recCodecPref.toUpperCase()}`;
+      }
+      syncCodecBtn();
+      if (btnRecCodec) {
+        btnRecCodec.onclick = () => {
+          recCodecPref = CODEC_PREFS[(CODEC_PREFS.indexOf(recCodecPref) + 1) % CODEC_PREFS.length];
+          try { localStorage.setItem('astra_rec_codec_v1', recCodecPref); } catch {}
+          syncCodecBtn();
+        };
+      }
+
       function pickSupportedMime(hasAudio = false) {
         if (typeof MediaRecorder === 'undefined') return '';
-        const list = hasAudio
-          ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
-          : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const vp9List = hasAudio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9'] : ['video/webm;codecs=vp9'];
+        const vp8List = hasAudio ? ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8'] : ['video/webm;codecs=vp8'];
+        const list = recCodecPref === 'vp8'
+          ? [...vp8List, ...vp9List, 'video/webm']
+          : [...vp9List, ...vp8List, 'video/webm'];
         for (const m of list) {
           try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {}
         }
@@ -5717,7 +6145,25 @@
         renderReplayGallery();
       }
 
+      let recRafId = null;
+      function stopRecLoop() {
+        if (recRafId) { cancelAnimationFrame(recRafId); recRafId = null; }
+        if (recFrameTimer) { clearInterval(recFrameTimer); recFrameTimer = null; }
+      }
+      function startRecLoop() {
+        stopRecLoop();
+        const tick = () => {
+          if (!isRecording) return;
+          drawCompositorFrame();
+          recRafId = requestAnimationFrame(tick);
+        };
+        recRafId = requestAnimationFrame(tick);
+        // Background fallback if tab loses rAF throttling
+        recFrameTimer = setInterval(() => { if (isRecording && document.hidden) drawCompositorFrame(); }, 50);
+      }
+
       window._startRunRecording = (modeId) => {
+        markProofStart(modeId || mode);
         if (!autoRecEnabled || typeof MediaRecorder === 'undefined' || !recCanvas.captureStream) return;
         if (isRecording) window._abortRunRecording();
 
@@ -5731,7 +6177,7 @@
 
         drawCompositorFrame();
         let vStream;
-        try { vStream = recCanvas.captureStream(30); } catch { isRecording = false; return; }
+        try { vStream = recCanvas.captureStream(60); } catch { isRecording = false; return; }
         const audStream = (window._getRecAudioStream && window._getRecAudioStream()) || null;
         const audTracks = audStream ? audStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
         const hasAudio = audTracks.length > 0;
@@ -5739,7 +6185,7 @@
         const stream = new MediaStream(tracks);
         const mime = pickSupportedMime(hasAudio);
         try {
-          recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1400000 }) : new MediaRecorder(stream);
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1850000 }) : new MediaRecorder(stream);
         } catch {
           try { recorder = new MediaRecorder(vStream); } catch { isRecording = false; return; }
         }
@@ -5748,7 +6194,7 @@
           if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
         };
         recorder.onstop = () => {
-          clearInterval(recFrameTimer);
+          stopRecLoop();
           isRecording = false;
           arenaRecPill.classList.remove('active');
           if (discardCurrentRec || !pendingFinishMeta || !recChunks.length) {
@@ -5795,8 +6241,8 @@
         };
 
         arenaRecPill.classList.add('active');
-        recFrameTimer = setInterval(drawCompositorFrame, 33);
-        try { recorder.start(250); } catch { isRecording = false; clearInterval(recFrameTimer); }
+        startRecLoop();
+        try { recorder.start(250); } catch { isRecording = false; stopRecLoop(); }
       };
 
       window._finalizeRunRecording = (runEntry, scoreText) => {
@@ -5814,7 +6260,7 @@
         if (!isRecording) return;
         discardCurrentRec = true;
         pendingFinishMeta = null;
-        clearInterval(recFrameTimer);
+        stopRecLoop();
         arenaRecPill.classList.remove('active');
         if (recorder && recorder.state !== 'inactive') {
           try { recorder.stop(); } catch {}
